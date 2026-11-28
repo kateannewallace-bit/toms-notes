@@ -1593,7 +1593,7 @@ function renderHome() {
   const todayCount = state.sessions.filter(s => new Date(s.d).toDateString() === today).reduce((t, s) => t + s.n, 0);
   const chip = k => `<button class="chip ${TOPIC[k].star ? 'star-chip' : ''}" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${esc(TOPIC[k].name)}</strong><small>${waitingFor(k) ? `Starts after ${esc(TOPIC[waitingFor(k)].name)}` : `${esc(TOPIC[k].note)} · level ${levelNow(k)}`}</small>${levelBar(k)}</button>`;
   return `
-  <header class="top"><div class="app-name"><h1>Note Beast</h1><p class="hello">${esc(greet('Hello'))} <button class="link switch-player" data-act="who">${family.order.length > 1 ? 'Switch player' : 'Add a player'}</button></p></div><button class="link" data-act="parent">For grown-ups</button></header>
+  <header class="top"><div class="home-id"><div class="home-face">${beastSvg('happy')}</div><div class="app-name"><h1>Note Beast</h1><p class="hello">${esc(greet('Hello'))} <button class="link switch-player" data-act="who">${family.order.length > 1 ? 'Switch player' : 'Add a player'}</button></p></div></div><button class="link" data-act="parent">For grown-ups</button></header>
   ${dailyButtonHtml()}
   <section>
     <div class="goal-head"><h2>Notes learned</h2><span class="count">${caught} of ${total}</span></div>
@@ -2007,6 +2007,7 @@ function render(shake) {
   document.body.classList.toggle('song-mode', screen === 'song');
   document.body.classList.toggle('game-mode', screen === 'challenge');
   document.body.classList.toggle('flash-mode', screen === 'flash');
+  app.classList.toggle('home-screen', !['play','done','parent','song','map','challenge','who','stories','story','walk','flashmenu','flash','speed'].includes(screen));  // the Greek key border (Katie, 2026-11-28)
   app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : renderHome();
   if (shake) { const el = document.querySelector('.choices, .key-wrap, .staff-wrap, .song-keys'); el && el.classList.add('shake'); }
   if (screen === 'song') followSong(wasAt);

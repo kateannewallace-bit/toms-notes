@@ -51,20 +51,30 @@ function centaur(x, s = 1, o = {}) {
     <path d="M-56 -208 C-48 -220 -28 -220 -20 -208" fill="none" stroke="#4f8a3a" stroke-width="5"/>
     <circle cx="-46" cy="-200" r="2.4" fill="${BEAST_INK}" stroke="none"/><path d="M-50 -188 Q-44 -184 -38 -188" fill="none" stroke-width="2.5"/>`, `centaur ${o.cls || ''}`);
 }
-// Pan: goat legs, horns, a big beard, playing his pipes.
+// Pan: big, shaggy and wild (Katie, 2026-11-28): goat legs thick with fur, curling horns, a wild mane and a long ragged beard,
+// playing his pipes. Feet at (0, 0), about 215 tall before scaling.
 function panSvg(x, s = 1) {
-  const fur = '#6b4a2a', skin = '#d99a74';
+  const fur = '#6b4a2a', furLt = '#8a6238', skin = '#d99a74', hair = '#4a3020';
+  // a ragged fringe of fur along a leg: zigzags out from the line between two points
+  const tufts = (x0, y0, x1, y1, n, side) => { let d = `M${x0} ${y0}`; for (let k = 1; k <= n; k++) { const t = k / n, px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t, mid = (k - .5) / n; d += ` L${(x0 + (x1 - x0) * mid + side * 12).toFixed(1)} ${(y0 + (y1 - y0) * mid + 3).toFixed(1)} L${px.toFixed(1)} ${py.toFixed(1)}`; } return `<path d="${d}" fill="${fur}"/>`; };
   return eg(x, EGROUND, s, `
-    ${elimb('M-10 -86 L-22 -50 L-8 -26 L-14 -4', 13, fur)}${elimb('M10 -86 L4 -50 L18 -26 L12 -4', 13, fur)}
-    <path d="M-24 -6 L-6 -6 L-8 2 L-24 2 Z M4 -6 L22 -6 L20 2 L4 2 Z" fill="#2a1a10"/>
-    <path d="M-20 -96 C-22 -80 22 -80 20 -96 L16 -150 L-16 -150 Z" fill="${skin}"/>
-    <path d="M-20 -92 C-6 -84 6 -84 20 -92 L22 -78 C6 -70 -8 -70 -22 -78 Z" fill="${fur}"/>
-    ${elimb('M-14 -142 L-30 -150', 9, skin)}${elimb('M14 -142 L-22 -158', 9, skin)}
-    <path d="M-14 -190 C-30 -216 -40 -206 -30 -194 M14 -190 C30 -216 40 -206 30 -194" fill="none" stroke-width="6"/>
-    <circle cx="0" cy="-174" r="20" fill="${skin}"/>
-    <path d="M-14 -164 C-16 -130 16 -130 14 -164 C8 -156 -8 -156 -14 -164 Z" fill="#7a5a3a"/>
-    <path d="M-8 -178 Q-4 -174 0 -178 M6 -178 Q10 -174 14 -178" fill="none" stroke-width="2.5"/>
-    <g class="pipes" transform="translate(-50 -170)">${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${k * 7}" y="0" width="7" height="${36 - k * 4}" fill="#c9a14a"/>`).join('')}<path d="M0 10 H42" stroke-width="2"/></g>`, 'pan');
+    ${elimb('M-12 -86 L-24 -50 L-10 -26 L-16 -4', 15, fur)}${elimb('M12 -86 L4 -50 L18 -26 L12 -4', 15, fur)}
+    ${tufts(-34, -90, -26, -40, 5, -1)}${tufts(22, -90, 16, -40, 5, 1)}${tufts(-24, -48, -14, -14, 3, -1)}${tufts(16, -48, 24, -14, 3, 1)}
+    <path d="M-26 -6 L-6 -6 L-8 2 L-26 2 Z M4 -6 L24 -6 L22 2 L4 2 Z" fill="#2a1a10"/>
+    <path d="M-36 -78 L-30 -98 L-20 -84 L-12 -100 L-2 -84 L8 -100 L16 -84 L26 -98 L34 -78 C20 -70 -22 -70 -36 -78 Z" fill="${fur}"/>
+    <path d="M-20 -96 L16 -96 L18 -150 L-18 -150 Z" fill="${skin}"/>
+    <path d="M-10 -140 l4 8 l4 -8 l4 8 l4 -8 M-12 -124 l4 8 l4 -8 l4 8 l4 -8 l4 8" fill="none" stroke="${hair}" stroke-width="2.5"/>
+    ${elimb('M-16 -142 L-34 -152', 10, skin)}${elimb('M16 -142 L-24 -160', 10, skin)}
+    <path d="M-22 -184 L-40 -196 L-30 -178 L-50 -180 L-34 -166 L-52 -156 L-32 -152 L-44 -136 L-24 -144 L-18 -130 L-8 -150 Z" fill="${hair}"/>
+    <path d="M22 -184 L40 -198 L32 -178 L52 -182 L36 -166 L54 -158 L34 -152 L46 -136 L26 -144 L20 -130 L10 -150 Z" fill="${hair}"/>
+    <path d="M-14 -192 C-30 -222 -52 -222 -50 -200 C-48 -188 -36 -190 -38 -200 M14 -192 C30 -222 52 -222 50 -200 C48 -188 36 -190 38 -200" fill="none" stroke="#e8dcc0" stroke-width="7"/>
+    <path d="M-14 -192 C-30 -222 -52 -222 -50 -200 C-48 -188 -36 -190 -38 -200 M14 -192 C30 -222 52 -222 50 -200 C48 -188 36 -190 38 -200" fill="none" stroke="${BEAST_INK}" stroke-width="2" opacity=".5"/>
+    <circle cx="0" cy="-174" r="21" fill="${skin}"/>
+    <path d="M-22 -180 L-26 -196 L-14 -188 L-10 -204 L-2 -190 L6 -206 L10 -190 L20 -200 L20 -184 L28 -186 L22 -174 C14 -190 -14 -192 -22 -180 Z" fill="${hair}"/>
+    <path d="M-17 -166 C-20 -144 -14 -126 -10 -112 L-6 -122 L-2 -108 L2 -120 L6 -106 L10 -120 L14 -112 C18 -128 20 -146 17 -166 C8 -158 -8 -158 -17 -166 Z" fill="${hair}"/>
+    <path d="M-12 -184 L-3 -180 M14 -184 L5 -180" stroke-width="3.5"/>
+    <path d="M-9 -177 Q-5 -173 -1 -177 M5 -177 Q9 -173 13 -177" fill="none" stroke-width="2.5"/>
+    <g class="pipes" transform="translate(-54 -172)">${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${k * 7}" y="0" width="7" height="${36 - k * 4}" fill="#c9a14a"/>`).join('')}<path d="M0 10 H42" stroke-width="2"/></g>`, 'pan');
 }
 const musicNotes = (x, y) => `<g class="notes-float">${['♪', '♫', '♪', '♬'].map((n, k) => `<text x="${x + k * 34}" y="${y - (k % 2) * 30}" style="animation-delay:${k * .45}s">${n}</text>`).join('')}</g>`;
 // Amalthea, the goat who nursed baby Zeus: a big, kind white goat with one horn, in a party hat.
@@ -210,8 +220,10 @@ const ENDINGS = {
   },
   pan: {
     ms: 9200, theseus: true, standard: true,
-    scene: () => `${panSvg(820, 1.25)}${musicNotes(700, 120)}
-      <g class="dancer">${nest(theseusSvg(), 470, 150, 240)}</g>`,
+    // Pan stands as tall as the Note Beast; Theseus lays his sword down on the grass before he dances
+    scene: () => `${panSvg(840, 1.62)}${musicNotes(640, 90)}
+      <g class="laid-sword" transform="translate(575 386)" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0 L96 -4 L104 0 L96 4 Z" fill="#d9dde2"/><rect x="-8" y="-10" width="8" height="20" rx="2" fill="#c9a14a"/><rect x="-30" y="-4" width="22" height="8" rx="3" fill="#8a5a2b"/></g>
+      <g class="dancer unarmed">${nest(theseusSvg(), 470, 150, 240)}</g>`,
     play(at) {
       const el = id => document.getElementById(id), sc = el('ending');
       el('bush')?.classList.add('show');
@@ -222,7 +234,7 @@ const ENDINGS = {
       at(4600, () => { el('bush')?.classList.add('gone'); sc.classList.add('dance'); beastSays('Theseus is dancing too!'); });
       at(7000, () => { beastSays('Everybody dance!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="700 140 220 260">${panSvg(820, 1.1)}</svg>`,
+    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="690 0 300 400">${panSvg(840, 1.75)}</svg>`,
   },
   amalthea: {
     ms: 9400, theseus: true, standard: true,
