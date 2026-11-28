@@ -499,7 +499,7 @@ JOURNEYS.poseidon = {
 };
 
 /* ========== Into the Underworld, to free Pirithous ========== */
-const UNDER_DROP = -300, STYX_A = 1600, STYX_B = 2200;
+const UNDER_DROP = -300, STYX_A = 1250, STYX_B = 1800, PHLEG_A = 2700, PHLEG_B = 2840;  // the Styx, and the fiery Phlegethon he hops over
 const shade = (x, y, s = 1) => jg(x, y, s, `<path d="M-14 0 C-18 -20 -14 -50 0 -56 C14 -50 18 -20 14 0 L8 -6 L2 0 L-4 -6 L-10 0 Z" fill="#f2f7ff" fill-opacity=".9" stroke="#bcd4ff" stroke-width="2"/><circle cx="-4" cy="-42" r="2" fill="#6a7488"/><circle cx="4" cy="-42" r="2" fill="#6a7488"/>`, 'shade');
 const asphodel = (x, y) => jg(x, y, 1, `<path d="M0 0 V-26" stroke="#7a8a6a" stroke-width="2.5"/><circle cx="0" cy="-30" r="5" fill="#f2efe6"/><circle cx="-6" cy="-22" r="4" fill="#f2efe6"/><circle cx="6" cy="-24" r="4" fill="#f2efe6"/>`);
 const torch = (x, y) => jg(x, y, 1, `<path d="M0 0 V-50" stroke="#5b3922" stroke-width="5"/><path class="flame" d="M0 -50 C-10 -60 -6 -74 0 -84 C6 -74 10 -60 0 -50 Z" fill="#f3a33a"/>`);
@@ -527,6 +527,37 @@ function cerberus(x, y, s = 1, cls = 'cerberus') {
     <path d="M-30 -50 C-10 -44 20 -44 40 -50" fill="none" stroke="${tan}" stroke-width="5"/>
     ${leg(54)}${leg(-26)}
     ${head(-54, -150, 10)}${head(-96, -108, -2)}${head(-60, -66, -12)}`, cls);
+}
+// Things lying about the Underworld: dripping rock, old Greek jars, statues and pillars broken and half buried.
+const stalactite = (x, y, h) => `<path d="M${x - 14} ${y - 20} L${x + 14} ${y - 20} L${x + 4} ${y + h * .6} L${x} ${y + h} L${x - 5} ${y + h * .55} Z" fill="#544a6c" stroke="#2a2338" stroke-width="2.5" stroke-linejoin="round"/>`;
+const stalagmite = (x, y, h) => `<path d="M${x - 18} ${y + 4} L${x - 6} ${y - h * .55} L${x - 1} ${y - h} L${x + 5} ${y - h * .5} L${x + 18} ${y + 4} Z" fill="#7a7092" stroke="#2a2338" stroke-width="2.5" stroke-linejoin="round"/>`;
+// an amphora with a black band of figures and a key pattern; broken ones lie on their side with a jagged lip
+const greekJar = (x, y, broken = false) => jg(x, y, 1, `<g transform="${broken ? 'translate(0 -16) rotate(-78)' : ''}">
+  <path d="M-10 -66 L10 -66 L8 -56 C24 -48 26 -18 10 -4 L8 0 L-8 0 L-10 -4 C-26 -18 -24 -48 -8 -56 Z" fill="#c8743c"/>
+  <path d="M-8 -60 C-20 -60 -22 -48 -12 -46 M8 -60 C20 -60 22 -48 12 -46" fill="none" stroke-width="3"/>
+  <path d="M-21 -40 H21 L20 -24 H-20 Z" fill="#1d1712"/><path d="M-12 -26 l3 -10 l3 10 M4 -26 l4 -11 l4 11" fill="none" stroke="#c8743c" stroke-width="2"/>
+  <path d="M-18 -18 h4 v-4 h4 v4 h4 v-4 h4 v4 h4 v-4 h4 v4" fill="none" stroke="#1d1712" stroke-width="1.5"/>
+  ${broken ? '<path d="M-10 -66 L-6 -60 L-2 -66 L3 -59 L10 -66" fill="none" stroke-width="2.5"/>' : ''}</g>`);
+// a pillar snapped off at a slant, sticking up out of the ground at an angle
+const brokenPillar = (x, y, tilt, h) => jg(x, y + 6, 1, `<g transform="rotate(${tilt})"><path d="M-12 0 L-12 -${h} L-6 -${h + 10} L0 -${h - 4} L5 -${h + 14} L12 -${h - 2} L12 0 Z" fill="#cfc6b8"/>
+  <path d="M-5 -6 V-${h - 6} M4 -6 V-${h - 6}" stroke="#a89e8e" stroke-width="2"/><rect x="-16" y="-6" width="32" height="8" fill="#b8ae9e"/></g>`);
+// a statue with no head, on a cracked plinth
+const brokenStatue = (x, y) => jg(x, y, 1, `<rect x="-22" y="-30" width="44" height="30" fill="#b8ae9e"/><path d="M-10 -30 l6 12 l-4 10" fill="none" stroke="#8a8070" stroke-width="2"/>
+  <path d="M-14 -30 L-12 -76 L-18 -110 L-8 -116 L8 -116 L18 -110 L12 -76 L14 -30 Z" fill="#d8d0c2"/>
+  <path d="M-18 -110 L-28 -86 L-26 -80 M18 -110 L22 -96" fill="none" stroke="#d8d0c2" stroke-width="8"/>
+  <path d="M-6 -116 L-2 -122 L4 -117 L8 -121" fill="none" stroke-width="2"/><path d="M-10 -90 C-4 -84 4 -84 10 -90 M-12 -60 C-4 -54 4 -54 12 -60" fill="none" stroke="#b0a696" stroke-width="2"/>`);
+// a statue's stone head, fallen on its side
+const fallenHead = (x, y) => jg(x, y, 1, `<g transform="rotate(-24)"><ellipse cx="0" cy="-22" rx="20" ry="24" fill="#d8d0c2"/><path d="M-20 -30 C-16 -50 16 -50 20 -30 C14 -38 -14 -38 -20 -30 Z" fill="#c4baa8"/>
+  <path d="M-8 -24 h6 M4 -24 h6 M0 -22 v8 M-6 -8 q6 4 12 0" fill="none" stroke="#8a8070" stroke-width="2.5"/></g>`);
+// Phlegethon, the river of fire: a narrow channel of glowing lava with flames dancing on it (Katie, 2026-11-28)
+function phlegethon(at) {
+  const top = [], bot = [];
+  for (let x = PHLEG_A; x <= PHLEG_B; x += 20) { top.push(`${x} ${at(x, -1).toFixed(1)}`); bot.unshift(`${x} ${at(x, 46).toFixed(1)}`); }
+  const flames = Array.from({ length: 7 }, (_, k) => { const x = PHLEG_A + 12 + k * 20; return `<path class="flame" style="animation-delay:${(k % 3) * .12}s" d="M${x} ${at(x, 2)} C${x - 10} ${at(x, -14)} ${x - 4} ${at(x, -30)} ${x} ${at(x, -40 - (k % 2) * 12)} C${x + 4} ${at(x, -30)} ${x + 10} ${at(x, -14)} ${x} ${at(x, 2)} Z" fill="${k % 2 ? '#f3a33a' : '#e0502a'}" stroke="#8a2a1e" stroke-width="2"/>`; }).join('');
+  return `<defs><linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd35a"/><stop offset=".5" stop-color="#f06a2a"/><stop offset="1" stop-color="#9a2a18"/></linearGradient></defs>
+    <path d="M${top.join(' L')} L${bot.join(' L')} Z" fill="url(#lava)" stroke="#5a1a10" stroke-width="3"/>
+    <g class="lava-glow">${flames}</g>
+    ${tag((PHLEG_A + PHLEG_B) / 2, at((PHLEG_A + PHLEG_B) / 2, 70), 'Phlegethon, the river of fire', true)}`;
 }
 function ferrySvg() {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
@@ -569,25 +600,39 @@ JOURNEYS.underworld = {
   title: 'Note Beast Goes Down to the Underworld', aria: 'Note Beast going down into the Underworld, across the river Styx, past Cerberus, to free Pirithous from Hades',
   sky: ['#6a5a92', '#2e2646'], sight: 'The court of Hades is in sight!', done: 'Note Beast freed Pirithous!', walker: true, rise: UNDER_DROP,
   walkerAt: p => { const x = 350 + p * (WORLD_W - VIEW_W); return x < STYX_A + 60 || x > STYX_B - 40; },
-  front: () => `<g id="cerb" class="cerb-run"><g class="cerb-in">${cerberus(560, GROUND, .95)}<text x="560" y="${GROUND + 22}" text-anchor="middle" class="place-name small light">Cerberus</text><text class="woof" x="520" y="60" text-anchor="middle">Woof! Woof! Woof!</text></g></g>`,
-  place: p => { const x = 350 + p * (WORLD_W - VIEW_W); document.getElementById('cerb')?.classList.toggle('come', x > STYX_B + 150 && x < 3200); },
+  front: () => `<text id="hot" class="roar" x="420" y="70" text-anchor="middle"></text><g id="cerb" class="cerb-run"><g class="cerb-in">${cerberus(560, GROUND, .95)}<text x="560" y="${GROUND + 22}" text-anchor="middle" class="place-name small light">Cerberus</text><text class="woof" x="520" y="60" text-anchor="middle">Woof! Woof! Woof!</text></g></g>`,
+  place: p => { const x = 350 + p * (WORLD_W - VIEW_W); document.getElementById('cerb')?.classList.toggle('come', x > STYX_B + 150 && x < STYX_B + 560); },
+  // near the river of fire, every step is a big hop
+  onStep: p => {
+    const x = 350 + p * (WORLD_W - VIEW_W), t = document.querySelector('.voyage .boat-wrap');
+    if (!t || x < PHLEG_A - 120 || x > PHLEG_B + 60) return;
+    t.classList.remove('leap'); void t.getBoundingClientRect(); t.classList.add('leap');
+    if (walk.phase === 'play') sayIn('hot', 'Hop! Hot, hot, hot!', 1400);
+  },
   travelerKey: p => JOURNEYS.underworld.walkerAt(p) ? 'walk' : 'ferry',
   traveler: p => JOURNEYS.underworld.walkerAt(p) ? walkerSvg() : ferrySvg(),
   world: () => {
     const R = UNDER_DROP, at = (x, dy = 0) => on(R, x, dy);
     const river = [];
     for (let x = STYX_A; x <= STYX_B; x += 50) river.push(`${x} ${at(x, -16).toFixed(1)}`);
-    return `<path d="M-300 -400 L${WORLD_W + 300} -400 L${WORLD_W + 300} 40 C3000 120 1000 20 -300 80 Z" fill="#2a2338"/>
+    // the cave roof follows the path down, with stalactites hanging from it (Katie, 2026-11-28: more to look at)
+    const roof = [];
+    for (let x = -300; x <= WORLD_W + 300; x += 60) roof.push(`${x} ${at(x, -250 - ((x / 60) % 3) * 12).toFixed(1)}`);
+    return `<path d="M-300 ${at(-300, -1400)} L${roof.join(' L')} L${WORLD_W + 300} ${at(WORLD_W, -1400)} Z" fill="#3a3152" stroke="#2a2338" stroke-width="3"/>
+      ${[260, 520, 700, 980, 1250, 1460, 1720, 1980, 2240, 2500, 2760, 3050, 3300, 3560, 3820].map((x, k) => stalactite(x, at(x, -262), 26 + (k * 37) % 60)).join('')}
+      ${[560, 2420, 3000, 3560].map((x, k) => stalagmite(x, at(x), 40 + (k * 23) % 40)).join('')}
+      ${brokenPillar(330, at(330), -14, 90)}${greekJar(470, at(470))}${greekJar(1880, at(1880), true)}${brokenPillar(2480, at(2480), 18, 70)}${brokenStatue(2580, at(2580))}
+      ${fallenHead(2960, at(2960))}${greekJar(3080, at(3080))}${brokenPillar(3180, at(3180), -8, 110)}${brokenStatue(3300, at(3300))}${greekJar(3420, at(3420), true)}${brokenPillar(3600, at(3600), 12, 60)}
       ${groundSvg(R, '#6e6488', '#463e5c')}
       <path d="M${river.join(' L')} L${STYX_B} ${at(STYX_B, 80)} L${STYX_A} ${at(STYX_A, 80)} Z" fill="#2b4a5a" stroke="#1a2c36" stroke-width="3"/>
       <text x="${(STYX_A + STYX_B) / 2}" y="${at((STYX_A + STYX_B) / 2, 60)}" text-anchor="middle" class="place-name small light">The river Styx</text>
       <g transform="translate(180 ${at(180)})" stroke="${BEAST_INK}" stroke-width="2.5"><path d="M-120 0 C-110 -120 110 -120 120 0 Z" fill="#2c2636"/><path d="M-60 0 C-56 -70 56 -70 60 0 Z" fill="#100c18"/></g>
-      ${torch(420, at(420))}${rock(560, at(560), 1.2, '#6a6276')}${torch(760, at(760))}
-      ${[900, 960, 1040, 1120, 1260, 1340].map((x, k) => asphodel(x, at(x))).join('')}${shade(1000, at(1000, -10))}${tag(1100, at(1100, 26), 'Ghosts (called shades)', true)}${shade(1180, at(1180, -20), .9)}${shade(1300, at(1300, -6), 1.1)}
-      <text x="1250" y="${at(1250, -120)}" text-anchor="middle" class="place-name small light">The Asphodel Meadows</text>
-      ${shade(1460, at(1460, -4))}${shade(1520, at(1520, -8), .8)}
-      ${torch(2300, at(2300))}
-      ${shade(2940, at(2940, -6))}${shade(3020, at(3020, -12), .9)}${torch(3150, at(3150))}
+      ${torch(420, at(420))}${torch(640, at(640))}
+      ${[720, 780, 860, 940, 1040, 1120].map((x, k) => asphodel(x, at(x))).join('')}${shade(800, at(800, -10))}${tag(900, at(900, 26), 'Ghosts (called shades)', true)}${shade(960, at(960, -20), .9)}${shade(1080, at(1080, -6), 1.1)}
+      <text x="980" y="${at(980, -150)}" text-anchor="middle" class="place-name small light">The Asphodel Meadows</text>
+      ${shade(1150, at(1150, -4))}${torch(2250, at(2250))}${torch(2620, at(2620))}
+      ${shade(3240, at(3240, -6))}${shade(3500, at(3500, -12), .9)}${torch(2960 - 60, at(2900))}
+      ${phlegethon(at)}
       ${ironThrone(3770, at(3770), 1.35)}${ironThrone(3900, at(3900), 1.25)}`;
   },
   // the court of Hades (Katie, 2026-11-28: bigger, on iron thrones, both eyes): Hades with his helmet-crown and two-pronged staff,

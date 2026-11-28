@@ -782,3 +782,8 @@ details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6p
 .ending-icarus .wax path { opacity: 0; }
 .ending-icarus.melt #fly-icarus .wax path { animation: drip 1s ease-in infinite; }
 @keyframes drip { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 60px; } }
+/* hopping over the fiery Phlegethon */
+.voyage .boat-wrap.leap { animation: leap-over .9s cubic-bezier(.3, .6, .4, 1) 1; }
+@keyframes leap-over { 0% { transform: translate(0, 0); } 45% { transform: translate(30px, -70px); } 100% { transform: translate(0, 0); } }
+.voyage .lava-glow { filter: drop-shadow(0 0 6px #ffb040); }
+@media (prefers-reduced-motion: reduce) { .voyage .boat-wrap.leap { animation: none; } }
