@@ -120,9 +120,20 @@ const wingsPair = (s = 1, cls = '') => eg(0, 0, s, `<g class="wl"><path d="M0 0 
   <g class="wr"><path d="M0 0 C30 -40 80 -50 120 -30 C100 -20 96 -10 80 -6 C96 2 88 12 70 12 C80 20 60 28 30 18 Z" fill="#fbf8f0"/><path d="M30 -10 l40 -14 M36 4 l40 -6" stroke="#c9bda4" stroke-width="2"/></g>`, cls);
 // a flier: wings, and a person (or the Note Beast's face) between them
 function flier(id, body, s = 1) {
-  return `<g id="${id}" class="flier"><g class="flap">${wingsPair(.9)}</g>${body}</g>`;
+  return `<g id="${id}" class="flier"><g class="flap">${wingsPair(.9 * s)}</g>${body}</g>`;
 }
-const smallPerson = (o) => eg(0, 60, 1, `<path d="M-14 0 L-10 -46 L10 -46 L14 0 Z" fill="${o.robe}"/><circle cx="0" cy="-58" r="11" fill="#e2a98a"/><path d="M-11 -60 C-10 -74 10 -74 11 -60 C6 -66 -6 -66 -11 -60 Z" fill="${o.hair}"/>${o.beard ? `<path d="M-9 -54 C-8 -40 8 -40 9 -54 Z" fill="${o.hair}"/>` : ''}<circle cx="4" cy="-58" r="1.6" fill="${BEAST_INK}" stroke="none"/>`);
+// a flier's body between the wings (Katie, 2026-11-28: the first ones looked like salt shakers): head, short tunic and belt,
+// arms stretched out along the wings, bare legs with sandals hanging below
+const smallPerson = (o) => eg(0, 0, 1, `
+  ${elimb('M-6 26 L-12 64', 7, '#e2a98a')}${elimb('M6 26 L12 62', 7, '#e2a98a')}
+  <path d="M-18 64 h12 v5 h-12 Z M8 62 h12 v5 h-12 Z" fill="#8a5a2b"/>
+  ${elimb('M-10 -12 L-44 -22 L-72 -18', 6, '#e2a98a')}${elimb('M10 -12 L44 -22 L72 -18', 6, '#e2a98a')}
+  <path d="M-14 -16 L14 -16 L18 30 L-18 30 Z" fill="${o.robe}"/><path d="M-16 8 H16" stroke="#8a5a2b" stroke-width="4"/>
+  <circle cx="0" cy="-30" r="13" fill="#e2a98a"/>
+  <path d="M-13 -32 C-12 -48 12 -48 13 -32 C7 -38 -7 -38 -13 -32 Z" fill="${o.hair}"/>${o.beard ? `<path d="M-10 -26 C-9 -12 9 -12 10 -26 C5 -21 -5 -21 -10 -26 Z" fill="${o.hair}"/>` : ''}
+  <circle cx="-4.5" cy="-31" r="1.8" fill="${BEAST_INK}" stroke="none"/><circle cx="4.5" cy="-31" r="1.8" fill="${BEAST_INK}" stroke="none"/>${o.beard ? '' : '<path d="M-4 -24 Q0 -21 4 -24" fill="none" stroke-width="1.8"/>'}`);
+// the whole Note Beast (arms up, as if flapping), centered on (0, 0), for flying with wings
+const flyingBeast = () => `<svg x="-80" y="-92" width="160" height="194" viewBox="-60 0 360 436" preserveAspectRatio="xMidYMid meet">${beastFigure('happy', 'cheer', '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
 
 /* ---------- sounds ---------- */
 function eTone(freq, t, len, vol = .18, type = 'triangle') {
@@ -197,13 +208,13 @@ const ENDINGS = {
   },
   icarus: {
     ms: 9800, theseus: true, hideBeast: true,
-    scene: () => `<g class="sun-big"><circle cx="900" cy="40" r="46" fill="#f7d14a" stroke="#e0a82a" stroke-width="4"/></g>
+    scene: () => `<g class="sun-big"><circle cx="760" cy="44" r="40" fill="#f7d14a" stroke="#e0a82a" stroke-width="4"/></g>
       <rect x="0" y="360" width="1000" height="40" fill="#4f8fc4"/>
       ${towerSvg(760)}
-      ${flier('fly-beast', nest(beastSvg('happy', { laurel: true }), -40, -40, 90), 1)}
+      ${flier('fly-beast', flyingBeast(), 1.25)}
       ${flier('fly-daedalus', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), .9)}
       ${flier('fly-icarus', smallPerson({ robe: '#f3d98a', hair: '#e0b34a' }), .9)}
-      <g id="feathers">${Array.from({ length: 8 }, (_, k) => `<path class="feather" style="--fx:${(k % 4) * 30 - 45}px;animation-delay:${(k * .12).toFixed(2)}s" d="M0 0 C6 -10 14 -10 16 0 C10 4 4 4 0 0 Z" fill="#fbf8f0" stroke="${BEAST_INK}" stroke-width="1.5" transform="translate(700 70)"/>`).join('')}</g>
+      <g id="feathers">${Array.from({ length: 8 }, (_, k) => `<path class="feather" style="--fx:${(k % 4) * 30 - 45}px;animation-delay:${(k * .12).toFixed(2)}s" d="M0 0 C6 -10 14 -10 16 0 C10 4 4 4 0 0 Z" fill="#fbf8f0" stroke="${BEAST_INK}" stroke-width="1.5" transform="translate(650 70)"/>`).join('')}</g>
       <g id="icarus-splash" class="splash-up"><ellipse cx="690" cy="364" rx="40" ry="10" fill="#fff"/><path d="M664 360 l-10 -36 M690 356 l0 -46 M716 360 l10 -36" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`,
     play(at) {
       const sc = document.getElementById('ending');
@@ -216,7 +227,7 @@ const ENDINGS = {
       at(6100, () => { sc.classList.add('splash'); if (!hearing()) splash(0); beastSays('Splash! His wings melted!'); });
       at(7600, () => { beastSays('We flew out of the labyrinth!'); });
     },
-    panel: () => `<svg class="end-pic" viewBox="-160 -120 520 260">${flier('', nest(beastSvg('happy', { laurel: true }), -40, -40, 90), 1)}<g transform="translate(240 20)">${flier('', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), .9)}</g></svg>`,
+    panel: () => `<svg class="end-pic" viewBox="-170 -130 560 280">${flier('', flyingBeast(), 1.25)}<g transform="translate(240 20)">${flier('', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), .9)}</g></svg>`,
   },
   pan: {
     ms: 9200, theseus: true, standard: true,

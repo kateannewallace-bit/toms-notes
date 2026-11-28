@@ -32,7 +32,7 @@ function person(x, y, o = {}) {
     ${arm.map(([a, b, c, d], k) => `<path class="${o.arms === 'up' ? `cheer-arm ${k ? 'r' : ''}` : ''}" d="M${a} ${b} L${c} ${d}" stroke="${skin}" stroke-width="6"/>`).join('')}
     <circle cx="0" cy="-64" r="11" fill="${skin}"/>${o.beard ? `<path d="M-9 -60 C-8 -46 8 -46 9 -60 C4 -56 -4 -56 -9 -60 Z" fill="${o.beard}"/>` : ''}
     <path d="M-11 -66 C-10 -80 10 -80 11 -66 C6 -72 -6 -72 -11 -66 Z" fill="${hair}"/>${o.longHair ? `<path d="M-11 -66 C-14 -56 -12 -48 -8 -46 M11 -66 C14 -56 12 -48 8 -46" stroke="${hair}" stroke-width="5" fill="none"/>` : ''}
-    <circle cx="4" cy="-64" r="1.6" fill="${BEAST_INK}" stroke="none"/><path d="M-3 -58 Q1 -55 5 -58" fill="none" stroke-width="1.8"/>
+    <circle cx="-4" cy="-65" r="1.7" fill="${BEAST_INK}" stroke="none"/><circle cx="4" cy="-65" r="1.7" fill="${BEAST_INK}" stroke="none"/><path d="M-4 -58 Q0 -55 4 -58" fill="none" stroke-width="1.8"/>
     ${o.hat || ''}<g transform="translate(${hand[0]} ${hand[1]})">${o.hold || ''}</g>`, o.cls || 'athenian');
 }
 const wreath = (c = '#4f8a3a') => `<path d="M-12 -70 C-6 -78 6 -78 12 -70" fill="none" stroke="${c}" stroke-width="4"/><path d="M-12 -70 l-4 -4 M-6 -75 l-3 -5 M6 -75 l3 -5 M12 -70 l4 -4" stroke="${c}" stroke-width="3"/>`;
@@ -433,6 +433,24 @@ function ferrySvg() {
     <path d="M496 172 C506 158 520 150 530 148 C524 160 512 170 504 180 Z" fill="#3a3340"/><path d="M210 182 L490 182" stroke="#6a6478" stroke-width="4"/>
   </g>`;
 }
+// an iron throne: dark metal, a tall spiked back, armrests and rivets; seat at about 46 high (before scaling)
+const ironThrone = (x, y, s = 1) => jg(x, y, s, `<path d="M-34 0 V-48 M34 0 V-48" stroke="#2c2c32" stroke-width="8"/>
+  <path d="M-30 -48 L-30 -120 L-22 -136 L-14 -122 L-6 -142 L0 -126 L6 -142 L14 -122 L22 -136 L30 -120 L30 -48 Z" fill="#4a4a52"/>
+  <path d="M-22 -60 V-116 M-8 -60 V-124 M8 -60 V-124 M22 -60 V-116" stroke="#6a6a74" stroke-width="3"/>
+  <rect x="-38" y="-52" width="76" height="10" rx="2" fill="#3a3a42"/><path d="M-40 -52 V-74 H-30 M40 -52 V-74 H30" fill="none" stroke="#2c2c32" stroke-width="6"/>
+  ${[-24, -8, 8, 24].map(rx => `<circle cx="${rx}" cy="-47" r="2" fill="#9a9aa4" stroke="none"/>`).join('')}`);
+// a person sitting on a throne, facing out: same face as person(), with a lap and knees; o.hold in the right hand on the armrest
+function seated(x, y, o = {}) {
+  const robe = o.robe || '#f3ecd9', skin = o.skin || SKIN, hair = o.hair || '#3b2a1d', s = o.s || 1;
+  return jg(x, y, s, `<path d="M-14 -8 V-44 M14 -8 V-44" stroke="${robe}" stroke-width="12"/><path d="M-20 -6 h12 v6 h-12 Z M8 -6 h12 v6 h-12 Z" fill="#2a1a10"/>
+    <path d="M-20 -44 L20 -44 L18 -56 L-18 -56 Z" fill="${robe}"/>
+    <path d="M-16 -56 L-12 -100 L12 -100 L16 -56 Z" fill="${robe}"/>${o.trim ? `<path d="M-12 -100 L0 -80 L12 -100" fill="none" stroke="${o.trim}" stroke-width="3"/>` : ''}
+    <path d="M-10 -96 L-30 -70" stroke="${skin}" stroke-width="6"/><path d="M10 -96 L30 -72" stroke="${skin}" stroke-width="6"/>
+    <circle cx="0" cy="-112" r="12" fill="${skin}"/>${o.beard ? `<path d="M-10 -108 C-9 -92 9 -92 10 -108 C4 -103 -4 -103 -10 -108 Z" fill="${o.beard}"/>` : ''}
+    <path d="M-12 -114 C-11 -129 11 -129 12 -114 C6 -120 -6 -120 -12 -114 Z" fill="${hair}"/>${o.longHair ? `<path d="M-12 -114 C-15 -104 -13 -94 -9 -92 M12 -114 C15 -104 13 -94 9 -92" stroke="${hair}" stroke-width="5" fill="none"/>` : ''}
+    <circle cx="-4.5" cy="-113" r="1.9" fill="${BEAST_INK}" stroke="none"/><circle cx="4.5" cy="-113" r="1.9" fill="${BEAST_INK}" stroke="none"/><path d="M-4 -106 Q0 -103 4 -106" fill="none" stroke-width="1.8"/>
+    <g transform="translate(0 -48)">${o.hat || ''}</g><g transform="translate(32 -72)">${o.hold || ''}</g>`, 'seated');
+}
 JOURNEYS.underworld = {
   title: 'Note Beast Goes Down to the Underworld', aria: 'Note Beast going down into the Underworld, across the river Styx, past Cerberus, to free Pirithous from Hades',
   sky: ['#3a3152', '#14101f'], sight: 'The court of Hades is in sight!', done: 'Note Beast freed Pirithous!', walker: true, rise: UNDER_DROP,
@@ -455,14 +473,16 @@ JOURNEYS.underworld = {
       ${torch(2300, at(2300))}${cerberus(2560, at(2560))}<text x="2560" y="${at(2560, 26)}" text-anchor="middle" class="place-name small light">Cerberus</text>
       ${[2720, 2780].map(x => columnPic(x, at(x), 90)).join('')}<path d="M2700 ${at(2700, -96)} L2800 ${at(2800, -96)}" stroke="#c9c4b4" stroke-width="10"/>
       ${shade(2940, at(2940, -6))}${shade(3020, at(3020, -12), .9)}${torch(3150, at(3150))}
-      ${[3680, 3800, 3920, 4040].map(x => columnPic(x, at(x), 130)).join('')}<text x="3860" y="${at(3860, -160)}" text-anchor="middle" class="place-name light">The court of Hades</text>`;
+      ${ironThrone(3770, at(3770), 1.35)}${ironThrone(3900, at(3900), 1.25)}`;
   },
-  arrival: () => `${torch(650, GROUND)}${torch(990, GROUND)}
-    <g transform="translate(790 ${GROUND})" stroke="${BEAST_INK}" stroke-width="2.5"><rect x="-30" y="-90" width="60" height="90" fill="#2c2636"/><rect x="-36" y="-40" width="72" height="10" fill="#4a4256"/></g>
-    ${person(790, GROUND - 30, { s: 1, robe: '#3a3152', hair: '#1d1712', beard: '#1d1712', hat: crown('#8a8a9a'), arms: 'side', hold: staffOf('<path d="M-6 0 V-12 M6 0 V-12 M-6 0 H6" fill="none" stroke="#c9c4b4" stroke-width="3"/>', 70, '#8a8a9a') })}
-    ${person(860, GROUND, { robe: '#e7c3c3', longHair: true, hat: wreath('#e0607a'), arms: 'offer', hold: '<circle r="7" fill="#b3261e"/>' })}
-    <g transform="translate(930 ${GROUND})" stroke="${BEAST_INK}" stroke-width="2.5"><path d="M-18 0 V-30 H18 V0 M-18 -30 V-60" fill="none" stroke="#6a6276" stroke-width="6"/></g>
-    ${person(940, GROUND, { robe: '#cfe6f5', beard: '#7a4a2a', hair: '#7a4a2a', arms: 'up', cls: 'athenian a2' })}
+  // the court of Hades (Katie, 2026-11-28: bigger, on iron thrones, both eyes): Hades with his helmet-crown and two-pronged staff,
+  // Persephone with her crown of flowers and a pomegranate, a sleepy Cerberus by the thrones, and Pirithous jumping up, free at last
+  arrival: () => `${torch(600, GROUND)}${torch(995, GROUND)}
+    ${seated(770, GROUND, { s: 1.35, robe: '#3a3152', trim: '#8a8a9a', hair: '#1d1712', beard: '#1d1712', hat: crown('#8a8a9a'), hold: staffOf('<path d="M-7 0 V-14 M7 0 V-14 M-7 0 H7" fill="none" stroke="#c9c4b4" stroke-width="3"/>', 60, '#8a8a9a') })}
+    ${seated(900, GROUND, { s: 1.25, robe: '#7a2a3a', trim: '#e0b34a', hair: '#3b2a1d', longHair: true, hat: wreath('#e0607a') + '<circle cx="-8" cy="-74" r="3" fill="#f3c94a"/><circle cx="8" cy="-74" r="3" fill="#f3c94a"/>', hold: '<circle r="8" fill="#b3261e"/><path d="M-2 -8 l2 -4 l2 4" fill="#b3261e"/>' })}
+    ${jg(838, GROUND + 2, .85, `<path d="M-50 0 V-20 M30 0 V-20" stroke-width="9"/><path d="M-60 -18 C-62 -44 50 -46 54 -22 C50 -10 -56 -8 -60 -18 Z" fill="#3b2a2a"/>${[-18, 10, 36].map(hx => `<path d="M${hx - 16} -34 C${hx - 18} -58 ${hx + 16} -60 ${hx + 20} -40 L${hx + 26} -32 C${hx + 20} -24 ${hx - 10} -22 ${hx - 16} -34 Z" fill="#3b2a2a"/><path d="M${hx - 2} -44 q4 -3 8 0" fill="none" stroke="#f3c94a" stroke-width="2.5"/>`).join('')}<text x="40" y="-62" font-size="22" fill="#cfc6e0" stroke="none">z z</text>`, 'bob-slow')}
+    <g transform="translate(660 ${GROUND})" stroke="${BEAST_INK}" stroke-width="2.5"><path d="M-22 0 V-34 H22 V0 M-22 -34 V-74 H-14 V-34" fill="none" stroke="#4a4a52" stroke-width="7"/><path d="M-22 -40 H22" stroke="#6a6a74" stroke-width="4"/></g>
+    ${person(680, GROUND, { robe: '#cfe6f5', beard: '#7a4a2a', hair: '#7a4a2a', arms: 'up', cls: 'athenian a2' })}
     ${bubbleSvg('Thank you for freeing me!', 790, 290)}`,
   step: () => footsteps(.35, true),
 };
