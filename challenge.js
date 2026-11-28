@@ -8,7 +8,13 @@
    (Tom asked for Theseus and the Hydra on 2026-11-07; before that he hadn't liked the Beast collapsing on its own.)
    A wrong key, or letting him run off, costs a pair of horns and sends him round for another lap with the same note. */
 
-const CHALLENGE_GOAL = 10, CHALLENGE_LIVES = 3;
+// Pairs of horns to lose: 3 for 10 notes, and the same share for longer Challenges (Katie, 2026-11-28): 5, 6, 8 or 9.
+const challengeLives = () => Math.round(challengeGoal() * .3);
+// How many notes to catch to win: 10 unless a grown-up picks up to 30 (Katie, 2026-11-28).
+const challengeGoal = () => Math.max(10, Math.min(30, +state.challengeGoal || 10));
+// A missed note is drilled for the rest of the Challenge (Katie, 2026-11-28): once caught, it comes straight back on the
+// very next sign, then 3 signs later, then 6, then every 10 while the Challenge lasts. Missing it again starts it over.
+const REDO_GAPS = [1, 3, 6, 10];
 // the stretch of keys shown, and so the notes it can ask: an octave either side of Middle C
 const CHALLENGE_FROM = 'C3', CHALLENGE_WHITES = 15;
 let game = null;
@@ -51,7 +57,7 @@ function startChallenge() {
   audioReady();
   if (listenMode()) startMic();
   cancelAnimationFrame(game?.raf);
-  game = { pool: challengePool(), lives: CHALLENGE_LIVES, caught: 0, target: null, last: null, phase: 'in', t0: 0, x: -.4, missed: false, over: '', mood: 'happy' };
+  game = { pool: challengePool(), n: 0, redo: {}, lives: challengeLives(), caught: 0, target: null, last: null, phase: 'in', t0: 0, x: -.4, missed: false, over: '', mood: 'happy' };
   nextPlacard();
   screen = 'challenge';
   render();
@@ -59,15 +65,24 @@ function startChallenge() {
   game.raf = requestAnimationFrame(challengeFrame);
 }
 function nextPlacard() {
-  let next;
-  do next = game.pool[Math.floor(Math.random() * game.pool.length)];
-  while (game.pool.length > 1 && game.last && next[0] === game.last[0] && next[1] === game.last[1]);
+  game.n++;
+  // a missed note that's due again comes first
+  const due = Object.values(game.redo).filter(r => r.at <= game.n).sort((a, b) => a.at - b.at)[0];
+  let next = due?.note;
+  if (!next) {
+    // otherwise any note, but not the last one, and not one that's about to come back anyway
+    const waiting = new Set(Object.keys(game.redo)), fresh = game.pool.filter(([c, p]) => !waiting.has(`${c}:${p}`));
+    const from = fresh.length > 1 ? fresh : game.pool;
+    do next = from[Math.floor(Math.random() * from.length)];
+    while (from.length > 1 && game.last && next[0] === game.last[0] && next[1] === game.last[1]);
+  }
   game.target = next; game.last = next;
   game.phase = 'in'; game.x = -.4; game.missed = false; game.mood = 'happy'; game.pose = 'hold';
-  game.wrongs = 0; game.reveal = false; showReveal();
+  game.wrongs = 0; game.slipped = false; game.reveal = false; showReveal();
 }
 // After two wrong answers on the same note, the right key lights up green and the note's name appears in green on his sign.
 function noteWrong() {
+  game.slipped = true;
   game.wrongs = (game.wrongs || 0) + 1;
   if (game.wrongs >= 2 && !game.reveal) { game.reveal = true; showReveal(); }
 }
@@ -100,7 +115,7 @@ function challengeFrame(now) {
     else if (game.phase === 'scowl') { game.missed = false; game.mood = 'happy'; setPhase('wait'); }
     else if (game.phase === 'out' || game.phase === 'flee') {
       // he left without the right note: a miss if Tom didn't press anything, then another lap with the same note
-      if (!game.missed) { loseHorn(); if (game.over) return; }
+      if (!game.missed) { game.slipped = true; loseHorn(); if (game.over) return; }
       game.phase = 'in'; game.x = -.4; game.missed = false; game.mood = 'happy'; game.pose = 'hold';
       game.t0 = now; drawBeast();
     } else if (game.phase === 'fly') {
@@ -172,12 +187,32 @@ function drawBeast() {
   placeBeast(0);
 }
 function hornsHtml() {
-  return Array.from({ length: CHALLENGE_LIVES }, (_, i) => `<svg class="life ${i < game.lives ? '' : 'lost'}" viewBox="0 0 64 30" aria-hidden="true"><path d="M30 26 C18 25 4 18 6 3 C11 12 19 17 32 18 Z M34 26 C46 25 60 18 58 3 C53 12 45 17 32 18 Z" fill="${BEAST_HORN}" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"/></svg>`).join('');
+  return Array.from({ length: challengeLives() }, (_, i) => `<svg class="life ${i < game.lives ? '' : 'lost'}" viewBox="0 0 64 30" aria-hidden="true"><path d="M30 26 C18 25 4 18 6 3 C11 12 19 17 32 18 Z M34 26 C46 25 60 18 58 3 C53 12 45 17 32 18 Z" fill="${BEAST_HORN}" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"/></svg>`).join('');
+}
+// A tiny labyrinth in the corner (Katie, 2026-11-28): Ariadne's thread unspools from the middle toward the way out as
+// Tom catches notes, and the Note Beast (a dot) follows it; the last note brings him out of the labyrinth.
+const MAZE_THREAD = 'M36 36 L36 24 L48 24 L48 48 L36 48 L36 56 L56 56 L56 16 L36 16 L36 8 L64 8 L64 64 L36 64 L36 74';
+function mazeSvg() {
+  const ring = (h, top) => top ? `M39 ${36 - h} L${36 + h} ${36 - h} L${36 + h} ${36 + h} L${36 - h} ${36 + h} L${36 - h} ${36 - h} L33 ${36 - h}`
+    : `M33 ${36 + h} L${36 - h} ${36 + h} L${36 - h} ${36 - h} L${36 + h} ${36 - h} L${36 + h} ${36 + h} L39 ${36 + h}`;
+  return `<svg class="maze" viewBox="-2 2 76 76" role="img" aria-label="Ariadne's thread, showing the way out of the labyrinth">
+    <path d="${ring(8, true)} ${ring(16, false)} ${ring(24, true)} ${ring(32, false)}" fill="none" stroke="#8c7f68" stroke-width="3" stroke-linecap="square"/>
+    <path id="maze-thread" d="${MAZE_THREAD}" pathLength="1" fill="none" stroke="#b3261e" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+    <circle id="maze-beast" cx="36" cy="36" r="3.2" fill="${BEAST_FUR}" stroke="${BEAST_INK}" stroke-width="1"/></svg>`;
+}
+function updateMaze() {
+  const t = document.getElementById('maze-thread'), b = document.getElementById('maze-beast');
+  if (!t || !game) return;
+  const f = Math.min(1, game.caught / challengeGoal());
+  t.style.strokeDashoffset = String(1 - f);
+  const pt = t.getPointAtLength?.(t.getTotalLength() * f);
+  if (pt && b) { b.setAttribute('cx', pt.x); b.setAttribute('cy', pt.y); }
 }
 function updateHud() {
+  updateMaze();
   const h = document.getElementById('lives'), c = document.getElementById('caught');
-  if (h) { h.innerHTML = hornsHtml(); h.setAttribute('aria-label', `${game.lives} of ${CHALLENGE_LIVES} lives left`); }
-  if (c) c.textContent = `${game.caught} of ${CHALLENGE_GOAL}`;
+  if (h) { h.innerHTML = hornsHtml(); h.setAttribute('aria-label', `${game.lives} of ${challengeLives()} lives left`); }
+  if (c) c.textContent = `${game.caught} of ${challengeGoal()}`;
 }
 function loseHorn() {
   game.lives--;
@@ -202,9 +237,10 @@ function challengeKey(midi) {
   playIt();
   if (ok) {
     game.caught++;
+    scheduleRedo();
     updateHud();
     showCaughtName();
-    if (game.caught >= CHALLENGE_GOAL) {
+    if (game.caught >= challengeGoal()) {
       // the last one: he stays in the middle, cheers, and a champion's laurel wreath lands on his head
       const toms = state.loseEnding === 'theseus';
       game.over = 'won'; game.mood = 'happy'; game.pose = 'cheer'; game.laurel = true; game.x = toms ? .27 : .5;
@@ -246,6 +282,12 @@ function challengeKey(midi) {
   loseHorn();
   if (game.over) return;
   setPhase('scowl');
+}
+// When a note is caught: if it was missed on this sign, it starts coming back; if it was a comeback caught first time, it waits longer.
+function scheduleRedo() {
+  const [c, p] = game.target, key = `${c}:${p}`, r = game.redo[key];
+  if (game.slipped) game.redo[key] = { note: game.target, step: 0, at: game.n + REDO_GAPS[0] };
+  else if (r && r.at <= game.n) { r.step = Math.min(r.step + 1, REDO_GAPS.length - 1); r.at = game.n + REDO_GAPS[r.step]; }
 }
 // Is any of him (horns, sign or hooves) still inside the stage?
 function stillOnStage() {
@@ -302,8 +344,9 @@ function renderChallenge() {
   const keys = pianoSvg({ from: stepOf(CHALLENGE_FROM), whites: CHALLENGE_WHITES, letters: 'c' });
   const panel = !game.finished ? '' : game.over === 'won'
     ? `<div class="game-over won"><div class="beast won party-pair">${beastSvg('happy', { laurel: true })}${state.loseEnding === 'theseus' ? hydraSvg() : ''}</div><h1>You beat the Note Beast Challenge!</h1><p class="beast-says">${esc(pick(BEAST_SAYS.doneHappy))}</p><div class="row-btns"><button class="start" data-act="challenge">Play again</button><button class="ghost" data-act="home">Home</button></div></div>`
-    : `<div class="game-over lost">${state.loseEnding === 'theseus' ? `<div class="beast hero-pair unarmed">${theseusSvg()}${beastSvg('defeated')}</div>` : `<div class="beast">${beastSvg('sad')}</div>`}<h1>TRY AGAIN</h1><p class="meta">You caught ${game.caught} of ${CHALLENGE_GOAL}.</p><div class="row-btns"><button class="start" data-act="challenge">Try again</button><button class="ghost" data-act="home">Home</button></div></div>`;
-  return `<header class="top game-top"><span class="caught-label">Level ${challengeLevel()} · Caught <strong id="caught">${game.caught} of ${CHALLENGE_GOAL}</strong></span><span id="lives" class="lives" role="img" aria-label="${game.lives} of ${CHALLENGE_LIVES} lives left">${hornsHtml()}</span></header>
+    : `<div class="game-over lost">${state.loseEnding === 'theseus' ? `<div class="beast hero-pair unarmed">${theseusSvg()}${beastSvg('defeated')}</div>` : `<div class="beast">${beastSvg('sad')}</div>`}<h1>TRY AGAIN</h1><p class="meta">You caught ${game.caught} of ${challengeGoal()}.</p><div class="row-btns"><button class="start" data-act="challenge">Try again</button><button class="ghost" data-act="home">Home</button></div></div>`;
+  setTimeout(updateMaze, 0);
+  return `<header class="top game-top">${mazeSvg()}<span class="caught-label">Level ${challengeLevel()} · Caught <strong id="caught">${game.caught} of ${challengeGoal()}</strong></span><span id="lives" class="lives ${challengeLives() > 5 ? 'many' : ''}" role="img" aria-label="${game.lives} of ${challengeLives()} lives left">${hornsHtml()}</span></header>
   <div class="stage" id="stage"><div class="runner" id="runner"></div><div class="caught-name" id="caught-name" aria-live="polite"></div><p class="beast-says game-says" id="beast-says"></p><div class="ruins" id="ruins" aria-hidden="true">${MAZE_RUINS}</div><div class="rain-cloud" id="cloud" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M24 50 Q8 50 10 36 Q12 24 26 26 Q30 10 48 12 Q62 2 76 14 Q94 10 98 28 Q114 30 110 44 Q108 52 96 50 Z" fill="#c9ced4" stroke="#7d8790" stroke-width="3"/></svg><span></span><span></span><span></span><span></span><span></span></div><div class="blood-pool" id="blood" aria-hidden="true"></div><div class="hero" id="hero" aria-hidden="true">${theseusSvg()}</div><div class="bush" id="bush" aria-hidden="true">${bushSvg()}</div><div class="party" id="party" aria-hidden="true"><span class="spotted">!</span>${hydraSvg()}</div><div class="balloons" id="balloons" aria-hidden="true"></div><div class="confetti" id="confetti" aria-hidden="true"></div>${panel}</div>
   <div class="game-keys ${hearing() ? 'listening' : ''}">${hearing() ? listenPanel('Listening. Play the note on your piano.') : keys}</div>
   <button class="link" data-act="home" style="align-self:flex-start">Stop and go home</button>`;

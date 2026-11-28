@@ -617,3 +617,49 @@ body.flash-mode .board { padding-inline: clamp(10px, 2vw, 22px); }
 @keyframes glow-pulse { from { opacity: .55; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .score .now-glow { animation: none; } }
 
+
+/* "I Helped With This One" (Katie, 2026-11-28): a small grown-up box in the top left of each question */
+.helped-box { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 0; margin: 0 0 4px; font: inherit; font-size: 12px; color: var(--chalk-dim); cursor: pointer; min-height: 0; box-shadow: none; }
+.helped-box .hb-box { width: 15px; height: 15px; border: 1.5px solid var(--chalk-dim); border-radius: 3px; display: inline-grid; place-items: center; font-size: 12px; line-height: 1; color: #fff; }
+.helped-box.on { color: var(--chalk); }
+.helped-box.on .hb-box { background: var(--blue); border-color: var(--blue); }
+
+/* The journeys (Katie, 2026-11-28): walking, flying, diving and climbing versions of the High Seas */
+.voyage .boat.walker { animation: none; }
+.voyage .walker .leg-a, .voyage .walker .arm-b { transform-box: view-box; transform-origin: 334px 196px; }
+.voyage .walker .leg-b, .voyage .walker .arm-a { transform-box: view-box; transform-origin: 312px 196px; }
+.voyage .walker .arm-a { transform-origin: 330px 142px; } .voyage .walker .arm-b { transform-origin: 308px 142px; }
+.voyage .rowing.walker .leg-a, .voyage .rowing.walker .arm-b { animation: stride .8s ease-in-out 1; }
+.voyage .rowing.walker .leg-b, .voyage .rowing.walker .arm-a { animation: stride .8s ease-in-out 1 reverse; }
+@keyframes stride { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-18deg); } }
+.voyage .wing { transform-box: view-box; transform-origin: 305px 152px; animation: flap .7s ease-in-out infinite alternate; }
+.voyage .far-wing { animation-delay: .1s; }
+.voyage .rowing .wing { animation-duration: .25s; }
+@keyframes flap { from { transform: rotate(-8deg); } to { transform: rotate(14deg) scaleY(.85); } }
+.voyage .vapor { animation: vapor 2.4s ease-in-out infinite; opacity: .8; }
+@keyframes vapor { 0% { translate: 0 6px; opacity: 0; } 40% { opacity: .9; } 100% { translate: 4px -14px; opacity: 0; } }
+.voyage .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.voyage .bob-slow, .voyage .shade { animation: bob-slow 3.4s ease-in-out infinite alternate; }
+@keyframes bob-slow { from { translate: 0 0; } to { translate: 0 -10px; } }
+.voyage .fishy { animation: swim 4s ease-in-out infinite alternate; }
+@keyframes swim { from { translate: 0 0; } to { translate: 14px -4px; } }
+.voyage .bubbles circle { animation: bubble-up 2.5s ease-in infinite; opacity: 0; }
+@keyframes bubble-up { 0% { opacity: .9; translate: 0 0; } 100% { opacity: 0; translate: 6px -90px; } }
+.voyage .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker .3s ease-in-out infinite alternate; }
+@keyframes flicker { from { transform: scale(1, 1); } to { transform: scale(.85, 1.12); } }
+.voyage .giant { animation: hop .35s ease-in-out infinite alternate; }
+.voyage .roar { font: 900 30px Georgia, serif; fill: #b3261e; stroke: #fff; stroke-width: 5px; paint-order: stroke; opacity: 0; transition: opacity .2s; }
+.voyage .roar.show { opacity: 1; }
+.voyage .place-name.small { font-size: 16px; }
+.voyage .place-name.light { fill: #f3ecd9; stroke: #2a1a10; }
+.voyage .arrival-under { opacity: 0; transition: opacity .6s; }
+.arrived .voyage .arrival-under { opacity: 1; }
+.voyage .gull-fly { animation: bob-slow 2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .voyage .wing, .voyage .vapor, .voyage .sway, .voyage .bob-slow, .voyage .shade, .voyage .fishy, .voyage .bubbles circle, .voyage .flame, .voyage .giant { animation: none; } }
+/* the Challenge's tiny labyrinth with Ariadne's thread (Katie, 2026-11-28) */
+.game-top .maze { width: 58px; height: 58px; flex: none; background: #f4efe4; border-radius: 8px; border: 1.5px solid #c9bda4; }
+#maze-thread { transition: stroke-dashoffset .8s ease; }
+#maze-beast { transition: cx .8s ease, cy .8s ease; }
+.lives.many { gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
+.lives.many .life { width: 36px; }

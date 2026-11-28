@@ -55,7 +55,7 @@ function makeWalk() {
 function startWalk() {
   hush();
   WALK_LEN = walkCount();
-  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'play' };
+  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'play', j: pickJourney() };
   screen = 'walk';
   render();
   window.scrollTo?.({ top: 0 });
@@ -82,14 +82,10 @@ function walkStaffSvg() {
 /* ---------- the voyage ---------- */
 const SEA_Y = 190;
 // Note Beast in profile, facing right, sitting in a Greek boat with an eye painted on the prow, pulling an oar.
-function rowerSvg() {
+// His head in profile, facing right (drawn for the rowing boat; the other journeys reuse it).
+function beastProfileHead() {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK, tan = BEAST_TAN, horn = BEAST_HORN;
-  return `<g class="rower" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <g class="oar-far"><path d="M300 170 L250 232" stroke="#8a5a2b" stroke-width="6"/><path d="M256 222 L240 244" stroke="#8a5a2b" stroke-width="12"/></g>
-    <path d="M282 150 C276 120 300 104 322 112 C340 118 346 140 340 168 Z" fill="${fur}"/>
-    <path d="M298 128 C300 148 300 160 296 170" fill="none" stroke="${dark}" stroke-width="3"/>
-    <g class="arm"><path d="M318 128 L338 150 L300 170" fill="none" stroke="${ink}" stroke-width="17"/><path d="M318 128 L338 150 L300 170" fill="none" stroke="${fur}" stroke-width="11"/></g>
-    <path d="M330 64 C334 46 352 40 364 46 C352 48 344 56 342 70 Z" fill="${horn}"/>
+  return `<path d="M330 64 C334 46 352 40 364 46 C352 48 344 56 342 70 Z" fill="${horn}"/>
     <path d="M300 92 C292 84 284 90 288 100 Z" fill="${dark}"/>
     <path d="M306 104 C298 80 316 62 336 64 C352 66 360 78 360 92 L378 98 C390 102 392 118 382 124 L360 126 C352 134 334 138 322 132 C312 128 306 118 306 104 Z" fill="${fur}"/>
     <path d="M360 94 C374 96 390 102 388 116 C386 126 372 128 360 126 C354 116 354 104 360 94 Z" fill="${tan}"/>
@@ -98,7 +94,16 @@ function rowerSvg() {
     <circle cx="344" cy="86" r="6" fill="#fff"/><circle cx="346" cy="86" r="3" fill="${ink}" stroke="none"/>
     <path d="M336 76 Q344 72 352 76" fill="none" stroke-width="3"/>
     <path d="M312 70 L318 58 L322 68 L330 56 L332 68 L340 60 L338 72 Z" fill="${dark}"/>
-    <path d="M318 98 C308 92 300 98 304 106 Z" fill="${fur}"/>
+    <path d="M318 98 C308 92 300 98 304 106 Z" fill="${fur}"/>`;
+}
+function rowerSvg(boatColor = '#8a5a2b') {
+  const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
+  return `<g class="rower" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <g class="oar-far"><path d="M300 170 L250 232" stroke="#8a5a2b" stroke-width="6"/><path d="M256 222 L240 244" stroke="#8a5a2b" stroke-width="12"/></g>
+    <path d="M282 150 C276 120 300 104 322 112 C340 118 346 140 340 168 Z" fill="${fur}"/>
+    <path d="M298 128 C300 148 300 160 296 170" fill="none" stroke="${dark}" stroke-width="3"/>
+    <g class="arm"><path d="M318 128 L338 150 L300 170" fill="none" stroke="${ink}" stroke-width="17"/><path d="M318 128 L338 150 L300 170" fill="none" stroke="${fur}" stroke-width="11"/></g>
+    ${beastProfileHead()}
     <path d="M214 172 L496 172 C492 196 470 214 430 216 L262 216 C236 214 220 198 214 172 Z" fill="#8a5a2b"/>
     <path d="M214 172 C206 160 200 150 204 140 C212 148 214 160 222 172 Z" fill="#8a5a2b"/>
     <path d="M496 172 C506 158 520 150 530 148 C524 160 512 170 504 180 Z" fill="#8a5a2b"/>
@@ -173,23 +178,61 @@ function athensCrowdSvg() {
     <path d="M-55 ${SEA_Y - 62} L-55 ${SEA_Y - 54} M-63 ${SEA_Y - 52} L-47 ${SEA_Y - 52}" stroke-width="3"/></g>`;
   return `<g class="crowd">${[730, 780, 830, 880, 930, 975].map((x, i) => person(x, i)).join('')}<g transform="translate(780 0)">${kylix}</g></g>`;
 }
+/* ---------- the journeys (Katie, 2026-11-28: Tom loves the High Seas, so there are several, taken in turn at random) ---------- */
+// Each journey: title, the sky, a world 4000 wide that slides left (and, for climbs and descents, down or up by `rise`),
+// the traveler (which may change partway, like leaving the cave for the ship), the welcome at the end, and its sounds.
+// More are added in journeys.js.
+const JOURNEYS = {
+  sea: {
+    title: 'Note Beast On The High Seas', aria: 'Note Beast rowing a boat from Crete to Athens',
+    sky: ['#bfe0f5', '#eaf5fb'], skyH: SEA_Y, sight: 'Athens is in sight!', done: 'Note Beast made it to Athens!',
+    world: worldSvg, traveler: () => rowerSvg(),
+    front: () => `<path class="waves" d="${Array.from({ length: 30 }, (_, k) => `M${k * 40 - 40} ${SEA_Y + 14} q10 -8 20 0 t20 0`).join(' ')}" fill="none" stroke="#cfe6f5" stroke-width="3"/>`,
+    arrival: () => `${athensCrowdSvg()}${petalsSvg()}${bubbleSvg('Welcome to Athens!')}`,
+    step: () => splash(.35),
+  },
+};
+const petalsSvg = (colors = ['#f3c94a', '#e0517a', '#fff', '#8fae55']) => `<g class="petals">${Array.from({ length: 24 }, (_, k) => `<circle cx="${700 + (k * 37) % 290}" cy="${20 + (k * 53) % 90}" r="5" fill="${colors[k % colors.length]}" style="animation-delay:${(k % 8) * .15}s"/>`).join('')}</g>`;
+const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - w / 2}" y="16" width="${w}" height="44" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="${x}" y="45" text-anchor="middle" class="bubble-text">${text}</text></g>`;
+// A different journey each time, never one already taken until all of them have been (state.journeyBag holds the ones left).
+function pickJourney() {
+  const all = Object.keys(JOURNEYS);
+  let bag = (state.journeyBag || []).filter(id => all.includes(id));
+  if (!bag.length) bag = all.filter(id => id !== state.lastJourney || all.length === 1);
+  const id = bag[Math.floor(Math.random() * bag.length)];
+  state.journeyBag = bag.filter(x => x !== id); state.lastJourney = id;
+  save();
+  return id;
+}
+const J = () => JOURNEYS[walk?.j] || JOURNEYS.sea;
+// How far along the journey is, 0 to 1: the first part covers 90% of the way, so the end comes into view for the last five notes
+function walkProgress() {
+  const i = Math.min(walk.i, WALK_LEN), near = WALK_LEN - 5;
+  return Math.min(1, i < near ? (i / near) * .9 : .9 + (i - near) / 5 * .1);
+}
 function sceneSvg() {
-  return `<svg class="voyage" viewBox="0 0 ${VIEW_W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Note Beast rowing a boat from Crete to Athens">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eaf5fb"/></linearGradient></defs>
-    <rect width="${VIEW_W}" height="${SEA_Y}" fill="url(#sky)"/>
-    ${worldSvg()}
-    <g class="boat-wrap"><g class="boat">${rowerSvg()}</g></g>
-    <path class="waves" d="${Array.from({ length: 30 }, (_, k) => `M${k * 40 - 40} ${SEA_Y + 14} q10 -8 20 0 t20 0`).join(' ')}" fill="none" stroke="#cfe6f5" stroke-width="3"/>
-    <g class="arrival">${athensCrowdSvg()}<g class="petals">${Array.from({ length: 24 }, (_, k) => `<circle cx="${700 + (k * 37) % 290}" cy="${20 + (k * 53) % 90}" r="5" fill="${['#f3c94a', '#e0517a', '#fff', '#8fae55'][k % 4]}" style="animation-delay:${(k % 8) * .15}s"/>`).join('')}</g>
-      <g class="bubble"><rect x="690" y="16" width="240" height="44" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="810" y="45" text-anchor="middle" class="bubble-text">Welcome to Athens!</text></g></g>
+  const j = J(), p = walk ? walkProgress() : 0;
+  return `<svg class="voyage journey-${walk?.j || 'sea'}" viewBox="0 0 ${VIEW_W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${j.aria}">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${j.sky[0]}"/><stop offset="1" stop-color="${j.sky[1]}"/></linearGradient></defs>
+    <rect width="${VIEW_W}" height="${j.skyH || 300}" fill="url(#sky)"/>
+    ${j.back ? j.back() : ''}
+    <g id="world" class="world">${j.world()}</g>
+    <g class="boat-wrap"><g class="boat ${j.walker ? 'walker' : ''}" id="traveler">${j.traveler(p)}</g></g>
+    ${j.front ? j.front() : ''}
+    <g class="arrival">${j.arrival()}</g>
   </svg>`;
 }
-// Slide the world along: the boat has come i of WALK_LEN legs of the way.
+// Slide the world along: the traveler has come i of WALK_LEN legs of the way.
 function placeWorld() {
-  const g = document.getElementById('world');
-  // the first part of the round covers 90% of the sea, so Athens comes into view for the last five notes whatever the round length
-  const i = walk.i, near = WALK_LEN - 5, p = i < near ? (i / near) * .9 : .9 + (i - near) / 5 * .1;
-  if (g) g.style.transform = `translateX(${-Math.min(1, p) * (WORLD_W - VIEW_W)}px)`;
+  const g = document.getElementById('world'), j = J(), p = walkProgress();
+  if (g) g.style.transform = `translate(${-p * (WORLD_W - VIEW_W)}px, ${(j.rise || 0) * p}px)`;
+  // a traveler that changes on the way (out of the cave and into the ship, onto Charon's ferry)
+  const t = document.getElementById('traveler');
+  if (t && j.travelerKey) {
+    const key = j.travelerKey(p);
+    if (t.dataset.key !== key) { t.dataset.key = key; t.innerHTML = j.traveler(p); t.classList.toggle('walker', !!j.walkerAt?.(p)); }
+  }
+  j.place?.(p);
 }
 function rowStroke() {
   const b = document.querySelector('.voyage .boat');
@@ -200,12 +243,12 @@ function rowStroke() {
 /* ---------- screens ---------- */
 function renderWalk() {
   const w = walk;
-  const head = `<header class="top"><h1>Note Beast On The High Seas</h1><button class="ghost" data-act="home">Home</button></header>`;
+  const head = `<header class="top"><h1>${J().title}</h1><button class="ghost" data-act="home">Home</button></header>`;
   if (w.phase === 'done') {
     const first = w.results.filter(r => r === 'ok').length, best = state.walks?.bestBy?.[WALK_LEN] ?? first;
     return `${head}<div class="walk-done"><div class="scene-wrap">${sceneSvg()}</div>
-      <h2>Note Beast made it to Athens!</h2><p class="note">${first} of ${WALK_LEN} notes right on the first try${state.walks?.plays > 1 ? ` · best so far: ${best}` : ''}.</p>
-      <div class="next-row"><button class="start" data-act="walk">Row again</button><button class="ghost" data-act="home">Home</button></div></div>`;
+      <h2>${J().done}</h2><p class="note">${first} of ${WALK_LEN} notes right on the first try${state.walks?.plays > 1 ? ` · best so far: ${best}` : ''}.</p>
+      <div class="next-row"><button class="start" data-act="walk">Another journey</button><button class="ghost" data-act="home">Home</button></div></div>`;
   }
   return `${head}<div class="scene-wrap" id="scene">${sceneSvg()}</div>
     <div class="walk-top"><span class="walk-count" id="walk-count"></span><span class="walk-say" id="walk-say"></span></div>
@@ -219,7 +262,7 @@ function drawWalk() {
   if (!el('walk-staff')) return;
   el('walk-staff').innerHTML = walkStaffSvg();
   el('walk-count').textContent = w.phase === 'play' ? `Note ${w.i + 1} of ${WALK_LEN}` : `All ${WALK_LEN} notes!`;
-  el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? 'Athens is in sight! ' : '') + (state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
+  el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? J().sight + ' ' : '') + (state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
   el('walk-keys').classList.toggle('walk-piano', state.walkAnswer === 'keys');
   el('walk-keys').innerHTML = w.phase !== 'play' ? '' : state.walkAnswer === 'keys' ? walkPiano(el('walk-keys')) : ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(L => `<button class="choice ${w.wrong.includes(L) ? 'no' : ''}" data-act="walk-letter" data-v="${L}" ${w.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('');
   if (el('walk-keys').querySelector('.keys-moved')) el('walk-say').textContent = 'The keyboard moved! Play the blue note.';
@@ -278,7 +321,7 @@ function walkKey(midi) {
   const s = w.steps[w.i], want = whiteMidi(s), right = letterOf(s);
   if (midi === want) return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`);
   w.tries++; w.wrong.push(midi);
-  if (!hearing()) { tone(midi, 0, .6, .5); grunt('sad', .4); }
+  if (!hearing()) { tone(midi, 0, .6, .5); (J().wrong || (() => grunt('sad', .4)))(); }
   if (w.tries >= WALK_TRIES) return walkNext('shown', `It is the ${right} ${midi > want ? 'lower down' : 'further up'}.`);
   const sameLetter = !isBlack(midi) && keyName(midi) === right;
   w.msg = `${sameLetter ? `That is ${withA(right)}, but too ${midi > want ? 'high: this one is further left' : 'low: this one is further right'}.` : `That’s ${isBlack(midi) ? 'a black key' : keyName(midi)}.`} ${w.tries === 1 ? 'Two more tries.' : 'One more try.'}`;
@@ -292,7 +335,7 @@ function walkLetter(L) {
   const s = w.steps[w.i], right = letterOf(s);
   if (L === right) return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`);
   w.tries++; w.wrong.push(L);
-  if (!hearing()) grunt('sad');  // an unhappy sound for a wrong answer
+  if (!hearing()) (J().wrong || (() => grunt('sad')))();  // an unhappy sound for a wrong answer
   if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${right}.`);
   w.msg = `Not ${L}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${state.walkMode === 'jump' ? hintWords(w.clefs[w.i], s) : w.i ? `The note before was ${letterOf(w.steps[w.i - 1])}; this one is a step ${s > w.steps[w.i - 1] ? 'up' : 'down'}.` : ''}`;
   w.msgCls = 'how try-line';
@@ -303,13 +346,14 @@ function walkNext(result, msg) {
   const w = walk, s = w.steps[w.i];
   w.results[w.i] = result;
   // the note itself, then the oar dipping into the water as the boat moves on (Katie's ask)
-  if (!hearing()) { tone(whiteMidi(s), 0, 1, .7); if (result !== 'shown') splash(.35); }
+  if (!hearing()) { tone(whiteMidi(s), 0, 1, .7); if (result !== 'shown') J().step?.(); }
   w.msg = msg; w.msgCls = result === 'shown' ? 'how try-line' : 'big good';
   w.tries = 0; w.wrong = [];
   if (w.i === WALK_LEN - 1) return walkArrive();
   w.i++;
   rowStroke();
   drawWalk();
+  J().onStep?.(walkProgress(), w.i);
 }
 // The last note: the boat reaches the dock, the Athenians cheer, and one offers a cup of wine.
 function walkArrive() {
@@ -319,6 +363,7 @@ function walkArrive() {
   rowStroke();
   const scene = document.getElementById('scene');
   setTimeout(() => scene?.classList.add('arrived'), 700);
+  J().arrive?.();
   if (!hearing()) setTimeout(() => playSeq([{ midi: 60, beats: .3 }, { midi: 64, beats: .3 }, { midi: 67, beats: .3 }, { midi: 72, beats: .6 }, { midi: 67, beats: .3 }, { midi: 72, beats: 1.4 }], 116), 1500);
   grunt('happy', 2.6);
   state.walks = state.walks || { plays: 0 };
@@ -327,7 +372,7 @@ function walkArrive() {
   state.walks.bestBy = state.walks.bestBy || (state.walks.best != null ? { 50: state.walks.best } : {});
   state.walks.bestBy[WALK_LEN] = Math.max(state.walks.bestBy[WALK_LEN] || 0, w.results.filter(r => r === 'ok').length);
   save();
-  setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translateX(${-(WORLD_W - VIEW_W)}px)`; } } }, 6500);
+  setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translate(${-(WORLD_W - VIEW_W)}px, ${J().rise || 0}px)`; } } }, 6500);
 }
 
 Object.assign(ACTIONS, {

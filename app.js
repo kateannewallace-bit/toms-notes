@@ -35,7 +35,7 @@ function defaultState() {
     childName: 'Tom', levels: Object.fromEntries(ORDER.map(k => [k, 1])),
     on: { basics: true, findc: true, clefnotes: true, path: true, reading: true }, basicsAdded: 1, findcAdded: 1, clefnotesAdded: 1,
     rec: {}, mastered: {}, words: {}, cards: [], cleared: 0, chapters: {}, songs: {},
-    sessions: [], log: [], done: {}, total: 0, perSession: 10, autoSpeak: false, realPiano: false, answerWith: 'letters',  speed: 'normal', challengeNotes: null, challengeClefs: ['t', 'b'], cClefs: false, loseEnding: 'sulk', challengeSpeed: 5, challengeUntimed: false, reviewMissed: 'all', stories: {}, walks: null, walkLo: 'C2', walkHi: 'C6', walkMode: 'steps', walkAnswer: 'letters', walkCount: 50, flash: {}, updatedAt: 0,
+    sessions: [], log: [], done: {}, total: 0, perSession: 10, autoSpeak: false, realPiano: false, answerWith: 'letters',  speed: 'normal', challengeNotes: null, challengeClefs: ['t', 'b'], cClefs: false, loseEnding: 'sulk', challengeSpeed: 5, challengeUntimed: false, challengeGoal: 10, reviewMissed: 'all', stories: {}, walks: null, walkLo: 'C2', walkHi: 'C6', walkMode: 'steps', walkAnswer: 'letters', walkCount: 50, flash: {}, updatedAt: 0,
   };
 }
 function normalize(s) {
@@ -347,7 +347,7 @@ function renderWalkSettings() {
   const opt = (p, cur) => `<option value="${p}" ${p === cur ? 'selected' : ''}>${p}${WALK_NAMES[p] ? ` (${WALK_NAMES[p]})` : ''}</option>`;
   const lo = state.walkLo || 'C2', hi = state.walkHi || 'C6', count = stepOf(hi) - stepOf(lo) + 1;
   return `<section>
-    <h2>Note Beast On The High Seas</h2>
+    <h2>The Labors of Note Beast</h2>
     <div class="row-btns"><span>Notes per round</span><div class="seg seg-wrap">${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => `<button data-act="walkcount" data-n="${n}" aria-pressed="${(state.walkCount || 50) === n}">${n}</button>`).join('')}</div></div>
     <div class="row-btns"><span>Answer with</span><div class="seg">${[['letters', 'Letter buttons'], ['keys', 'Piano keys']].map(([v, t]) => `<button data-act="walkanswer" data-v="${v}" aria-pressed="${(state.walkAnswer || 'letters') === v}">${t}</button>`).join('')}</div></div>
     <p class="note">${state.walkAnswer === 'keys' ? 'Piano keys: each note is played on its exact key. The keyboard shows as many keys as fit at a comfortable size: the whole range if it fits, otherwise a part of it that stays put for 8 to 12 notes, then moves (with a little run of notes) so a hand can’t just rest in one place.' : 'Letter buttons: any C is answered with the C button.'}</p>
@@ -373,6 +373,8 @@ function renderChallengeSettings(seg) {
     <p class="note">These are for ${esc(N())}'s Challenge only.</p>
     <div class="row-btns"><span>Clefs</span><div class="seg">${['t', 'b', 'a', 'n'].map(c => `<button data-act="cclef" data-v="${c}" aria-pressed="${challengeClefOk(c)}">${CLEF_NAMES[c].replace(' clef', '')}</button>`).join('')}</div></div>
     <p class="note">Tap to switch each clef on or off. Treble and bass to start; alto and tenor are the C clefs, whose middle points at Middle C.</p>
+    <div class="row-btns"><span>Notes to win</span>${seg('cgoal', challengeGoal(), [[10, '10'], [15, '15'], [20, '20'], [25, '25'], [30, '30']])}</div>
+    <p class="note">A note ${esc(N())} misses comes straight back on the next sign, then again a few notes later, and then further apart for the rest of the Challenge.</p>
     <div class="row-btns"><span>Timer</span>${seg('cuntimed', state.challengeUntimed ? 1 : 0, [[0, 'Timed'], [1, 'Untimed']])}</div>
     <p class="note">${state.challengeUntimed ? `Untimed: the Note Beast walks in and waits in the middle until ${esc(N())} plays the right note, however long that takes. A wrong note still costs a pair of horns. The speed below only sets how fast he walks in and out.` : 'Timed: the Note Beast keeps moving and runs off if the note isn’t played in time.'}</p>
     <div class="row-btns speed-row"><label for="cspeed">Speed</label><span class="small-link">Slower</span><input type="range" id="cspeed" min="1" max="9" step="1" value="${state.challengeSpeed || 5}"><span class="small-link">Faster</span></div>
@@ -1267,7 +1269,7 @@ function finishCheck() {
     let lv = 0;
     for (const li of CHECK_LEVELS[k]) {
       const asked = sess.probs.filter(q => q.topic === k && q.checkLevel === li);
-      if (!asked.every(q => q.result === true)) break;
+      if (!asked.every(q => q.result === true && !q.helped)) break;
       for (const it of LEVELS[k][li].items) { const w = state.words[it.wid] = state.words[it.wid] || { r: 0, m: 0 }; w.k = 1; }
       state.chapters[chapterKey(k, li + 1)] = 1;
       lv = li + 1;
@@ -1378,6 +1380,19 @@ function rowPress(v) {
   render(n.tries < 2);
 }
 function noteDone(p, n, first) {
+  (p.commits = p.commits || []).push(h => saveNote(p, n, first && !h));
+  p.at++;
+  if (p.at >= p.notes.length) {
+    p.done = true;
+    const clean = p.misses === 0;
+    p.praise = clean ? pick(PRAISE) : `${p.notes.filter(x => x.state === 'ok').length} of ${p.notes.length} right the first time.`;
+    p.result = clean;
+    sess.results.push(clean);
+    p.commits.push(h => saveRow(p, clean && !h, p.misses <= 1 && !h));
+    if (state.autoSpeak) say(p.praise);
+  }
+}
+function saveNote(p, n, first) {
   const w = state.words[n.wid] = state.words[n.wid] || { r: 0, m: 0 };
   const before = isKnown(n.wid);
   // A note repeats in a pattern, but one row is only one piece of evidence: count a right answer once per row, and a miss once.
@@ -1389,21 +1404,13 @@ function noteDone(p, n, first) {
   w.t = Date.now();
   if (!before && isKnown(n.wid) && !sess.learned.includes(n.wid)) sess.learned.push(n.wid);
   if (!first && was !== 'miss' && !(p.kind === 'again' && n.wid === p.wid)) addCard({ topic: p.topic, level: LEVELS[p.topic].findIndex(l => l.items.some(i => i.wid === n.wid)) + 1, wid: n.wid, seed: newSeed() });
-  p.at++;
-  if (p.at >= p.notes.length) {
-    p.done = true;
-    const clean = p.misses === 0;
-    p.praise = clean ? pick(PRAISE) : `${p.notes.filter(x => x.state === 'ok').length} of ${p.notes.length} right the first time.`;
-    p.result = clean;
-    sess.results.push(clean);
-    state.total++;
-    state.done[p.topic] = (state.done[p.topic] || 0) + 1;
-    // a row with one slip still counts toward moving up
-    if (p.kind === 'current') state.rec[p.topic] = [...(state.rec[p.topic] || []), p.misses <= 1].slice(-10);
-    if (p.kind === 'again') reviewCard(p.card, clean);
-    if (state.autoSpeak) say(p.praise);
-  }
-  save();
+}
+function saveRow(p, clean, nearlyClean) {
+  state.total++;
+  state.done[p.topic] = (state.done[p.topic] || 0) + 1;
+  // a row with one slip still counts toward moving up
+  if (p.kind === 'current') state.rec[p.topic] = [...(state.rec[p.topic] || []), nearlyClean].slice(-10);
+  if (p.kind === 'again') reviewCard(p.card, clean);
 }
 // Each note lights up as it sounds, so the row can be followed by eye.
 function playRow(p) {
@@ -1413,11 +1420,23 @@ function playRow(p) {
     render();
   });
 }
+// Katie (2026-11-28): she sits with Tom and sometimes helps. A grown-up can tick "I Helped With This One" before or after
+// the answer: Tom still sees his star and praise, but the progress (levels, known notes, review cards) counts it as a miss.
+// So each answer's progress waits in p.commits and is saved only when he moves on to the next question (commitHelped).
 function record(p, first) {
   sess.results.push(first);
   p.result = first;
-  const w = state.words[p.wid] = state.words[p.wid] || { r: 0, m: 0 };
   if (p.kind === 'check') { save(); return; }
+  (p.commits = p.commits || []).push(h => saveRecord(p, first && !h));
+}
+function commitHelped(p) {
+  if (!p || p.committed) return;
+  p.committed = true;
+  for (const f of p.commits || []) f(!!p.helped);
+  save();
+}
+function saveRecord(p, first) {
+  const w = state.words[p.wid] = state.words[p.wid] || { r: 0, m: 0 };
   state.total++;
   state.done[p.topic] = (state.done[p.topic] || 0) + 1;
   const before = isKnown(p.wid);
@@ -1427,7 +1446,6 @@ function record(p, first) {
   if (p.kind === 'current') state.rec[p.topic] = [...(state.rec[p.topic] || []), first].slice(-10);
   if (p.kind === 'again') reviewCard(p.card, first);
   else if (!first) addCard(p);
-  save();
 }
 // A missed note comes back tomorrow, then after 3, 7, 14 and 30 days while it keeps being right.
 function addCard(p) {
@@ -1447,6 +1465,7 @@ function reviewCard(id, first) {
 }
 function next() {
   const cur = sess.probs[sess.i];
+  commitHelped(cur);
   if (cur.mode === 'chapter') { state.chapters[chapterKey(cur.topic, cur.level)] = 1; save(); }
   if (cur.mode === 'intro') { state.words[cur.wid] = state.words[cur.wid] || { r: 0, m: 0 }; save(); }
   if (sess.i < sess.probs.length - 1) { sess.i++; render(); enterSlide(); window.scrollTo?.({ top: 0 }); return; }
@@ -1579,15 +1598,15 @@ function renderHome() {
     <button class="start" data-act="flash-menu">Open</button>
   </section>
   <section class="challenge-card">
-    <div><h2>Note Beast On The High Seas</h2><p class="note">Name ${state.walkCount || 50} notes ${state.walkMode === 'jump' ? 'jumping around' : 'stepping up and down'}, ${(state.walkLo || 'C2') === 'C2' && (state.walkHi || 'C6') === 'C6' ? 'from the C above the treble staff to the C below the bass staff' : `between ${state.walkLo} and ${state.walkHi}`}, while Note Beast rows from Crete to Athens.${state.walks?.plays && (state.walks.bestBy?.[state.walkCount || 50] ?? (+(state.walkCount || 50) === 50 ? state.walks.best : null)) != null ? ` Best: ${state.walks.bestBy?.[state.walkCount || 50] ?? state.walks.best} of ${state.walkCount || 50} on the first try.` : ''}</p></div>
-    <button class="start" data-act="walk">Row</button>
+    <div><h2>The Labors of Note Beast</h2><p class="note">Name ${state.walkCount || 50} notes ${state.walkMode === 'jump' ? 'jumping around' : 'stepping up and down'}, ${(state.walkLo || 'C2') === 'C2' && (state.walkHi || 'C6') === 'C6' ? 'from the C above the treble staff to the C below the bass staff' : `between ${state.walkLo} and ${state.walkHi}`}, while Note Beast goes on a journey: rowing to Athens, climbing Parnassus or Olympus, escaping the Cyclops, flying on Pegasus, diving to Poseidon or going down to the Underworld.${state.walks?.plays && (state.walks.bestBy?.[state.walkCount || 50] ?? (+(state.walkCount || 50) === 50 ? state.walks.best : null)) != null ? ` Best: ${state.walks.bestBy?.[state.walkCount || 50] ?? state.walks.best} of ${state.walkCount || 50} on the first try.` : ''}</p></div>
+    <button class="start" data-act="walk">Go</button>
   </section>
   <section class="challenge-card">
     <div><h2>Note Stories</h2><p class="note">Learn the sayings that help you remember the notes: Every Good Boy Does Fine, FACE, and more.</p></div>
     <button class="start" data-act="stories">Open</button>
   </section>
   <section class="challenge-card">
-    <div><h2>Note Beast Challenge</h2><p class="note">${state.challengeUntimed ? 'Note Beast walks in with a note on his sign and waits. Play it to catch him!' : 'Note Beast runs past with a note on his sign. Play it before he runs off!'} Catch ${CHALLENGE_GOAL} to win. Level ${challengeLevel()}${state.challenge?.wins ? `, after ${state.challenge.wins} win${state.challenge.wins > 1 ? 's' : ''}` : ''}.</p></div>
+    <div><h2>Note Beast Challenge</h2><p class="note">${state.challengeUntimed ? 'Note Beast walks in with a note on his sign and waits. Play it to catch him!' : 'Note Beast runs past with a note on his sign. Play it before he runs off!'} Catch ${challengeGoal()} to win. Level ${challengeLevel()}${state.challenge?.wins ? `, after ${state.challenge.wins} win${state.challenge.wins > 1 ? 's' : ''}` : ''}.</p></div>
     <button class="start" data-act="challenge">Play</button>
   </section>
   <section>
@@ -1760,7 +1779,8 @@ function renderPlay() {
   const ticks = sess.probs.map((q, j) => `<span class="${q.mode === 'chapter' || q.mode === 'intro' ? (j <= sess.i ? 'intro' : 'intro-later') : q.result === true ? 'done' : q.result === false ? 'miss' : j === sess.i ? 'now' : ''}"></span>`).join('');
   const topName = TOPIC[p.topic]?.name || '';
   const tag = { again: ' · Back again', easier: ' · Review', check: ' · Quick check' }[p.kind] || '';
-  const head = `<div class="play-top"><div class="ticks" aria-label="${sess.i + 1} of ${total}">${ticks}</div><span class="skill-label">${esc(topName)}${p.level ? ` · level ${p.level}` : ''}${tag}</span></div>`;
+  const helpedBox = p.mode === 'chapter' || p.mode === 'intro' ? '' : `<button class="helped-box ${p.helped ? 'on' : ''}" data-act="helped" aria-pressed="${p.helped ? 'true' : 'false'}"><span class="hb-box">${p.helped ? '✓' : ''}</span>I Helped With This One</button>`;
+  const head = `${helpedBox}<div class="play-top"><div class="ticks" aria-label="${sess.i + 1} of ${total}">${ticks}</div><span class="skill-label">${esc(topName)}${p.level ? ` · level ${p.level}` : ''}${tag}</span></div>`;
   const foot = `<button class="link" data-act="home" style="align-self:flex-start">Stop and go home</button>`;
   if (p.mode === 'chapter') {
     const c = p.chapter;
@@ -2037,11 +2057,12 @@ const ACTIONS = {
   'remove-player-no'() { confirmRemove = null; render(); },
   'remove-player-yes'(d) { removePlayer(d.id); confirmRemove = null; render(); },
   parent() { screen = 'parent'; confirmWipe = false; confirmTopic = null; confirmChallengeReset = false; render(); },
-  home() { if (game) { cancelAnimationFrame(game.raf); game = null; } hush(); stopMic(); stopSpeechTest(); micTest = false; screen = 'home'; song = null; render(); window.scrollTo?.({ top: 0 }); },
+  home() { if (screen === 'play' && sess) commitHelped(sess.probs[sess.i]); if (game) { cancelAnimationFrame(game.raf); game = null; } hush(); stopMic(); stopSpeechTest(); micTest = false; screen = 'home'; song = null; render(); window.scrollTo?.({ top: 0 }); },
   chip(d) { state.on[d.k] = !state.on[d.k]; save(); render(); },
   start() { startSession(); window.scrollTo?.({ top: 0 }); },
   check() { startCheck(); window.scrollTo?.({ top: 0 }); },
   next() { next(); },
+  helped() { const p = sess?.probs[sess.i]; if (!p || p.committed) return; p.helped = !p.helped; render(); },
   'row-letter'(d) { rowPress(d.l); },
   'row-hear'() { freeSpeaker(); playRow(sess.probs[sess.i]); },
   pick(d) { answer(+d.i); },
@@ -2072,6 +2093,7 @@ const ACTIONS = {
   walkmode(d) { state.walkMode = d.v; save(); render(); },
   'walk-full'() { state.walkLo = 'C2'; state.walkHi = 'C6'; save(); render(); },
   reviewmissed(d) { state.reviewMissed = d.v; save(); render(); },
+  cgoal(d) { state.challengeGoal = +d.v; save(); render(); },
   cuntimed(d) { state.challengeUntimed = d.v === '1'; save(); render(); },
   // switching to Choose starts from the notes Automatic would ask now, so nothing changes until a note is tapped
   cmode(d) { state.challengeNotes = d.v === '1' ? autoChallengePool().map(([c, p]) => `${c}:${p}`) : null; save(); render(); },
@@ -2095,7 +2117,7 @@ const ACTIONS = {
   'creset-no'() { confirmChallengeReset = false; render(); },
   'creset-yes'() { state.challenge = { wins: 0, plays: 0 }; confirmChallengeReset = false; save(); render(); },
   'wipe-no'() { confirmWipe = false; render(); },
-  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
+  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
   async 'sync-new'() { await startSync(newCode()); pushRemote(); render(); },
   async 'sync-join'() { const c = cleanCode(document.getElementById('join-code')?.value || ''); if (!c) { sync.error = 'bad-code'; render(); return; } sync.error = ''; await startSync(c); render(); },
   async 'sync-now'() { sync.status = 'syncing'; render(); await pullRemote(); render(); },
