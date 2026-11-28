@@ -155,25 +155,29 @@ const fallWhistle = (when) => { const a = audioReady(); if (!a) return; const t0
 const hooves = (when, n = 8) => { for (let k = 0; k < n; k++) footsteps(when + k * .14); };
 
 /* ---------- the endings ---------- */
+// a name under each character, so Tom learns who they are (Katie, 2026-11-28)
+const etag = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" class="etag">${t}</text>`;
+const theseusTag = etag(500, 384, 'Theseus');
 const ENDINGS = {
   laurel: { ms: 5600, standard: true, panel: () => beastSvg('happy', { laurel: true }) },
   hydra: {
     ms: 8200, theseus: true,
+    scene: () => `${theseusTag}${etag(800, 384, 'The Hydra')}`,
     play(at) {
       const el = id => document.getElementById(id);
       el('bush')?.classList.add('show');
       at(1000, () => el('party')?.classList.add('in'));
       at(2500, () => { el('party')?.classList.add('spot'); el('bush')?.classList.add('scared'); beastSays('Look! Theseus!'); });
       at(3500, () => el('party')?.classList.add('chomp'));
-      at(4050, () => { el('bush')?.classList.add('eaten'); if (!hearing()) gulp(); });
+      at(4050, () => { el('bush')?.classList.add('eaten'); beastSays('Gulp!'); if (!hearing()) gulp(); });
       at(5000, () => { beastSays('Yum! Party time!'); balloons(); });
     },
     panel: () => `${beastSvg('happy', { laurel: true })}${hydraSvg()}`,
   },
   satyrs: {
-    ms: 9000, theseus: true,
-    scene: () => `<g class="troupe">${satyr(640, 1.25, { cup: true, cls: 's1' })}${satyr(760, 1.15, { armUp: true, cls: 's2' })}${satyr(880, 1.25, { cup: true, cls: 's3' })}
-      <g class="carried"><g transform="rotate(-80 790 165)">${nest(theseusSvg(), 700, 70, 190)}</g></g></g>
+    ms: 10400, theseus: true,
+    scene: () => `${theseusTag}<g class="troupe">${satyr(630, 1.55, { cup: true, cls: 's1' })}${satyr(780, 1.45, { armUp: true, cls: 's2' })}${satyr(930, 1.55, { cup: true, cls: 's3' })}${etag(780, 384, 'Satyrs')}
+      <g class="carried"><g transform="rotate(-80 790 40)">${nest(theseusSvg(), 700, -55, 190)}</g></g></g>
       <text id="hic" class="hic" x="900" y="110">hic!</text>`,
     play(at) {
       const el = id => document.getElementById(id), sc = el('ending');
@@ -183,16 +187,16 @@ const ENDINGS = {
       if (!hearing()) { panTune(.6); [1.6, 2.9, 4.2].forEach(hic); }
       at(1600, () => sc.classList.add('hic'));
       at(3600, () => { sc.classList.add('spot'); el('bush')?.classList.add('scared'); beastSays('The satyrs spotted Theseus!'); });
-      at(4800, () => { el('bush')?.classList.add('eaten'); sc.classList.add('grab'); });
-      at(5600, () => { sc.classList.add('away'); beastSays('Off he goes to their party!'); if (!hearing()) hooves(0, 10); });
-      at(7200, () => { beastSays('Hooray!'); balloons(); });
+      at(4800, () => { el('bush')?.classList.add('eaten'); sc.classList.add('grab'); beastSays('Up he goes!'); });
+      at(6600, () => { sc.classList.add('away'); beastSays('Off he goes to their party!'); if (!hearing()) hooves(0, 10); });
+      at(8800, () => { beastSays('Hooray!'); balloons(); });
     },
     panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="560 160 400 240">${satyr(640, 1.1, { cup: true })}${satyr(760, 1, { armUp: true })}${satyr(880, 1.1, { cup: true })}</svg>`,
   },
   centaurs: {
-    ms: 9000, theseus: true,
-    scene: () => `<g class="troupe">${centaur(660, 1.05, { cup: true, cls: 's1' })}${centaur(860, 1.1, { armUp: true, coat: '#7a5232', hair: '#2a1a10', cls: 's2' })}
-      <g class="carried"><g transform="rotate(-80 810 145)">${nest(theseusSvg(), 720, 50, 190)}</g></g></g>`,
+    ms: 10400, theseus: true,
+    scene: () => `${theseusTag}<g class="troupe">${centaur(660, 1.4, { cup: true, cls: 's1' })}${centaur(880, 1.45, { armUp: true, coat: '#7a5232', hair: '#2a1a10', cls: 's2' })}${etag(770, 384, 'Centaurs')}
+      <g class="carried"><g transform="rotate(-80 820 30)">${nest(theseusSvg(), 730, -65, 190)}</g></g></g>`,
     play(at) {
       const el = id => document.getElementById(id), sc = el('ending');
       el('bush')?.classList.add('show');
@@ -200,20 +204,20 @@ const ENDINGS = {
       at(400, () => sc.classList.add('in'));
       if (!hearing()) { hooves(.4, 6); panTune(1.4); }
       at(3400, () => { sc.classList.add('spot'); el('bush')?.classList.add('scared'); beastSays('The centaurs see Theseus!'); });
-      at(4600, () => { el('bush')?.classList.add('eaten'); sc.classList.add('grab'); });
-      at(5400, () => { sc.classList.add('away'); beastSays('They gallop off with him!'); if (!hearing()) hooves(0, 12); });
-      at(7200, () => { beastSays('Party time!'); balloons(); });
+      at(4600, () => { el('bush')?.classList.add('eaten'); sc.classList.add('grab'); beastSays('Up he goes!'); });
+      at(6400, () => { sc.classList.add('away'); beastSays('They gallop off with him!'); if (!hearing()) hooves(0, 12); });
+      at(8600, () => { beastSays('Party time!'); balloons(); });
     },
     panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="560 150 420 250">${centaur(660, 1, { cup: true })}${centaur(860, 1, { armUp: true, coat: '#7a5232', hair: '#2a1a10' })}</svg>`,
   },
   icarus: {
-    ms: 9800, theseus: true, hideBeast: true,
+    ms: 12000, theseus: true, hideBeast: true,
     scene: () => `<g class="sun-big"><circle cx="760" cy="44" r="40" fill="#f7d14a" stroke="#e0a82a" stroke-width="4"/></g>
       <rect x="0" y="360" width="1000" height="40" fill="#4f8fc4"/>
       ${towerSvg(760)}
       ${flier('fly-beast', flyingBeast(), 1.25)}
-      ${flier('fly-daedalus', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), .9)}
-      ${flier('fly-icarus', smallPerson({ robe: '#f3d98a', hair: '#e0b34a' }), .9)}
+      ${flier('fly-daedalus', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }) + etag(0, 96, 'Daedalus'), .9)}
+      ${flier('fly-icarus', smallPerson({ robe: '#f3d98a', hair: '#e0b34a' }) + etag(0, 96, 'Icarus') + `<g class="wax">${[-90, -60, 60, 90].map((wx, k) => `<path d="M${wx} 0 C${wx - 5} 8 ${wx - 5} 14 ${wx} 16 C${wx + 5} 14 ${wx + 5} 8 ${wx} 0 Z" fill="#f6e7a8" stroke="${BEAST_INK}" stroke-width="1.5" style="animation-delay:${k * .2}s"/>`).join('')}</g>`, .9)}
       <g id="feathers">${Array.from({ length: 8 }, (_, k) => `<path class="feather" style="--fx:${(k % 4) * 30 - 45}px;animation-delay:${(k * .12).toFixed(2)}s" d="M0 0 C6 -10 14 -10 16 0 C10 4 4 4 0 0 Z" fill="#fbf8f0" stroke="${BEAST_INK}" stroke-width="1.5" transform="translate(650 70)"/>`).join('')}</g>
       <g id="icarus-splash" class="splash-up"><ellipse cx="690" cy="364" rx="40" ry="10" fill="#fff"/><path d="M664 360 l-10 -36 M690 356 l0 -46 M716 360 l10 -36" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`,
     play(at) {
@@ -222,17 +226,17 @@ const ENDINGS = {
       at(300, () => sc.classList.add('in'));
       if (!hearing()) [.4, 1, 1.6, 2.2].forEach(t => whoosh(t));
       at(2600, () => { sc.classList.add('high'); beastSays('Icarus! Not so close to the sun!'); });
-      at(4300, () => sc.classList.add('melt'));
-      at(5000, () => { sc.classList.add('fall'); if (!hearing()) fallWhistle(0); });
-      at(6100, () => { sc.classList.add('splash'); if (!hearing()) splash(0); beastSays('Splash! His wings melted!'); });
-      at(7600, () => { beastSays('We flew out of the labyrinth!'); });
+      at(4400, () => { sc.classList.add('melt'); beastSays('Oh no! The wax on his wings is melting!'); });
+      at(6400, () => { sc.classList.add('fall'); beastSays('Down he goes!'); if (!hearing()) fallWhistle(0); });
+      at(8200, () => { sc.classList.add('splash'); if (!hearing()) splash(0); beastSays('Splash!'); });
+      at(9600, () => { beastSays('We flew out of the labyrinth!'); });
     },
     panel: () => `<svg class="end-pic" viewBox="-170 -130 560 280">${flier('', flyingBeast(), 1.25)}<g transform="translate(240 20)">${flier('', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), .9)}</g></svg>`,
   },
   pan: {
     ms: 9200, theseus: true, standard: true,
     // Pan stands as tall as the Note Beast; Theseus lays his sword down on the grass before he dances
-    scene: () => `${panSvg(840, 1.62)}${musicNotes(640, 90)}
+    scene: () => `${theseusTag}${etag(900, 384, 'Pan')}${panSvg(840, 1.62)}${musicNotes(640, 90)}
       <g class="laid-sword" transform="translate(575 386)" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0 L96 -4 L104 0 L96 4 Z" fill="#d9dde2"/><rect x="-8" y="-10" width="8" height="20" rx="2" fill="#c9a14a"/><rect x="-30" y="-4" width="22" height="8" rx="3" fill="#8a5a2b"/></g>
       <g class="dancer unarmed">${nest(theseusSvg(), 470, 150, 240)}</g>`,
     play(at) {
@@ -249,7 +253,7 @@ const ENDINGS = {
   },
   amalthea: {
     ms: 9400, theseus: true, standard: true,
-    scene: () => `${amaltheaSvg(800, 1.3)}${cornucopiaFood()}<text id="pop" class="hic" x="660" y="150">POP!</text>`,
+    scene: () => `${etag(640, 384, 'Amalthea the goat')}${amaltheaSvg(800, 1.3)}${cornucopiaFood()}<text id="pop" class="hic" x="660" y="150">POP!</text>`,
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('A party with Amalthea!');

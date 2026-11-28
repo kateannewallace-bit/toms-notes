@@ -197,7 +197,7 @@ function theseusSvg() {
 function hydraSvg(o = {}) {
   const ink = BEAST_INK, green = '#5fa35a', light = '#a8d69a', dark = '#3f7a3c';
   const hats = ['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1', '#f08a3c'];
-  const heads = [[60, 92], [104, 46], [158, 26], [212, 50], [252, 100]];
+  const heads = [[30, 104], [92, 38], [160, 6], [228, 40], [292, 106]];  // spread wide, so each head is easy to count
   const neck = ([x, y]) => { const d = `M160 300 C160 240 ${x + 20} ${y + 90} ${x + 6} ${y + 18}`; return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="31" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${green}" stroke-width="24" stroke-linecap="round"/>`; };
   const head = ([x, y], i) => `<g class="hh hh${i}">
     <path d="M${x + 26} ${y + 6} C${x + 26} ${y - 22} ${x - 10} ${y - 24} ${x - 22} ${y - 4} L${x - 40} ${y + 6} C${x - 46} ${y + 16} ${x - 38} ${y + 26} ${x - 26} ${y + 24} L${x + 4} ${y + 30} C${x + 18} ${y + 30} ${x + 26} ${y + 20} ${x + 26} ${y + 6} Z" fill="${green}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>
@@ -208,7 +208,7 @@ function hydraSvg(o = {}) {
     <path d="M${x + 6} ${y - 28} L${x + 22} ${y - 34} M${x + 12} ${y - 46} L${x + 22} ${y - 50}" stroke="#fff" stroke-width="4"/>
     <circle cx="${x + 22}" cy="${y - 68}" r="6" fill="#fff" stroke="${ink}" stroke-width="2.5"/>
   </g>`;
-  return `<svg class="hydra" viewBox="0 -50 320 430" role="img" aria-label="The Hydra, with five heads in party hats">
+  return `<svg class="hydra" viewBox="-40 -80 400 460" role="img" aria-label="The Hydra, with five heads in party hats">
   <path d="M250 330 C300 330 316 290 296 262 C288 280 270 296 240 300" fill="${green}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>
   <rect x="104" y="318" width="30" height="46" rx="10" fill="${green}" stroke="${ink}" stroke-width="3.5"/><rect x="186" y="318" width="30" height="46" rx="10" fill="${green}" stroke="${ink}" stroke-width="3.5"/>
   ${heads.map(neck).join('')}

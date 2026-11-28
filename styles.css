@@ -626,9 +626,10 @@ body.flash-mode .board { padding-inline: clamp(10px, 2vw, 22px); }
 
 /* The journeys (Katie, 2026-11-28): walking, flying, diving and climbing versions of the High Seas */
 .voyage .boat.walker { animation: none; }
-.voyage .walker .leg-a, .voyage .walker .arm-b { transform-box: view-box; transform-origin: 334px 196px; }
-.voyage .walker .leg-b, .voyage .walker .arm-a { transform-box: view-box; transform-origin: 312px 196px; }
-.voyage .walker .arm-a { transform-origin: 330px 142px; } .voyage .walker .arm-b { transform-origin: 308px 142px; }
+/* pivots in the scene's own units: hips and shoulders of the walking Note Beast (drawn at .8 scale, shifted 68, 50) */
+.voyage .walker .leg-a, .voyage .walker .leg-b, .voyage .walker .arm-a, .voyage .walker .arm-b { transform-box: view-box; }
+.voyage .walker .leg-a { transform-origin: 330px 194px; } .voyage .walker .leg-b { transform-origin: 319px 194px; }
+.voyage .walker .arm-a { transform-origin: 335px 136px; } .voyage .walker .arm-b { transform-origin: 314px 136px; }
 .voyage .rowing.walker .leg-a, .voyage .rowing.walker .arm-b { animation: stride .8s ease-in-out 1; }
 .voyage .rowing.walker .leg-b, .voyage .rowing.walker .arm-a { animation: stride .8s ease-in-out 1 reverse; }
 @keyframes stride { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(18deg); } 75% { transform: rotate(-18deg); } }
@@ -695,7 +696,7 @@ body.flash-mode .board { padding-inline: clamp(10px, 2vw, 22px); }
 .ending-icarus.in #fly-icarus { transform: translate(560px, 150px) scale(.9); }
 .ending-icarus.high #fly-icarus { transform: translate(650px, 70px) scale(.8); transition: transform 1.6s ease-in-out; }
 .ending-icarus.melt #fly-icarus .wl, .ending-icarus.melt #fly-icarus .wr { opacity: .35; transition: opacity .6s; }
-.ending-icarus.fall #fly-icarus { transform: translate(690px, 380px) rotate(200deg) scale(.7); transition: transform 1.1s cubic-bezier(.5, 0, 1, .6); }
+.ending-icarus.fall #fly-icarus { transform: translate(690px, 380px) rotate(200deg) scale(.7); transition: transform 1.8s cubic-bezier(.5, 0, 1, .6); }
 .ending-icarus.splash #fly-icarus { opacity: 0; }
 .ending-icarus .feather { opacity: 0; }
 .ending-icarus.melt .feather { animation: feather-fall 2.2s ease-in forwards; }
@@ -746,16 +747,38 @@ details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6p
 .home-id { display: flex; align-items: center; gap: 14px; }
 .home-face { width: clamp(64px, 11vw, 92px); flex: none; }
 .home-face svg { width: 100%; height: auto; display: block; }
-.board.home-screen { position: relative; padding-top: calc(var(--pad, 24px) + 22px); padding-bottom: calc(var(--pad, 24px) + 22px); }
-.board.home-screen::before { content: ''; position: absolute; inset: 8px; pointer-events: none; border-radius: 4px;
+.board.home-screen { position: relative; padding: calc(var(--pad, 24px) + 32px) max(var(--pad, 24px), 46px); }
+.board.home-screen::before { content: ''; position: absolute; inset: 8px; pointer-events: none;
+  /* a running Greek key (Katie, 2026-11-28: interlocking): between two rails, hooks rise from one rail and hang from the other, locking together, in the terracotta red of an Attic pot */
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 13 H4 V1 H16 V9 H8 V5 H12 M16 13 H28' fill='none' stroke='%23b8902a' stroke-width='2.2'/%3E%3C/svg%3E") repeat-x left top / 28px 14px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 1 H4 V13 H16 V5 H8 V9 H12 M16 1 H28' fill='none' stroke='%23b8902a' stroke-width='2.2'/%3E%3C/svg%3E") repeat-x left bottom / 28px 14px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='28' viewBox='0 0 14 28'%3E%3Cpath d='M13 0 V4 H1 V16 H9 V8 H5 V12 M13 16 V28' fill='none' stroke='%23b8902a' stroke-width='2.2'/%3E%3C/svg%3E") repeat-y left top / 14px 28px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='28' viewBox='0 0 14 28'%3E%3Cpath d='M1 0 V4 H13 V16 H5 V8 H9 V12 M1 16 V28' fill='none' stroke='%23b8902a' stroke-width='2.2'/%3E%3C/svg%3E") repeat-y right top / 14px 28px; }
-@media (max-width: 640px) { .board.home-screen { padding-left: 30px; padding-right: 30px; } }
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24' viewBox='0 0 32 24'%3E%3Cpath d='M0 1 H32 M0 23 H32 M2 23 V7 H14 V17 H8 V12 M18 1 V17 H30 V7 H24 V12' fill='none' stroke='%23b9582c' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") repeat-x left top / 36px 27px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24' viewBox='0 0 32 24'%3E%3Cpath d='M0 1 H32 M0 23 H32 M2 23 V7 H14 V17 H8 V12 M18 1 V17 H30 V7 H24 V12' fill='none' stroke='%23b9582c' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") repeat-x left bottom / 36px 27px; }
+.board.home-screen::after { content: ''; position: absolute; top: 35px; bottom: 35px; left: 8px; right: 8px; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' viewBox='0 0 24 32'%3E%3Cpath d='M1 0 V32 M23 0 V32 M23 2 H7 V14 H17 V8 H12 M1 18 H17 V30 H7 V24 H12' fill='none' stroke='%23b9582c' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") repeat-y left top / 27px 36px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' viewBox='0 0 24 32'%3E%3Cpath d='M1 0 V32 M23 0 V32 M23 2 H7 V14 H17 V8 H12 M1 18 H17 V30 H7 V24 H12' fill='none' stroke='%23b9582c' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") repeat-y right top / 27px 36px; }
+@media (max-width: 640px) { .board.home-screen { padding-left: 42px; padding-right: 42px; } }
 /* Pan's dance: Theseus puts his sword down and dances with both arms up */
 .ending .dancer.unarmed .blade { display: none; }
 .ending .dancer .sword-arm { transform: rotate(-140deg); }
 .ending .laid-sword { opacity: 0; transition: opacity .3s; }
 .ending.dance .laid-sword { opacity: 1; }
+/* Cerberus runs up to Note Beast and wags his tail (Katie, 2026-11-28) */
+.voyage .cerb-in { transform: translateX(560px); opacity: 0; transition: transform 1.3s cubic-bezier(.3, .7, .4, 1), opacity .3s; }
+.voyage .cerb-run.come .cerb-in { transform: none; opacity: 1; }
+.voyage .cerb-run.come .cerberus { animation: hop .3s ease-in-out infinite alternate; }
+.voyage .wag { transform-box: view-box; transform-origin: 0 0; }
+.voyage .cerberus .wag { transform-box: fill-box; transform-origin: 0% 100%; animation: wag .25s ease-in-out infinite alternate; }
+@keyframes wag { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.voyage .woof { font: 900 22px Georgia, serif; fill: #f3ecd9; stroke: #2a1a10; stroke-width: 4px; paint-order: stroke; }
+@media (prefers-reduced-motion: reduce) { .voyage .cerberus .wag, .voyage .cerb-run.come .cerberus { animation: none; } }
+/* labels and glowing things on the journeys (Katie, 2026-11-28) */
+.voyage .shade { filter: drop-shadow(0 0 6px #cfe4ff); }
+.voyage .lantern { animation: flicker .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.labor-intro { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.labor-intro .lesson { font-size: 1.3rem; max-width: 640px; }
+.preview #giant-run, .preview #cerb, .preview #boulders, .preview #giant-roar { display: none; }
+.ending .etag { font: 800 22px Georgia, serif; fill: #2a1a10; stroke: #fff; stroke-width: 5px; paint-order: stroke; }
+.ending-icarus .wax path { opacity: 0; }
+.ending-icarus.melt #fly-icarus .wax path { animation: drip 1s ease-in infinite; }
+@keyframes drip { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 60px; } }

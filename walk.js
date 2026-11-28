@@ -66,7 +66,7 @@ function makeWalk() {
 function startWalk() {
   hush();
   WALK_LEN = walkCount();
-  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'play', j: pickJourney(), shownAt: performance.now(), back: new Set(), jumps: new Set() };
+  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'intro', j: pickJourney(), shownAt: performance.now(), back: new Set(), jumps: new Set() };
   screen = 'walk';
   render();
   window.scrollTo?.({ top: 0 });
@@ -93,11 +93,11 @@ function walkStaffSvg() {
 /* ---------- the voyage ---------- */
 const SEA_Y = 190;
 // Note Beast in profile, facing right, sitting in a Greek boat with an eye painted on the prow, pulling an oar.
-// His head in profile, facing right (drawn for the rowing boat; the other journeys reuse it).
+// His head in profile, facing right (drawn for the rowing boat; the other journeys reuse it). One ear sticks out behind,
+// like a bull's, with a pink inside (Katie, 2026-11-28: the old ears looked like a blob).
 function beastProfileHead() {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK, tan = BEAST_TAN, horn = BEAST_HORN;
   return `<path d="M330 64 C334 46 352 40 364 46 C352 48 344 56 342 70 Z" fill="${horn}"/>
-    <path d="M300 92 C292 84 284 90 288 100 Z" fill="${dark}"/>
     <path d="M306 104 C298 80 316 62 336 64 C352 66 360 78 360 92 L378 98 C390 102 392 118 382 124 L360 126 C352 134 334 138 322 132 C312 128 306 118 306 104 Z" fill="${fur}"/>
     <path d="M360 94 C374 96 390 102 388 116 C386 126 372 128 360 126 C354 116 354 104 360 94 Z" fill="${tan}"/>
     <ellipse cx="380" cy="108" rx="3" ry="2.5" fill="${ink}" stroke="none"/>
@@ -105,7 +105,7 @@ function beastProfileHead() {
     <circle cx="344" cy="86" r="6" fill="#fff"/><circle cx="346" cy="86" r="3" fill="${ink}" stroke="none"/>
     <path d="M336 76 Q344 72 352 76" fill="none" stroke-width="3"/>
     <path d="M312 70 L318 58 L322 68 L330 56 L332 68 L340 60 L338 72 Z" fill="${dark}"/>
-    <path d="M318 98 C308 92 300 98 304 106 Z" fill="${fur}"/>`;
+    <path d="M318 84 C304 72 286 74 280 84 C290 94 306 96 318 92 Z" fill="${fur}"/><path d="M312 86 C302 80 292 80 287 85 C295 90 304 91 312 89 Z" fill="#d99a8a" stroke="none"/>`;
 }
 function rowerSvg(boatColor = '#8a5a2b') {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
@@ -221,13 +221,14 @@ function walkProgress() {
   const i = Math.min(walk.i, WALK_LEN), near = WALK_LEN - 5;
   return Math.min(1, i < near ? (i / near) * .9 : .9 + (i - near) / 5 * .1);
 }
-function sceneSvg() {
-  const j = J(), p = walk ? walkProgress() : 0;
+// o.end: the picture of the journey's end, for the title card (the welcome showing, nothing moving)
+function sceneSvg(o = {}) {
+  const j = J(), p = o.end ? 1 : walk ? walkProgress() : 0;
   return `<svg class="voyage journey-${walk?.j || 'sea'}" viewBox="0 0 ${VIEW_W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${j.aria}">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${j.sky[0]}"/><stop offset="1" stop-color="${j.sky[1]}"/></linearGradient></defs>
     <rect width="${VIEW_W}" height="${j.skyH || 300}" fill="url(#sky)"/>
     ${j.back ? j.back() : ''}
-    <g id="world" class="world">${j.world()}</g>
+    <g ${o.end ? `style="transform: translate(${-(WORLD_W - VIEW_W)}px, ${j.rise || 0}px)"` : 'id="world"'} class="world">${j.world()}</g>
     <g class="boat-wrap"><g class="boat ${j.walker ? 'walker' : ''}" id="traveler">${j.traveler(p)}</g></g>
     ${j.front ? j.front() : ''}
     <g class="arrival">${j.arrival()}</g>
@@ -255,6 +256,11 @@ function rowStroke() {
 function renderWalk() {
   const w = walk;
   const head = `<header class="top"><h1>${J().title}</h1><button class="ghost" data-act="home">Home</button></header>`;
+  // the title card (Katie, 2026-11-28): where Note Beast is going, with a picture of the end, before the first note
+  if (w.phase === 'intro') {
+    return `${head}<div class="labor-intro"><div class="scene-wrap arrived in-sight preview">${sceneSvg({ end: true })}</div>
+      <p class="lesson">${esc(J().intro || '')}</p><div class="next-row"><button class="start big" data-act="walk-begin">Let’s go!</button></div></div>`;
+  }
   if (w.phase === 'done') {
     const first = w.results.filter(r => r === 'ok').length, best = state.walks?.bestBy?.[WALK_LEN] ?? first;
     return `${head}<div class="walk-done"><div class="scene-wrap">${sceneSvg()}</div>
@@ -400,4 +406,5 @@ function walkArrive() {
 Object.assign(ACTIONS, {
   walk() { audioReady(); startWalk(); },
   'walk-letter'(d) { walkLetter(d.v); },
+  'walk-begin'() { if (!walk) return; walk.phase = 'play'; walk.shownAt = performance.now(); render(); window.scrollTo?.({ top: 0 }); },
 });
