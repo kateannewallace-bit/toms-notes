@@ -295,18 +295,51 @@ function pegasusSvg() {
   </g>`;
 }
 const shepherd = (x, y) => person(x, y, { robe: '#c9b48a', hair: '#5b3922', beard: '#5b3922', arms: 'side', s: .7, hold: `<path d="M0 18 L0 -40 C0 -52 12 -52 12 -42" fill="none" stroke="#8a5a2b" stroke-width="3.5"/>` });
+// The Chimera (Katie, 2026-11-28: the first one was too simple to recognize): a lion with a big mane at the front, a goat's head
+// rising from the middle of its back, and a tail that is a snake with its own head. All three heads wear party hats.
 function chimeraSvg(x, y) {
-  const hat = (hx, hy, c) => `<path d="M${hx - 9} ${hy} L${hx} ${hy - 26} L${hx + 9} ${hy} Z" fill="${c}"/><circle cx="${hx}" cy="${hy - 27}" r="4" fill="#fff"/>`;
+  const ink = BEAST_INK, coat = '#d99a4a', belly = '#ecc184', mane = '#a85a22', maneLt = '#c97a32', goat = '#ece4d0', snake = '#5f9a4a', snakeLt = '#a8d08a';
+  const hat = (hx, hy, c, tilt = 0) => `<g transform="rotate(${tilt} ${hx} ${hy})"><path d="M${hx - 10} ${hy} L${hx} ${hy - 28} L${hx + 10} ${hy} Z" fill="${c}"/><path d="M${hx - 5} ${hy - 9} L${hx + 6} ${hy - 13}" stroke="#fff" stroke-width="3"/><circle cx="${hx}" cy="${hy - 29}" r="4.5" fill="#fff"/></g>`;
+  const leg = (lx, back) => `<path d="M${lx - 11} -40 C${lx - 14} ${back ? -24 : -20} ${lx - 10} -12 ${lx - 10} -6 L${lx + 10} -6 C${lx + 10} -16 ${lx + 12} -28 ${lx + 11} -40 Z" fill="${coat}"/>
+    <path d="M${lx - 13} 0 C${lx - 14} -8 ${lx + 12} -10 ${lx + 14} 0 Z" fill="${belly}"/><path d="M${lx - 4} -3 v3 M${lx + 3} -3 v3" stroke-width="2"/>`;
+  // a spiky ring of mane around the lion's face, centered on (cx, cy)
+  const maneRing = (cx, cy, r, n, fill) => { let d = ''; for (let k = 0; k < n; k++) { const a0 = k / n * 2 * Math.PI, a1 = (k + .5) / n * 2 * Math.PI; d += `${k ? 'L' : 'M'}${(cx + Math.cos(a0) * r * .72).toFixed(1)} ${(cy + Math.sin(a0) * r * .72).toFixed(1)} L${(cx + Math.cos(a1) * r).toFixed(1)} ${(cy + Math.sin(a1) * r).toFixed(1)} `; } return `<path d="${d}Z" fill="${fill}"/>`; };
   return jg(x, y, 1, `
-    <path d="M-60 -40 C-90 -40 -96 -70 -80 -86 C-70 -96 -60 -90 -62 -80" fill="none" stroke="#3f7a3a" stroke-width="9"/>
-    <path d="M-62 -80 C-70 -88 -56 -100 -48 -92 C-44 -86 -52 -78 -62 -80 Z" fill="#6fae4f"/><circle cx="-54" cy="-90" r="2" fill="${BEAST_INK}"/>
-    <path d="M-50 0 V-30 M-30 0 V-30 M30 0 V-30 M50 0 V-30" stroke-width="10"/><path d="M-50 0 V-30 M-30 0 V-30 M30 0 V-30 M50 0 V-30" stroke="#d99a4a" stroke-width="6"/>
-    <path d="M-64 -30 C-66 -62 60 -66 64 -34 C60 -20 -60 -18 -64 -30 Z" fill="#d99a4a"/>
-    <path d="M-6 -58 L-10 -86 C-12 -96 0 -100 6 -92 L10 -58 Z" fill="#e8e0cc"/><path d="M-8 -94 C-16 -104 -10 -110 -4 -102 M4 -94 C4 -106 12 -108 12 -98" fill="none" stroke-width="3"/><circle cx="2" cy="-88" r="2" fill="${BEAST_INK}"/>
-    <path d="M40 -66 C34 -100 90 -104 90 -70 C90 -46 46 -44 40 -66 Z" fill="#b9702a"/>
-    <path d="M56 -76 C56 -94 84 -94 84 -74 C84 -60 60 -58 56 -76 Z" fill="#e9b064"/>
-    <circle cx="74" cy="-78" r="3" fill="${BEAST_INK}"/><path d="M78 -66 Q84 -62 86 -68" fill="none" stroke-width="2.5"/><path d="M82 -72 l6 0" stroke-width="3"/>
-    ${hat(70, -94, '#e0517a')}${hat(-2, -104, '#5aa0e0')}${hat(-56, -98, '#f3c94a')}`, 'chimera');
+    <!-- the snake tail, with its own head -->
+    <path d="M-74 -58 C-104 -52 -118 -78 -100 -96 C-86 -110 -96 -130 -116 -126" fill="none" stroke="${ink}" stroke-width="17"/>
+    <path d="M-74 -58 C-104 -52 -118 -78 -100 -96 C-86 -110 -96 -130 -116 -126" fill="none" stroke="${snake}" stroke-width="11"/>
+    <path d="M-92 -62 l4 -5 M-106 -74 l5 -3 M-100 -94 l5 2 M-96 -114 l5 2" stroke="${snakeLt}" stroke-width="3"/>
+    <path d="M-116 -126 C-128 -142 -150 -138 -152 -126 C-154 -116 -140 -110 -126 -116 Z" fill="${snake}"/>
+    <circle cx="-138" cy="-129" r="3.5" fill="#f3c94a"/><circle cx="-138" cy="-129" r="1.6" fill="${ink}" stroke="none"/>
+    <path d="M-152 -124 L-164 -122 M-164 -122 l-6 -4 M-164 -122 l-6 4" stroke="#b3261e" stroke-width="2"/>
+    ${hat(-134, -138, '#f3c94a', -15)}
+    <!-- back legs, the body, front legs -->
+    ${leg(-50, true)}${leg(-30, true)}
+    <path d="M-76 -56 C-84 -86 -52 -98 -14 -96 C24 -100 56 -94 66 -76 C72 -58 62 -40 42 -38 L-54 -38 C-72 -40 -80 -46 -76 -56 Z" fill="${coat}"/>
+    <path d="M-40 -46 C-20 -38 20 -38 40 -46" fill="none" stroke="${belly}" stroke-width="8"/>
+    <path d="M-66 -70 C-58 -60 -48 -56 -40 -58 M-20 -88 C-16 -80 -8 -78 0 -80" fill="none" stroke="#b9792f" stroke-width="2.5"/>
+    ${leg(34, false)}${leg(54, false)}
+    <!-- the goat's head, on a neck rising from the middle of the back -->
+    <path d="M-16 -90 C-20 -112 -14 -128 -2 -140 L12 -134 C6 -122 4 -106 8 -92 Z" fill="${goat}"/>
+    <path d="M-8 -150 C-20 -176 -40 -178 -46 -164 C-36 -170 -26 -164 -18 -148 Z M2 -152 C-4 -180 -22 -188 -30 -176 C-20 -178 -10 -170 -6 -150 Z" fill="#b8a888"/>
+    <path d="M-12 -148 C-10 -160 10 -164 20 -150 L30 -132 C32 -124 24 -120 18 -124 L4 -130 C-6 -130 -14 -138 -12 -148 Z" fill="${goat}"/>
+    <path d="M-12 -146 C-22 -150 -26 -142 -18 -138 Z" fill="${goat}"/>
+    <path d="M14 -124 C14 -112 20 -106 24 -110 C24 -116 22 -120 20 -124 Z" fill="#d8ccb0"/>
+    <ellipse cx="6" cy="-145" rx="4.5" ry="3.5" fill="#f3c94a"/><path d="M3 -145 h6" stroke-width="2"/>
+    <circle cx="27" cy="-130" r="1.8" fill="${ink}" stroke="none"/>
+    ${hat(-4, -164, '#5aa0e0', -8)}
+    <!-- the lion's head: a big spiky mane, round ears, muzzle, whiskers and a friendly grin -->
+    ${maneRing(82, -92, 50, 18, mane)}${maneRing(82, -92, 40, 16, maneLt)}
+    <circle cx="68" cy="-118" r="8" fill="${coat}"/><circle cx="98" cy="-118" r="8" fill="${coat}"/><circle cx="68" cy="-118" r="3.5" fill="${mane}" stroke="none"/><circle cx="98" cy="-118" r="3.5" fill="${mane}" stroke="none"/>
+    <circle cx="84" cy="-92" r="25" fill="#e9b064"/>
+    <ellipse cx="88" cy="-80" rx="15" ry="11" fill="#f6dcb0"/>
+    <path d="M82 -88 L94 -88 L88 -81 Z" fill="#5b3922"/>
+    <path d="M88 -81 V-76 M88 -76 C84 -70 78 -72 76 -75 M88 -76 C92 -70 98 -72 100 -75" fill="none" stroke-width="2.5"/>
+    <path d="M80 -74 l2 5 l2 -5 M92 -74 l2 5 l2 -5" fill="#fff" stroke-width="1.5"/>
+    <circle cx="74" cy="-98" r="4.5" fill="#fff"/><circle cx="96" cy="-98" r="4.5" fill="#fff"/><circle cx="75" cy="-98" r="2.4" fill="${ink}" stroke="none"/><circle cx="97" cy="-98" r="2.4" fill="${ink}" stroke="none"/>
+    <path d="M68 -106 Q74 -110 80 -106 M90 -106 Q96 -110 102 -106" fill="none" stroke-width="2.5"/>
+    <path d="M100 -82 L118 -86 M100 -78 L118 -76 M76 -82 L60 -86 M76 -78 L60 -76" stroke-width="1.5"/>
+    ${hat(84, -132, '#e0517a', 6)}`, 'chimera');
 }
 JOURNEYS.pegasus = {
   title: 'Note Beast Flies on Pegasus', aria: 'Note Beast riding the winged horse Pegasus over Greece to a party with the Chimera',
@@ -325,9 +358,10 @@ JOURNEYS.pegasus = {
       ${templePic(3420, 262, .5)}`;
   },
   traveler: () => `<g transform="translate(-10 -20)">${pegasusSvg()}</g>`,
-  arrival: () => `<path d="M600 300 C680 240 880 236 1000 280 L1000 300 Z" fill="#a8c47a" stroke="#6f8f4a" stroke-width="2.5"/><g transform="translate(860 270) scale(1.4) translate(-860 -270)">${chimeraSvg(860, 270)}</g>
-    <g class="balloons-up">${['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'].map((c, k) => `<g transform="translate(${700 + k * 70} ${150 - (k % 2) * 30})"><path d="M0 14 C-2 30 4 40 0 60" fill="none" stroke="${BEAST_INK}" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="13" ry="16" fill="${c}" stroke="${BEAST_INK}" stroke-width="2"/></g>`).join('')}</g>
-    ${petalsSvg(['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'])}${bubbleSvg('Party time!', 820, 200)}`,
+  arrival: () => `<path d="M600 300 C680 240 880 236 1000 280 L1000 300 Z" fill="#a8c47a" stroke="#6f8f4a" stroke-width="2.5"/><g class="balloons-up">${['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'].map((c, k) => `<g transform="translate(${700 + k * 70} ${150 - (k % 2) * 30})"><path d="M0 14 C-2 30 4 40 0 60" fill="none" stroke="${BEAST_INK}" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="13" ry="16" fill="${c}" stroke="${BEAST_INK}" stroke-width="2"/></g>`).join('')}</g>
+    <g transform="translate(810 288) scale(1.2) translate(-810 -288)">${chimeraSvg(810, 288)}</g>
+    
+    ${petalsSvg(['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'])}${bubbleSvg('Party time!', 640, 180)}`,
   step: () => whoosh(),
 };
 
