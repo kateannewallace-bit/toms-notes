@@ -213,7 +213,7 @@ function scoreTap(midi) {
   const match = m.midis.includes(midi) && !song.hit.includes(midi) ? midi : m.midis.find(x => x % 12 === midi % 12 && !song.hit.includes(x));
   if (match != null) {
     song.hit.push(match); song.flash = null;
-    if (m.midis.every(x => song.hit.includes(x))) { song.hit = []; song.missHere = 0; song.i++; if (song.i >= song.score.moments.length) finishSong(); }
+    if (m.midis.every(x => song.hit.includes(x))) { m.midis.forEach(x => songNoteStat(x, !song.missHere)); song.hit = []; song.missHere = 0; song.i++; if (song.i >= song.score.moments.length) finishSong(); }
     return render();
   }
   if (song.hit.includes(midi)) return;

@@ -351,8 +351,9 @@ function renderWalkSettings() {
     <div class="row-btns"><span>Notes per round</span><div class="seg seg-wrap">${[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(n => `<button data-act="walkcount" data-n="${n}" aria-pressed="${(state.walkCount || 50) === n}">${n}</button>`).join('')}</div></div>
     <div class="row-btns"><span>Answer with</span><div class="seg">${[['letters', 'Letter buttons'], ['keys', 'Piano keys']].map(([v, t]) => `<button data-act="walkanswer" data-v="${v}" aria-pressed="${(state.walkAnswer || 'letters') === v}">${t}</button>`).join('')}</div></div>
     <p class="note">${state.walkAnswer === 'keys' ? 'Piano keys: each note is played on its exact key. The keyboard shows as many keys as fit at a comfortable size: the whole range if it fits, otherwise a part of it that stays put for 8 to 12 notes, then moves (with a little run of notes) so a hand can’t just rest in one place.' : 'Letter buttons: any C is answered with the C button.'}</p>
-    <div class="row-btns"><span>Notes move</span><div class="seg">${[['steps', 'Up and down by steps'], ['jump', 'Jump around']].map(([v, t]) => `<button data-act="walkmode" data-v="${v}" aria-pressed="${(state.walkMode || 'steps') === v}">${t}</button>`).join('')}</div></div>
-    <p class="note">${state.walkMode === 'jump' ? 'Jump around: each note can be anywhere in the range, never the same note twice in a row.' : 'Up and down by steps: each note is one step up or down from the one before, and the line changes direction often, so watch whether it went up or down.'}</p>
+    <div class="row-btns"><span>Notes move</span><div class="seg seg-wrap">${[['steps', 'Up and down by steps'], ['jump', 'Jump around'], ['mine', 'Just my notes'], ['song', 'Song melodies']].map(([v, t]) => `<button data-act="walkmode" data-v="${v}" aria-pressed="${(state.walkMode || 'steps') === v}">${t}</button>`).join('')}</div></div>
+    ${state.walkMode === 'song' ? laborSongSelect() : ''}
+    <p class="note">${state.walkMode === 'song' ? `Song melodies: ${esc(N())} names the notes of a familiar tune, in C major and simplified, one note at a time. A round is as long as the song, and the whole tune plays at the end. The range and notes-per-round settings aren’t used.` : state.walkMode === 'mine' ? `Just my notes: only the notes ${esc(N())} knows (and one new note once the rest are quick), jumping around; the range below is not used.` : state.walkMode === 'jump' ? 'Jump around: each note can be anywhere in the range, never the same note twice in a row.' : 'Up and down by steps: each note is one step up or down from the one before, and the line changes direction often, so watch whether it went up or down.'}</p>
     <p class="note">The highest and lowest notes the walk goes to. Narrow it to practice fewer notes; a round is still ${state.walkCount || 50} notes, ${state.walkMode === 'jump' ? 'all inside the range' : 'going back and forth inside the range'}.</p>
     <div class="row-btns"><label for="walk-hi">Highest note</label><select id="walk-hi" class="pick">${all.map(p => opt(p, hi)).join('')}</select></div>
     <div class="row-btns"><label for="walk-lo">Lowest note</label><select id="walk-lo" class="pick">${all.map(p => opt(p, lo)).join('')}</select></div>
@@ -381,8 +382,8 @@ function renderChallengeSettings(seg) {
     <p class="note" id="cspeed-note">${speedNote()}</p>
     <div class="row-btns"><span>Endings</span>${seg('loseend', state.loseEnding === 'theseus' ? 'theseus' : 'sulk', [['sulk', 'Standard'], ['theseus', 'Theseus and the Hydra']])}</div>
     <p class="note">Standard: winning, the Note Beast cheers and gets a golden laurel wreath; losing, the Note Beast sits down to sulk in the labyrinth under a rain cloud. Theseus and the Hydra: winning, the laurel wreath and then a party with the Hydra; losing, Theseus, the hero from the old story, runs in and slays the Note Beast with his sword, leaving it stuck in the Note Beast with cartoon blood.</p>
-    <div class="row-btns"><span>Notes</span>${seg('cmode', chosen ? 1 : 0, [[0, 'Automatic'], [1, 'Choose notes']])}</div>
-    <p class="note">${chosen ? 'Only the notes picked below come up, at every level. Levels still make him run faster.' : 'Automatic: the landmark notes (Middle C, treble G, bass F) at first, then two more of the notes learned in Out from Middle C at each level from level 3. On the alto and tenor clefs it starts at Middle C and adds the notes either side, a step further each level.'}</p>
+    <div class="row-btns"><span>Notes</span>${seg('cmode', chosen ? 1 : state.challengeMine ? 2 : 0, [[0, 'Automatic'], [2, 'Just my notes'], [1, 'Choose notes']])}</div>
+    <p class="note">${state.challengeMine && !chosen ? `Just my notes: the landmarks and the notes ${esc(N())} knows, plus one new note once ${esc(N())} is quick with the rest (under 3.5 seconds each). Right now: ${myNotes(challengeClefs()).map(([c, p]) => noteLabel(nkey(c, p))).join(', ')}.` : chosen ? 'Only the notes picked below come up, at every level. Levels still make him run faster.' : 'Automatic: the landmark notes (Middle C, treble G, bass F) at first, then two more of the notes learned in Out from Middle C at each level from level 3. On the alto and tenor clefs it starts at Middle C and adds the notes either side, a step further each level.'}</p>
     ${chosen ? `${showClefs.map(c => `<h3 class="cnote-clef">${CLEF_NAMES[c]}</h3><div class="cnotes">${CHALLENGE_CHOICES[c].map(p => chip(c, p)).join('')}</div>`).join('')}
     <div class="row-btns"><button class="link" data-act="cnote-all">Pick all</button><button class="link" data-act="cnote-none">Clear</button></div>
     ${none ? '<p class="note">Nothing picked for these clefs yet, so the landmark notes come up for now.</p>' : ''}` : ''}
@@ -476,9 +477,11 @@ function noteProblem(p, it, k) {
   p.answerText = () => `${midCName(it.p)}, ${describe(c, s)}.`;
   const roll = rng();
   let mode = 'letters';
-  if (it.keyOnly) mode = 'key';
+  if (FORCE_NOTE_MODE && !it.keyOnly) { mode = FORCE_NOTE_MODE; if (mode === 'place' && p.acc) mode = 'letters'; }
+  else if (it.keyOnly) mode = 'key';
   else if (p.kind === 'check' || (!isSeen(it.wid) && !roundSeen.has(it.wid))) mode = 'letters';
-  else if (roll < .6) mode = 'row';
+  // more drawing the note on the staff (Katie, 2026-11-28): recall is stronger when he draws as well as names
+  else if (roll < .45) mode = 'row';
   else if (roll < .75) mode = 'place';
   else if (roll < .9) mode = 'key';
   else mode = 'row';
@@ -1532,9 +1535,16 @@ function songTap(midi) {
   if (!song || song.playing >= 0 || song.i >= song.flat.length) return;
   const want = midiOf(song.flat[song.i].p);
   // the right letter in any octave counts (Katie: any G will do); a wrong key waits, and after two tries the key lights up
-  if (midi % 12 === want % 12) { song.flash = null; song.missHere = 0; song.i++; if (song.i >= song.flat.length) finishSong(); }
+  if (midi % 12 === want % 12) { songNoteStat(want, !song.missHere); song.flash = null; song.missHere = 0; song.i++; if (song.i >= song.flat.length) finishSong(); }
   else { song.misses++; song.missHere = (song.missHere || 0) + 1; song.flash = null; }
   render(midi % 12 !== want % 12);
+}
+// Songs feed each note's record (Katie, 2026-11-28): a note found first time counts as right, one he had to hunt for as a miss,
+// so the Daily Mix and Speed Notes bring up the notes that trip him up in songs. White keys only; treble from Middle C up.
+function songNoteStat(midi, first) {
+  if (isBlack(midi)) return;
+  const p = LETTERS[SEMIS.indexOf(midi % 12)] + (Math.floor(midi / 12) - 1);
+  noteStat(midi >= MIDDLE_C ? 't' : 'b', p, first, 0);
 }
 function finishSong() {
   const r = state.songs[song.s.id] = state.songs[song.s.id] || { plays: 0, best: null };
@@ -1584,6 +1594,7 @@ function renderHome() {
   const chip = k => `<button class="chip ${TOPIC[k].star ? 'star-chip' : ''}" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${esc(TOPIC[k].name)}</strong><small>${waitingFor(k) ? `Starts after ${esc(TOPIC[waitingFor(k)].name)}` : `${esc(TOPIC[k].note)} · level ${levelNow(k)}`}</small>${levelBar(k)}</button>`;
   return `
   <header class="top"><div class="app-name"><h1>Note Beast</h1><p class="hello">${esc(greet('Hello'))} <button class="link switch-player" data-act="who">${family.order.length > 1 ? 'Switch player' : 'Add a player'}</button></p></div><button class="link" data-act="parent">For grown-ups</button></header>
+  ${dailyButtonHtml()}
   <section>
     <div class="goal-head"><h2>Notes learned</h2><span class="count">${caught} of ${total}</span></div>
     ${hunterMap()}
@@ -1592,14 +1603,14 @@ function renderHome() {
     <h2>What are we practicing?</h2>
     <div class="chips">${ORDER.map(chip).join('')}</div>
   </section>
-  <div class="row-btns"><button class="start" data-act="start">Start <small>${state.perSession} questions</small></button><button class="ghost" data-act="map">Note map</button></div>
+  <div class="row-btns"><button class="start" data-act="start">Start <small>${state.perSession} questions</small></button><button class="ghost" data-act="map">Note map and flashcards</button></div>
   <section class="challenge-card">
-    <div><h2>Note Flashcards</h2><p class="note">Meet one note at a time, then find it everywhere on the music and the piano.</p></div>
-    <button class="start" data-act="flash-menu">Open</button>
+    <div><h2>The Labors of Note Beast</h2><p class="note">${state.walkMode === 'song' ? 'Name the notes of a familiar song' : state.walkMode === 'mine' ? `Name ${state.walkCount || 50} of the notes you know` : `Name ${state.walkCount || 50} notes ${state.walkMode === 'jump' ? 'jumping around' : 'stepping up and down'}, ${(state.walkLo || 'C2') === 'C2' && (state.walkHi || 'C6') === 'C6' ? 'from the C above the treble staff to the C below the bass staff' : `between ${state.walkLo} and ${state.walkHi}`}`}, while Note Beast goes on a journey: rowing to Athens, climbing Parnassus or Olympus, escaping the Cyclops, flying on Pegasus, diving to Poseidon or going down to the Underworld.${state.walks?.plays && (state.walks.bestBy?.[state.walkCount || 50] ?? (+(state.walkCount || 50) === 50 ? state.walks.best : null)) != null ? ` Best: ${state.walks.bestBy?.[state.walkCount || 50] ?? state.walks.best} of ${state.walkCount || 50} on the first try.` : ''}</p></div>
+    <button class="start" data-act="walk">Go</button>
   </section>
   <section class="challenge-card">
-    <div><h2>The Labors of Note Beast</h2><p class="note">Name ${state.walkCount || 50} notes ${state.walkMode === 'jump' ? 'jumping around' : 'stepping up and down'}, ${(state.walkLo || 'C2') === 'C2' && (state.walkHi || 'C6') === 'C6' ? 'from the C above the treble staff to the C below the bass staff' : `between ${state.walkLo} and ${state.walkHi}`}, while Note Beast goes on a journey: rowing to Athens, climbing Parnassus or Olympus, escaping the Cyclops, flying on Pegasus, diving to Poseidon or going down to the Underworld.${state.walks?.plays && (state.walks.bestBy?.[state.walkCount || 50] ?? (+(state.walkCount || 50) === 50 ? state.walks.best : null)) != null ? ` Best: ${state.walks.bestBy?.[state.walkCount || 50] ?? state.walks.best} of ${state.walkCount || 50} on the first try.` : ''}</p></div>
-    <button class="start" data-act="walk">Go</button>
+    <div><h2>Speed Notes</h2><p class="note">Name 20 notes against the clock and beat your best time.${state.speedRuns?.length ? ` Best: ${secs(Math.min(...state.speedRuns.map(r => r.ms)))}.` : ''}</p></div>
+    <button class="start" data-act="speed">Go</button>
   </section>
   <section class="challenge-card">
     <div><h2>Note Stories</h2><p class="note">Learn the sayings that help you remember the notes: Every Good Boy Does Fine, FACE, and more.</p></div>
@@ -1633,7 +1644,10 @@ function renderMap() {
     return staffSvg({ clef: c, S: 20, width: 880, even: true, items, cl: 'map-staff',
       extra: ({ x, Y, S }) => items.map((it, i) => `<text class="map-l ${it.p === 'C4' ? 'mid' : ''}" data-p="${it.p}" x="${x[i]}" y="${Y(low) + S * 2.1}" text-anchor="middle" font-size="${S * 1.05}">${letterOf(stepOf(it.p))}</text>`).join('') });
   };
-  return `<header class="top"><h1>Note map</h1><button class="ghost" data-act="home">Back</button></header>
+  // the Note Flashcards live here too (Katie, 2026-11-28: one place for meeting the notes)
+  const done = new Set(flashDone());
+  const cards = `<section class="map-flash"><h2>Note flashcards</h2><p class="note">Pick a note: meet it, find every one on the piano, then a quick game.</p><div class="flash-letters">${FLASH_ORDER.map(L => `<button class="flash-pick ${done.has(L) ? 'done' : ''}" data-act="flash" data-l="${L}"><span class="fl">${L}</span><small>${done.has(L) ? '✓ done' : ''}</small></button>`).join('')}</div></section>`;
+  return `<header class="top"><h1>Note map and flashcards</h1><button class="ghost" data-act="home">Back</button></header>${cards}
   <p class="note">The notes on each staff, named. The blue note is Middle C. Tap any note to hear it.</p>
   <section><h2>Treble clef</h2><div class="map-scroll">${row('t', 'C4', 'G5')}</div></section>
   <section><h2>Bass clef</h2><div class="map-scroll">${row('b', 'F2', 'C4')}</div></section>
@@ -1847,12 +1861,14 @@ function renderDone() {
   const pct = n ? score / n : 0, tier = pct >= .9 ? 0 : pct >= .7 ? 1 : pct >= .4 ? 2 : 3;
   if (!sess.cheer) sess.cheer = pick(CHEERS[tier]);
   const ups = lastChanges.filter(c => c[1] === 'up');
+  if (sess.daily && !sess.dailyMarked) { sess.dailyMarked = true; finishDaily(); }
   return `<div class="done-top"><div><h1>${esc(greet(sess.cheer.head))}</h1></div><div class="done-beast"></div></div>
   <p class="story left">${esc(sess.cheer.line)}</p>
   <p class="meta">${score} of ${n} all right on the first try.${sess.learned.length ? ` ${sess.learned.length} newly learned.` : ''}</p>
   <div class="stars">${sess.results.map(starSvg).join('')}</div>
   ${ups.length ? `<section><h2>Next level</h2><ul class="ups">${ups.map(([k]) => `<li>${esc(TOPIC[k].name)}: ${esc(LEVELS[k][state.levels[k] - 1].name)}</li>`).join('')}</ul></section>` : ''}
-  <div class="row-btns"><button class="start" data-act="start">Again!</button><button class="ghost" data-act="home">Home</button></div>`;
+  ${sess.daily ? dailyDoneHtml() : ''}
+  <div class="row-btns">${sess.daily ? '' : '<button class="start" data-act="start">Again!</button>'}<button class="ghost" data-act="home">Home</button></div>`;
 }
 function renderSong() {
   if (song.score) return renderScoreSong();
@@ -1885,6 +1901,9 @@ function renderSong() {
   ${!finished ? (hearing() ? listenPanel('Listening. Play each note on your piano.') : state.realPiano && !listenMode() ? `<div class="next-row"><button class="start" data-act="song-next">Next note</button></div>` : `<div class="song-keys">${pianoSvg({ from: song.from, whites: song.whites, letters: letters ? 'all' : 'c', marks: pm })}</div>`) : `<div class="row-btns"><button class="start" data-act="song-restart">Play again</button><button class="ghost" data-act="home">Home</button></div>`}`;
 }
 const flatLow = flat => pitchOf(Math.min(...flat.map(x => stepOf(x.p))));
+// which groups on the grown-ups page are open, kept while the page redraws
+const openGroups = new Set(['lessons']);
+document.addEventListener('toggle', e => { const d = e.target; if (d?.matches?.('details.group')) d.open ? openGroups.add(d.dataset.group) : openGroups.delete(d.dataset.group); }, true);
 function renderParent() {
   const lv = ORDER.map(k => {
     const max = maxLevel(k), L = levelNow(k), r = state.rec[k] || [];
@@ -1898,6 +1917,7 @@ function renderParent() {
   const when = d => { const days = Math.round((d - startOfDay()) / DAY); return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`; };
   return `
   <header class="top"><h1>For grown-ups</h1><button class="ghost" data-act="home">${childName() ? `Back to ${esc(childName())}` : 'Back'}</button></header>
+  <details class="group" ${openGroups.has('lessons') ? 'open' : ''} data-group="lessons"><summary>Lessons and answering</summary>
   <section>
     <h2>Where to start</h2>
     <p class="note">A quick check asks 18 notes, one try each. It skips ${esc(N())} past whatever is already solid, and stops counting each topic at the first miss.</p>
@@ -1927,8 +1947,9 @@ function renderParent() {
     <div class="row-btns"><span>Alto and tenor clefs</span>${seg('cclefs', state.cClefs ? 1 : 0, [[1, 'Show'], [0, 'Hide']])}</div>
     <p class="note">Show: the Note Map and Note Stories add the alto clef (read by violas) and the tenor clef (read by cellos, bassoons and trombones for high notes). They can also be switched on for the Challenge below.</p>
   </section>
-  ${renderChallengeSettings(seg)}
-  ${renderWalkSettings()}
+  </details>
+  <details class="group" ${openGroups.has('progress') ? 'open' : ''} data-group="progress"><summary>Progress: slowest and tricky notes</summary>
+  ${slowNotesHtml()}
   <section>
     <h2>Coming back for review</h2>
     <p class="note">A missed note comes back tomorrow, then after 3, 7, 14 and 30 days while it keeps being right. ${state.cleared ? `${state.cleared} learned for good so far.` : ''}</p>
@@ -1944,6 +1965,14 @@ function renderParent() {
     <h2>Recent rounds</h2>
     ${state.sessions.length ? `<ul class="list">${state.sessions.slice(0, 8).map(s => `<li><span>${fmtDate(s.d)} · ${s.skills.map(k => TOPIC[k] ? TOPIC[k].name : k).join(', ')}</span><span>${s.score}/${s.n}</span></li>`).join('')}</ul>` : '<p class="note">No rounds yet.</p>'}
   </section>
+  </details>
+  <details class="group" ${openGroups.has('challenge') ? 'open' : ''} data-group="challenge"><summary>Note Beast Challenge</summary>
+  ${renderChallengeSettings(seg)}
+  </details>
+  <details class="group" ${openGroups.has('labors') ? 'open' : ''} data-group="labors"><summary>The Labors of Note Beast</summary>
+  ${renderWalkSettings()}
+  </details>
+  <details class="group" ${openGroups.has('people') ? 'open' : ''} data-group="people"><summary>Players, sync and starting over</summary>
   <section>
     <h2>Start over</h2>
     <p class="note">Clears levels, learned notes, review and rounds. Keeps the name, settings and sync.</p>
@@ -1955,6 +1984,7 @@ function renderParent() {
     <div class="row-btns"><button class="ghost" data-act="who">Switch or add a player</button></div>
   </section>
   ${renderSync()}
+  </details>
   <p class="note">Piano sound: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano V3</a> by Alexander Holm, used under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, converted to shorter MP3 files. Note Beast’s bellows are real cattle from Freesound (CC0): <a href="https://freesound.org/people/TheKingOfGeeks360/sounds/827111/" target="_blank" rel="noopener">a Hereford bull by TheKingOfGeeks360</a>, <a href="https://freesound.org/people/Nivatius/sounds/519594/" target="_blank" rel="noopener">a Yellowstone bison by Nivatius</a> and <a href="https://freesound.org/people/NickTayloe/sounds/813363/" target="_blank" rel="noopener">Angus cattle by NickTayloe</a>. Clefs and rests are drawn from the Noto Music font (SIL Open Font License). All songs are traditional or public domain.</p>`;
 }
 function renderSync() {
@@ -1977,7 +2007,7 @@ function render(shake) {
   document.body.classList.toggle('song-mode', screen === 'song');
   document.body.classList.toggle('game-mode', screen === 'challenge');
   document.body.classList.toggle('flash-mode', screen === 'flash');
-  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : renderHome();
+  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : renderHome();
   if (shake) { const el = document.querySelector('.choices, .key-wrap, .staff-wrap, .song-keys'); el && el.classList.add('shake'); }
   if (screen === 'song') followSong(wasAt);
   if (screen === 'walk' && walk?.phase !== 'done') drawWalk();
@@ -2096,7 +2126,7 @@ const ACTIONS = {
   cgoal(d) { state.challengeGoal = +d.v; save(); render(); },
   cuntimed(d) { state.challengeUntimed = d.v === '1'; save(); render(); },
   // switching to Choose starts from the notes Automatic would ask now, so nothing changes until a note is tapped
-  cmode(d) { state.challengeNotes = d.v === '1' ? autoChallengePool().map(([c, p]) => `${c}:${p}`) : null; save(); render(); },
+  cmode(d) { state.challengeNotes = d.v === '1' ? autoChallengePool().map(([c, p]) => `${c}:${p}`) : null; state.challengeMine = d.v === '2'; save(); render(); },
   cnote(d) { const set = new Set(state.challengeNotes || []); set.has(d.n) ? set.delete(d.n) : set.add(d.n); state.challengeNotes = [...set]; save(); render(); },
   'cnote-all'() { const set = new Set(state.challengeNotes || []); for (const c of ['t', 'b', 'a', 'n']) if (challengeClefOk(c)) CHALLENGE_CHOICES[c].forEach(p => set.add(`${c}:${p}`)); state.challengeNotes = [...set]; save(); render(); },
   'cnote-none'() { state.challengeNotes = (state.challengeNotes || []).filter(x => !challengeClefOk(x.split(':')[0])); save(); render(); },
@@ -2117,7 +2147,7 @@ const ACTIONS = {
   'creset-no'() { confirmChallengeReset = false; render(); },
   'creset-yes'() { state.challenge = { wins: 0, plays: 0 }; confirmChallengeReset = false; save(); render(); },
   'wipe-no'() { confirmWipe = false; render(); },
-  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
+  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
   async 'sync-new'() { await startSync(newCode()); pushRemote(); render(); },
   async 'sync-join'() { const c = cleanCode(document.getElementById('join-code')?.value || ''); if (!c) { sync.error = 'bad-code'; render(); return; } sync.error = ''; await startSync(c); render(); },
   async 'sync-now'() { sync.status = 'syncing'; render(); await pullRemote(); render(); },

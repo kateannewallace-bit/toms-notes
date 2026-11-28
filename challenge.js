@@ -33,6 +33,11 @@ const challengeClefOk = c => challengeClefs().includes(c);
 const LANDMARKS = [['t', 'C4'], ['b', 'C4'], ['t', 'G4'], ['b', 'F3'], ['a', 'C4'], ['n', 'C4']];
 function challengePool() {
   const fallback = LANDMARKS.filter(([c]) => challengeClefOk(c));
+  if (state.challengeMine && !state.challengeNotes) {
+    const lo = midiOf(CHALLENGE_FROM), hi = whiteMidi(stepOf(CHALLENGE_FROM) + CHALLENGE_WHITES - 1);
+    const mine = myNotes(challengeClefs()).filter(([, p]) => midiOf(p) >= lo && midiOf(p) <= hi);
+    return mine.length ? mine : fallback;
+  }
   if (state.challengeNotes) {
     const picked = state.challengeNotes.map(x => x.split(':')).filter(([c]) => challengeClefOk(c));
     return picked.length ? picked : fallback;
@@ -102,7 +107,7 @@ const lapSpeed = () => Math.max(.45, 1 - (challengeLevel() - 1) * .056) * speedS
 const passSeconds = () => (PHASE_MS.in + PHASE_MS.wait + PHASE_MS.out) * lapSpeed() / 1000;
 function challengeFrame(now) {
   if (!game || screen !== 'challenge') return;
-  const ms = (game.phase === 'celebrate' && state.loseEnding === 'theseus' ? 8200 : PHASE_MS[game.phase]) * (['in', 'wait', 'out'].includes(game.phase) ? lapSpeed() : 1), t = Math.min(1, (now - game.t0) / ms);
+  const ms = (game.phase === 'celebrate' ? (ENDINGS[game.ending]?.ms || PHASE_MS.celebrate) : PHASE_MS[game.phase]) * (['in', 'wait', 'out'].includes(game.phase) ? lapSpeed() : 1), t = Math.min(1, (now - game.t0) / ms);
   const ease = v => v * (2 - v);
   if (game.phase === 'in') game.x = -.4 + .9 * ease(t);
   else if (game.phase === 'out' || game.phase === 'flee') game.x = game.from + (1.4 - game.from) * t * t;
@@ -242,22 +247,13 @@ function challengeKey(midi) {
     showCaughtName();
     if (game.caught >= challengeGoal()) {
       // the last one: he stays in the middle, cheers, and a champion's laurel wreath lands on his head
-      const toms = state.loseEnding === 'theseus';
-      game.over = 'won'; game.mood = 'happy'; game.pose = 'cheer'; game.laurel = true; game.x = toms ? .27 : .5;
+      // the ending: one of several, taken at random without repeats (endings.js)
+      game.ending = pickEnding();
+      game.over = 'won'; game.mood = 'happy'; game.pose = 'cheer'; game.laurel = true; game.x = game.ending === 'laurel' ? .5 : .27;
       setPhase('celebrate');
       confetti();
       beastSays('Hooray! You did it!');
-      // Tom's ending: Theseus is hiding in a bush. The Hydra arrives in party hats, spots him, and gobbles him up,
-      // while the Note Beast cheers. Then the party.
-      if (toms) {
-        const el = id => document.getElementById(id), still = () => game?.phase === 'celebrate';
-        el('bush')?.classList.add('show');
-        setTimeout(() => { if (still()) el('party')?.classList.add('in'); }, 1000);
-        setTimeout(() => { if (!still()) return; el('party')?.classList.add('spot'); el('bush')?.classList.add('scared'); beastSays('Look! Theseus!'); }, 2500);
-        setTimeout(() => { if (still()) el('party')?.classList.add('chomp'); }, 3500);
-        setTimeout(() => { if (!still()) return; el('bush')?.classList.add('eaten'); if (!hearing()) gulp(); }, 4050);
-        setTimeout(() => { if (!still()) return; beastSays('Yum! Party time!'); balloons(); }, 5000);
-      }
+      playEnding(game.ending);
       if (!hearing()) setTimeout(() => playSeq([{ midi: 60, beats: .3 }, { midi: 64, beats: .3 }, { midi: 67, beats: .3 }, { midi: 72, beats: 1.2 }], 110), 900);
       grunt('happy', hearing() ? 0 : 2.3);
       return;
@@ -343,11 +339,11 @@ function finishChallenge(result) {
 function renderChallenge() {
   const keys = pianoSvg({ from: stepOf(CHALLENGE_FROM), whites: CHALLENGE_WHITES, letters: 'c' });
   const panel = !game.finished ? '' : game.over === 'won'
-    ? `<div class="game-over won"><div class="beast won party-pair">${beastSvg('happy', { laurel: true })}${state.loseEnding === 'theseus' ? hydraSvg() : ''}</div><h1>You beat the Note Beast Challenge!</h1><p class="beast-says">${esc(pick(BEAST_SAYS.doneHappy))}</p><div class="row-btns"><button class="start" data-act="challenge">Play again</button><button class="ghost" data-act="home">Home</button></div></div>`
+    ? `<div class="game-over won"><div class="beast won party-pair end-${game.ending || 'laurel'}">${(ENDINGS[game.ending] || ENDINGS.laurel).panel()}</div><h1>You beat the Note Beast Challenge!</h1><p class="beast-says">${esc(pick(BEAST_SAYS.doneHappy))}</p><div class="row-btns"><button class="start" data-act="challenge">Play again</button><button class="ghost" data-act="home">Home</button></div></div>`
     : `<div class="game-over lost">${state.loseEnding === 'theseus' ? `<div class="beast hero-pair unarmed">${theseusSvg()}${beastSvg('defeated')}</div>` : `<div class="beast">${beastSvg('sad')}</div>`}<h1>TRY AGAIN</h1><p class="meta">You caught ${game.caught} of ${challengeGoal()}.</p><div class="row-btns"><button class="start" data-act="challenge">Try again</button><button class="ghost" data-act="home">Home</button></div></div>`;
   setTimeout(updateMaze, 0);
   return `<header class="top game-top">${mazeSvg()}<span class="caught-label">Level ${challengeLevel()} · Caught <strong id="caught">${game.caught} of ${challengeGoal()}</strong></span><span id="lives" class="lives ${challengeLives() > 5 ? 'many' : ''}" role="img" aria-label="${game.lives} of ${challengeLives()} lives left">${hornsHtml()}</span></header>
-  <div class="stage" id="stage"><div class="runner" id="runner"></div><div class="caught-name" id="caught-name" aria-live="polite"></div><p class="beast-says game-says" id="beast-says"></p><div class="ruins" id="ruins" aria-hidden="true">${MAZE_RUINS}</div><div class="rain-cloud" id="cloud" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M24 50 Q8 50 10 36 Q12 24 26 26 Q30 10 48 12 Q62 2 76 14 Q94 10 98 28 Q114 30 110 44 Q108 52 96 50 Z" fill="#c9ced4" stroke="#7d8790" stroke-width="3"/></svg><span></span><span></span><span></span><span></span><span></span></div><div class="blood-pool" id="blood" aria-hidden="true"></div><div class="hero" id="hero" aria-hidden="true">${theseusSvg()}</div><div class="bush" id="bush" aria-hidden="true">${bushSvg()}</div><div class="party" id="party" aria-hidden="true"><span class="spotted">!</span>${hydraSvg()}</div><div class="balloons" id="balloons" aria-hidden="true"></div><div class="confetti" id="confetti" aria-hidden="true"></div>${panel}</div>
+  <div class="stage" id="stage"><div class="runner" id="runner"></div><div class="caught-name" id="caught-name" aria-live="polite"></div><p class="beast-says game-says" id="beast-says"></p><div class="ruins" id="ruins" aria-hidden="true">${MAZE_RUINS}</div><div class="rain-cloud" id="cloud" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M24 50 Q8 50 10 36 Q12 24 26 26 Q30 10 48 12 Q62 2 76 14 Q94 10 98 28 Q114 30 110 44 Q108 52 96 50 Z" fill="#c9ced4" stroke="#7d8790" stroke-width="3"/></svg><span></span><span></span><span></span><span></span><span></span></div><div class="blood-pool" id="blood" aria-hidden="true"></div><div class="hero" id="hero" aria-hidden="true">${theseusSvg()}</div><div class="bush" id="bush" aria-hidden="true">${bushSvg()}</div><div class="ending" id="ending" aria-hidden="true"></div><div class="party" id="party" aria-hidden="true"><span class="spotted">!</span>${hydraSvg()}</div><div class="balloons" id="balloons" aria-hidden="true"></div><div class="confetti" id="confetti" aria-hidden="true"></div>${panel}</div>
   <div class="game-keys ${hearing() ? 'listening' : ''}">${hearing() ? listenPanel('Listening. Play the note on your piano.') : keys}</div>
   <button class="link" data-act="home" style="align-self:flex-start">Stop and go home</button>`;
 }

@@ -147,7 +147,8 @@ function flashNext() {
 }
 
 Object.assign(ACTIONS, {
-  'flash-menu'() { hush(); flash = null; screen = 'flashmenu'; render(); window.scrollTo?.({ top: 0 }); },
+  // the flashcard menu is now on the Note Map page
+  'flash-menu'() { hush(); flash = null; screen = 'map'; render(); window.scrollTo?.({ top: 0 }); },
   flash(d) { audioReady(); openFlash(d.l); },
   'flash-hear'() { audioReady(); playP(FLASH_MEET[flash.L][1], 1.4); },
   'flash-every'() { flash.step = 'every'; flash.found = []; flash.msg = ''; render(); window.scrollTo?.({ top: 0 }); },

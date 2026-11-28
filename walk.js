@@ -20,6 +20,17 @@ let walk = null;  // { steps, clefs, i, tries, results, wrong, msg, phase }
 // then back toward the middle; a few short turns along the way so it isn't just a scale.
 function makeWalk() {
   const [LO, HI] = walkRange(), mid = Math.min(HI, Math.max(LO, stepOf('C4')));
+  // a familiar song's melody (melodies.js): the round is as long as the song
+  if (state.walkMode === 'song') return songWalk();
+  // Just my notes (Katie, 2026-11-28): only the notes he knows, plus one new one once he's quick, jumping around
+  if (state.walkMode === 'mine') {
+    const mine = myNotes(['t', 'b']), steps = [], clefs = [];
+    while (steps.length < WALK_LEN) {
+      let n; do n = mine[Math.floor(Math.random() * mine.length)]; while (mine.length > 1 && steps.length && stepOf(n[1]) === steps.at(-1) && n[0] === clefs.at(-1));
+      steps.push(stepOf(n[1])); clefs.push(n[0]);
+    }
+    return { steps, clefs };
+  }
   // a grown-up setting: notes that jump around anywhere in the range instead of stepping (never the same note twice in a row)
   if (state.walkMode === 'jump') {
     // 8–12 notes at a time jump around within a stretch of up to 12 white keys, then the stretch moves: over a round the
@@ -55,7 +66,7 @@ function makeWalk() {
 function startWalk() {
   hush();
   WALK_LEN = walkCount();
-  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'play', j: pickJourney() };
+  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'play', j: pickJourney(), shownAt: performance.now(), back: new Set(), jumps: new Set() };
   screen = 'walk';
   render();
   window.scrollTo?.({ top: 0 });
@@ -247,7 +258,7 @@ function renderWalk() {
   if (w.phase === 'done') {
     const first = w.results.filter(r => r === 'ok').length, best = state.walks?.bestBy?.[WALK_LEN] ?? first;
     return `${head}<div class="walk-done"><div class="scene-wrap">${sceneSvg()}</div>
-      <h2>${J().done}</h2><p class="note">${first} of ${WALK_LEN} notes right on the first try${state.walks?.plays > 1 ? ` · best so far: ${best}` : ''}.</p>
+      <h2>${J().done}</h2><p class="note">${first} of ${WALK_LEN} notes right on the first try (only first tries count)${state.walks?.plays > 1 ? ` · best so far: ${best}` : ''}.</p>
       <div class="next-row"><button class="start" data-act="walk">Another journey</button><button class="ghost" data-act="home">Home</button></div></div>`;
   }
   return `${head}<div class="scene-wrap" id="scene">${sceneSvg()}</div>
@@ -261,8 +272,8 @@ function drawWalk() {
   const w = walk, el = id => document.getElementById(id);
   if (!el('walk-staff')) return;
   el('walk-staff').innerHTML = walkStaffSvg();
-  el('walk-count').textContent = w.phase === 'play' ? `Note ${w.i + 1} of ${WALK_LEN}` : `All ${WALK_LEN} notes!`;
-  el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? J().sight + ' ' : '') + (state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
+  el('walk-count').textContent = (w.phase === 'play' ? `Note ${w.i + 1} of ${WALK_LEN}` : `All ${WALK_LEN} notes!`) + (w.song ? ` · ${w.song.title}` : '');
+  el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? J().sight + ' ' : '') + (w.back.has(w.i) ? 'One you missed! ' : '') + (state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
   el('walk-keys').classList.toggle('walk-piano', state.walkAnswer === 'keys');
   el('walk-keys').innerHTML = w.phase !== 'play' ? '' : state.walkAnswer === 'keys' ? walkPiano(el('walk-keys')) : ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(L => `<button class="choice ${w.wrong.includes(L) ? 'no' : ''}" data-act="walk-letter" data-v="${L}" ${w.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('');
   if (el('walk-keys').querySelector('.keys-moved')) el('walk-say').textContent = 'The keyboard moved! Play the blue note.';
@@ -337,7 +348,7 @@ function walkLetter(L) {
   w.tries++; w.wrong.push(L);
   if (!hearing()) (J().wrong || (() => grunt('sad')))();  // an unhappy sound for a wrong answer
   if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${right}.`);
-  w.msg = `Not ${L}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${state.walkMode === 'jump' ? hintWords(w.clefs[w.i], s) : w.i ? `The note before was ${letterOf(w.steps[w.i - 1])}; this one is a step ${s > w.steps[w.i - 1] ? 'up' : 'down'}.` : ''}`;
+  w.msg = `Not ${L}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${state.walkMode !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? `The note before was ${letterOf(w.steps[w.i - 1])}; this one is a step ${s > w.steps[w.i - 1] ? 'up' : 'down'}.` : ''}`;
   w.msgCls = 'how try-line';
   drawWalk();
   document.getElementById('walk-staff')?.classList.add('shake');
@@ -345,12 +356,22 @@ function walkLetter(L) {
 function walkNext(result, msg) {
   const w = walk, s = w.steps[w.i];
   w.results[w.i] = result;
+  // Only a first-try answer counts as knowing the note (Katie, 2026-11-28); its time is kept, for the slowest notes.
+  noteStat(w.clefs[w.i], pitchOf(s), result === 'ok', performance.now() - w.shownAt);
+  // A missed note comes back 3 notes later, and again 8 notes later (it replaces the note that was there).
+  // (not in a song: that would change the tune)
+  if (result !== 'ok' && !w.song) for (const gap of [3, 8]) {
+    const at = w.i + gap;
+    if (at >= WALK_LEN - 1 || w.back.has(at)) continue;
+    w.steps[at] = s; w.clefs[at] = w.clefs[w.i]; w.back.add(at); w.jumps.add(at); w.jumps.add(at + 1);
+  }
   // the note itself, then the oar dipping into the water as the boat moves on (Katie's ask)
   if (!hearing()) { tone(whiteMidi(s), 0, 1, .7); if (result !== 'shown') J().step?.(); }
   w.msg = msg; w.msgCls = result === 'shown' ? 'how try-line' : 'big good';
   w.tries = 0; w.wrong = [];
   if (w.i === WALK_LEN - 1) return walkArrive();
   w.i++;
+  w.shownAt = performance.now();
   rowStroke();
   drawWalk();
   J().onStep?.(walkProgress(), w.i);
@@ -364,7 +385,8 @@ function walkArrive() {
   const scene = document.getElementById('scene');
   setTimeout(() => scene?.classList.add('arrived'), 700);
   J().arrive?.();
-  if (!hearing()) setTimeout(() => playSeq([{ midi: 60, beats: .3 }, { midi: 64, beats: .3 }, { midi: 67, beats: .3 }, { midi: 72, beats: .6 }, { midi: 67, beats: .3 }, { midi: 72, beats: 1.4 }], 116), 1500);
+  if (w.song && !hearing()) setTimeout(() => playLaborSong(w.song), 1500);
+  else if (!hearing()) setTimeout(() => playSeq([{ midi: 60, beats: .3 }, { midi: 64, beats: .3 }, { midi: 67, beats: .3 }, { midi: 72, beats: .6 }, { midi: 67, beats: .3 }, { midi: 72, beats: 1.4 }], 116), 1500);
   grunt('happy', 2.6);
   state.walks = state.walks || { plays: 0 };
   state.walks.plays++;

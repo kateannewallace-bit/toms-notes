@@ -663,3 +663,82 @@ body.flash-mode .board { padding-inline: clamp(10px, 2vw, 22px); }
 #maze-beast { transition: cx .8s ease, cy .8s ease; }
 .lives.many { gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
 .lives.many .life { width: 36px; }
+
+/* Challenge winning endings (endings.js, Katie 2026-11-28) */
+.ending { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.ending > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.runner.gone { visibility: hidden; }
+.bush.gone .peeker { opacity: 0; transition: opacity .3s; }
+/* satyrs and centaurs: trot in from the right, wobble, spot Theseus, lift him up and carry him off */
+.ending .troupe { transform: translateX(110%); transition: transform 1.2s cubic-bezier(.3, .7, .4, 1); }
+.ending.in .troupe { transform: none; }
+.ending.away .troupe { transform: translateX(120%); transition: transform 2.2s ease-in; }
+.ending .satyr, .ending .centaur { transform-box: fill-box; transform-origin: 50% 100%; animation: tipsy .7s ease-in-out infinite alternate; }
+.ending .s2 { animation-delay: .25s; } .ending .s3 { animation-delay: .45s; }
+@keyframes tipsy { from { rotate: -5deg; } to { rotate: 5deg; } }
+.ending .centaur { animation: hop .4s ease-in-out infinite alternate; }
+.ending .carried { opacity: 0; transition: opacity .3s; }
+.ending.grab .carried { opacity: 1; animation: bob .3s ease-in-out infinite alternate; }
+.ending .hic { font: 900 34px Georgia, serif; fill: #b3261e; stroke: #fff; stroke-width: 5px; paint-order: stroke; opacity: 0; }
+.ending.hic #hic { animation: hic 1.3s ease-out infinite; }
+@keyframes hic { 0% { opacity: 0; translate: 0 10px; } 20% { opacity: 1; } 60% { opacity: 1; translate: 0 -10px; } 100% { opacity: 0; } }
+/* Daedalus and Icarus */
+.ending-icarus .flier { opacity: 0; }
+.ending-icarus .flap { animation: flap-e .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 60%; }
+@keyframes flap-e { from { transform: scaleY(1); } to { transform: scaleY(.6); } }
+#fly-beast { transform: translate(760px, 140px) scale(.4); transition: transform 2.2s cubic-bezier(.3, .6, .4, 1), opacity .3s; }
+#fly-daedalus { transform: translate(760px, 140px) scale(.4); transition: transform 2.4s cubic-bezier(.3, .6, .4, 1) .3s, opacity .3s .3s; }
+#fly-icarus { transform: translate(760px, 140px) scale(.4); transition: transform 2.2s cubic-bezier(.3, .6, .4, 1) .6s, opacity .3s .6s; }
+.ending-icarus.in .flier { opacity: 1; }
+.ending-icarus.in #fly-beast { transform: translate(260px, 170px) scale(1); }
+.ending-icarus.in #fly-daedalus { transform: translate(430px, 120px) scale(.9); }
+.ending-icarus.in #fly-icarus { transform: translate(560px, 150px) scale(.9); }
+.ending-icarus.high #fly-icarus { transform: translate(780px, 70px) scale(.8); transition: transform 1.6s ease-in-out; }
+.ending-icarus.melt #fly-icarus .wl, .ending-icarus.melt #fly-icarus .wr { opacity: .35; transition: opacity .6s; }
+.ending-icarus.fall #fly-icarus { transform: translate(690px, 380px) rotate(200deg) scale(.7); transition: transform 1.1s cubic-bezier(.5, 0, 1, .6); }
+.ending-icarus.splash #fly-icarus { opacity: 0; }
+.ending-icarus .feather { opacity: 0; }
+.ending-icarus.melt .feather { animation: feather-fall 2.2s ease-in forwards; }
+@keyframes feather-fall { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: var(--fx) 280px; rotate: 160deg; } }
+.ending #icarus-splash { opacity: 0; }
+.ending.splash #icarus-splash { opacity: 1; transition: opacity .15s; }
+/* Pan and the dancers */
+.ending-pan .pan, .ending-amalthea .amalthea { transform: translateX(60%); opacity: 0; transition: transform 1s ease-out, opacity .4s; }
+.ending-pan.in .pan, .ending-amalthea.in .amalthea { transform: none; opacity: 1; }
+.ending-pan.in .pan { animation: hop .45s ease-in-out infinite alternate; }
+.ending .notes-float text { font: 700 34px Georgia, serif; fill: #2a1a10; opacity: 0; }
+.ending.in .notes-float text { animation: note-up 1.8s ease-out infinite; }
+@keyframes note-up { 0% { opacity: 0; translate: 0 20px; } 30% { opacity: 1; } 100% { opacity: 0; translate: -20px -60px; } }
+.ending .dancer { opacity: 0; transition: opacity .3s; }
+.ending.dance .dancer { opacity: 1; animation: dance-hop .4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dance-hop { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-14px) rotate(6deg); } }
+/* Amalthea's horn of plenty */
+.ending-amalthea .horn { transform-box: fill-box; transform-origin: 100% 100%; }
+.ending-amalthea.pop .horn { animation: horn-pop 1s ease-out forwards; }
+@keyframes horn-pop { 0% { transform: none; } 40% { transform: translate(-40px, -60px) rotate(-60deg); } 100% { transform: translate(-130px, 180px) rotate(-200deg); } }
+.ending-amalthea.pop #pop { animation: hic 1.2s ease-out 1 forwards; }
+.ending .morsel { opacity: 0; }
+.ending.pour .morsel { animation: tumble 1s ease-in forwards; }
+@keyframes tumble { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 1; translate: var(--tx) var(--ty); } }
+.game-over .end-pic { height: clamp(130px, 18vw, 170px); width: auto; }
+.game-over .party-pair:has(.end-pic) { width: auto; flex-direction: row; align-items: flex-end; justify-content: center; gap: 18px; }
+@media (prefers-reduced-motion: reduce) { .ending .satyr, .ending .centaur, .ending-pan.in .pan, .ending.dance .dancer, .ending-icarus .flap { animation: none; } }
+.ending.away #hic { animation: none; opacity: 0; }
+
+/* Daily Mix and Speed Notes (Katie, 2026-11-28) */
+.daily-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 3px solid var(--chalk); border-radius: 14px; background: #fdf6dc; }
+.daily-card h2 { margin: 0 0 4px; }
+.start.big { font-size: 1.3rem; padding: 14px 28px; }
+.reward { text-align: center; border: 3px solid var(--chalk); border-radius: 14px; padding: 14px; background: #fdf6dc; }
+.speed-top { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 2px; }
+.speed-clock { font: 900 2rem/1 var(--font); font-variant-numeric: tabular-nums; }
+.speed-staff svg { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
+.speed-ready, .speed-done { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.speed-beast { width: 140px; }
+.reward .start { margin: 4px auto 0; display: block; }
+.daily-card { flex-direction: row; }
+/* grown-ups page groups (Katie, 2026-11-28: too many settings) */
+details.group { border: 2px solid var(--chalk); border-radius: 12px; padding: 4px 14px; margin: 10px 0; }
+details.group > summary { font: 800 1.15rem/1.3 var(--font); padding: 10px 0; cursor: pointer; }
+details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6px; }
+.map-flash { margin-bottom: 14px; }
