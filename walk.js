@@ -18,6 +18,21 @@ let walk = null;  // { steps, clefs, i, tries, results, wrong, msg, phase }
 
 // A walk that reaches both ends of the range: one way to the top C (or bottom C), the other way all the way across,
 // then back toward the middle; a few short turns along the way so it isn't just a scale.
+// Leaps (Katie, 2026-12-03): a grown-up setting for the stepping line. Every few notes it leaps two or three times the same way
+// (C E G B, or D B G), then comes back by step. state.walkLeap is the size of each leap in steps (2 = a 3rd ... 7 = an octave), or 'mix'.
+const LEAPS = [[2, '3rds', 'a 3rd'], [3, '4ths', 'a 4th'], [4, '5ths', 'a 5th'], [5, '6ths', 'a 6th'], [6, '7ths', 'a 7th'], [7, 'Octaves', 'an octave']];
+const leapSizes = () => !state.walkLeaps ? [] : state.walkLeap === 'mix' ? LEAPS.map(l => l[0]) : [LEAPS.some(l => l[0] === +state.walkLeap) ? +state.walkLeap : 2];
+// The next run of leaps from this note, as { size, dir, n }: n is how many fit, at most 3. Two or more if possible; a single leap only
+// when `settle` is set (the line has waited a while, or the range is too narrow for two). null if nothing fits yet.
+function pickLeaps(at, LO, HI, settle) {
+  const room = (size, dir) => Math.floor((dir > 0 ? HI - at : at - LO) / size);
+  const all = leapSizes().flatMap(size => [1, -1].map(dir => ({ size, dir, n: Math.min(room(size, dir), 2 + Math.floor(Math.random() * 2)) })));
+  const good = all.filter(l => l.n >= 2), ok = good.length ? good : settle ? all.filter(l => l.n === 1) : [];
+  if (!ok.length) return null;
+  // the size first, so a mix is an even mix even when the big ones fit only one way
+  const any = list => list[Math.floor(Math.random() * list.length)], size = any([...new Set(ok.map(l => l.size))]);
+  return any(ok.filter(l => l.size === size));
+}
 function makeWalk() {
   const [LO, HI] = walkRange(), mid = Math.min(HI, Math.max(LO, stepOf('C4')));
   // a familiar song's melody (melodies.js): the round is as long as the song
@@ -47,8 +62,19 @@ function makeWalk() {
   // rather than covering the whole range): each run is 1 to 4 steps, then it usually turns around; it bounces off the ends.
   const steps = [mid];
   let dir = Math.random() < .5 ? 1 : -1, run = 1 + Math.floor(Math.random() * 4), same = 0;
+  let wait = 2 + Math.floor(Math.random() * 3);  // steps to go before the next run of leaps
   while (steps.length < WALK_LEN) {
     const at = steps.at(-1);
+    if (state.walkLeaps && wait <= 0) {
+      const l = pickLeaps(at, LO, HI, wait < -5);
+      if (l) {
+        for (let k = 1; k <= l.n && steps.length < WALK_LEN; k++) steps.push(at + l.dir * l.size * k);
+        // then back the other way by step, at least three of them
+        dir = -l.dir; same = 0; run = 3 + Math.floor(Math.random() * 3); wait = 4 + Math.floor(Math.random() * 4);
+        continue;
+      }
+    }
+    wait--;
     // never more than 6 steps the same way in a row
     if (run <= 0) { if (Math.random() < .75 || same >= 5) { dir = -dir; same = 0; } run = 1 + Math.floor(Math.random() * 4); }
     if (same >= 6) { dir = -dir; same = 0; run = 1 + Math.floor(Math.random() * 4); }
@@ -209,6 +235,10 @@ const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - 
 function pickJourney() {
   const all = Object.keys(JOURNEYS);
   let bag = (state.journeyBag || []).filter(id => all.includes(id));
+  // journeys added since last time join the ones still to come
+  const met = state.journeysMet || ['sea', 'delphi', 'olympus', 'polyphemus', 'pegasus', 'poseidon', 'underworld'];
+  if (state.lastJourney) bag = [...new Set([...bag, ...all.filter(id => !met.includes(id))])];
+  state.journeysMet = all;
   if (!bag.length) bag = all.filter(id => id !== state.lastJourney || all.length === 1);
   const id = bag[Math.floor(Math.random() * bag.length)];
   state.journeyBag = bag.filter(x => x !== id); state.lastJourney = id;
@@ -219,32 +249,58 @@ const J = () => JOURNEYS[walk?.j] || JOURNEYS.sea;
 // How far along the journey is, 0 to 1: the first part covers 90% of the way, so the end comes into view for the last five notes
 function walkProgress() {
   const i = Math.min(walk.i, WALK_LEN), near = WALK_LEN - 5;
-  return Math.min(1, i < near ? (i / near) * .9 : .9 + (i - near) / 5 * .1);
+  const p = Math.min(1, i < near ? (i / near) * .9 : .9 + (i - near) / 5 * .1);
+  return J().pace ? J().pace(p) : p;  // a journey can linger where there's most to see
 }
-// o.end: the picture of the journey's end, for the title card (the welcome showing, nothing moving)
-function sceneSvg(o = {}) {
-  const j = J(), p = o.end ? 1 : walk ? walkProgress() : 0;
+// Where the traveler is in the world, and how far the world slides up or down so his feet stay on the path.
+const travelerX = p => 350 + p * (WORLD_W - VIEW_W);
+const worldY = (j, p) => j.pathAt ? GROUND - j.pathAt(travelerX(p)) : (j.rise || 0) * p;
+// Layers, back to front: sky, back (still), far (drifts slowly, like distant mountains), world, the traveler, near (slides with
+// the world but in front of him), front (still), the welcome, and a line of words at the top.
+function sceneSvg() {
+  const j = J(), p = walk ? walkProgress() : 0;
   return `<svg class="voyage journey-${walk?.j || 'sea'}" viewBox="0 0 ${VIEW_W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${j.aria}">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${j.sky[0]}"/><stop offset="1" stop-color="${j.sky[1]}"/></linearGradient></defs>
     <rect width="${VIEW_W}" height="${j.skyH || 300}" fill="url(#sky)"/>
     ${j.back ? j.back() : ''}
-    <g ${o.end ? `style="transform: translate(${-(WORLD_W - VIEW_W)}px, ${j.rise || 0}px)"` : 'id="world"'} class="world">${j.world()}</g>
+    ${j.far ? `<g id="far" class="world">${j.far()}</g>` : ''}
+    <g id="world" class="world">${j.world()}</g>
     <g class="boat-wrap"><g class="boat ${j.walker ? 'walker' : ''}" id="traveler">${j.traveler(p)}</g></g>
+    ${j.near ? `<g id="near" class="world">${j.near()}</g>` : ''}
     ${j.front ? j.front() : ''}
     <g class="arrival">${j.arrival()}</g>
+    <text id="caption" class="caption" x="500" y="36" text-anchor="middle"></text>
   </svg>`;
 }
 // Slide the world along: the traveler has come i of WALK_LEN legs of the way.
 function placeWorld() {
   const g = document.getElementById('world'), j = J(), p = walkProgress();
-  if (g) g.style.transform = `translate(${-p * (WORLD_W - VIEW_W)}px, ${(j.rise || 0) * p}px)`;
+  const slide = `translate(${-p * (WORLD_W - VIEW_W)}px, ${worldY(j, p)}px)`, near = document.getElementById('near'), far = document.getElementById('far');
+  if (g) g.style.transform = slide;
+  if (near) near.style.transform = slide;
+  if (far) far.style.transform = `translate(${-p * 800}px, ${worldY(j, p) * .25}px)`;
   // a traveler that changes on the way (out of the cave and into the ship, onto Charon's ferry)
   const t = document.getElementById('traveler');
   if (t && j.travelerKey) {
     const key = j.travelerKey(p);
     if (t.dataset.key !== key) { t.dataset.key = key; t.innerHTML = j.traveler(p); t.classList.toggle('walker', !!j.walkerAt?.(p)); }
   }
+  playBeats(j, p);
   j.place?.(p);
+}
+// Things that happen when the traveler gets far enough: j.beats = [[x, class, words, sound]]. Each class stays on the scene once he's
+// past x (so a short round, which takes big strides, never skips one), and the words show once, the first time.
+function playBeats(j, p) {
+  const v = document.getElementById('world')?.closest('.voyage');
+  if (!v || !j.beats) return;
+  const x = travelerX(p), past = j.beats.filter(b => x >= b[0]).length;
+  j.beats.forEach((b, k) => v.classList.toggle(b[1], k < past));
+  if (past > (walk.beat || 0) && walk.phase !== 'done') {
+    const b = j.beats[past - 1];
+    if (b[2]) sayIn('caption', b[2], 3200);
+    if (b[3] && !hearing()) b[3]();
+  }
+  walk.beat = past;
 }
 function rowStroke() {
   const b = document.querySelector('.voyage .boat');
@@ -256,9 +312,9 @@ function rowStroke() {
 function renderWalk() {
   const w = walk;
   const head = `<header class="top"><h1>${J().title}</h1><button class="ghost" data-act="home">Home</button></header>`;
-  // the title card (Katie, 2026-11-28): where Note Beast is going, with a picture of the end, before the first note
+  // the title card (Katie, 2026-11-28): what Note Beast is setting out to do, with a picture of him on the way (covers.js), before the first note
   if (w.phase === 'intro') {
-    return `${head}<div class="labor-intro"><div class="scene-wrap arrived in-sight preview">${sceneSvg({ end: true })}</div>
+    return `${head}<div class="labor-intro"><div class="scene-wrap">${coverSvg(w.j)}</div>
       <p class="lesson">${esc(J().intro || '')}</p><div class="next-row"><button class="start big" data-act="walk-begin">Let’s go!</button></div></div>`;
   }
   if (w.phase === 'done') {
@@ -346,6 +402,11 @@ function walkKey(midi) {
   drawWalk();
   document.getElementById('walk-staff')?.classList.add('shake');
 }
+// How this note moved from the one before: a step, or a leap to count out (a 3rd counts 3 letters, the first one included).
+function fromLastNote(a, b) {
+  const size = Math.abs(b - a), way = b > a ? 'up' : 'down', leap = LEAPS.find(l => l[0] === size);
+  return `The note before was ${letterOf(a)}; this one is ${leap ? `${leap[2]} ${way}. Count ${size + 1} letters ${way}, starting on ${letterOf(a)}.` : `a step ${way}.`}`;
+}
 function walkLetter(L) {
   const w = walk;
   if (!w || w.phase !== 'play' || w.wrong.includes(L)) return;
@@ -354,7 +415,7 @@ function walkLetter(L) {
   w.tries++; w.wrong.push(L);
   if (!hearing()) (J().wrong || (() => grunt('sad')))();  // an unhappy sound for a wrong answer
   if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${right}.`);
-  w.msg = `Not ${L}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${state.walkMode !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? `The note before was ${letterOf(w.steps[w.i - 1])}; this one is a step ${s > w.steps[w.i - 1] ? 'up' : 'down'}.` : ''}`;
+  w.msg = `Not ${L}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${(state.walkMode || 'steps') !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? fromLastNote(w.steps[w.i - 1], s) : ''}`;
   w.msgCls = 'how try-line';
   drawWalk();
   document.getElementById('walk-staff')?.classList.add('shake');
@@ -400,7 +461,19 @@ function walkArrive() {
   state.walks.bestBy = state.walks.bestBy || (state.walks.best != null ? { 50: state.walks.best } : {});
   state.walks.bestBy[WALK_LEN] = Math.max(state.walks.bestBy[WALK_LEN] || 0, w.results.filter(r => r === 'ok').length);
   save();
-  setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translate(${-(WORLD_W - VIEW_W)}px, ${J().rise || 0}px)`; } } }, 6500);
+  setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight', 'finished'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translate(${-(WORLD_W - VIEW_W)}px, ${worldY(J(), 1)}px)`; placeWorld(); } } }, 6500);
+}
+
+// the leaps settings on the grown-ups page: a checkbox, and the menu of sizes once it's ticked
+document.addEventListener('change', e => {
+  if (e.target.id === 'walk-leaps') { state.walkLeaps = e.target.checked; save(); render(); }
+  if (e.target.id === 'walk-leap') { state.walkLeap = e.target.value === 'mix' ? 'mix' : +e.target.value; save(); render(); }
+});
+function walkLeapSettings() {
+  const cur = state.walkLeap || 2, one = LEAPS.find(l => l[0] === +cur);
+  const eg = { 2: 'C E G B', 3: 'C F B', 4: 'C G D', 5: 'C A F', 6: 'C B A', 7: 'C C C' }[cur];
+  return `<div class="row-btns"><label class="check"><input type="checkbox" id="walk-leaps" ${state.walkLeaps ? 'checked' : ''}> Add leaps</label>${state.walkLeaps ? `<select id="walk-leap" class="pick" aria-label="Size of the leaps">${LEAPS.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}<option value="mix" ${cur === 'mix' ? 'selected' : ''}>A mix of all of these</option></select>` : ''}</div>
+    <p class="note">${!state.walkLeaps ? 'Off: the line only ever moves to the next note up or down.' : `Every few notes the line leaps two or three times in a row, up or down${one ? `, by ${one[2]} each time (like ${eg})` : ', by the same interval each time (a 3rd up to an octave)'}, then comes back by step. ${cur === 'mix' || cur > 4 ? 'Big leaps need a wide range; in a narrow one the line leaps just once, or not at all if it won’t fit.' : ''}`}</p>`;
 }
 
 Object.assign(ACTIONS, {

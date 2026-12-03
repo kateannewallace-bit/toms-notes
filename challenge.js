@@ -213,11 +213,13 @@ function updateMaze() {
   const pt = t.getPointAtLength?.(t.getTotalLength() * f);
   if (pt && b) { b.setAttribute('cx', pt.x); b.setAttribute('cy', pt.y); }
 }
+// How far along he is, in big numerals (Katie, 2026-12-03)
+const tallyHtml = () => `<b>${game.caught}</b> of <b>${challengeGoal()}</b>`;
 function updateHud() {
   updateMaze();
   const h = document.getElementById('lives'), c = document.getElementById('caught');
   if (h) { h.innerHTML = hornsHtml(); h.setAttribute('aria-label', `${game.lives} of ${challengeLives()} lives left`); }
-  if (c) c.textContent = `${game.caught} of ${challengeGoal()}`;
+  if (c) c.innerHTML = tallyHtml();
 }
 function loseHorn() {
   game.lives--;
@@ -342,7 +344,7 @@ function renderChallenge() {
     ? `<div class="game-over won"><div class="beast won party-pair end-${game.ending || 'laurel'}">${(ENDINGS[game.ending] || ENDINGS.laurel).panel()}</div><h1>You beat the Note Beast Challenge!</h1><p class="beast-says">${esc(pick(BEAST_SAYS.doneHappy))}</p><div class="row-btns"><button class="start" data-act="challenge">Play again</button><button class="ghost" data-act="home">Home</button></div></div>`
     : `<div class="game-over lost">${state.loseEnding === 'theseus' ? `<div class="beast hero-pair unarmed">${theseusSvg()}${beastSvg('defeated')}</div>` : `<div class="beast">${beastSvg('sad')}</div>`}<h1>TRY AGAIN</h1><p class="meta">You caught ${game.caught} of ${challengeGoal()}.</p><div class="row-btns"><button class="start" data-act="challenge">Try again</button><button class="ghost" data-act="home">Home</button></div></div>`;
   setTimeout(updateMaze, 0);
-  return `<header class="top game-top">${mazeSvg()}<span class="caught-label">Level ${challengeLevel()} · Caught <strong id="caught">${game.caught} of ${challengeGoal()}</strong></span><span id="lives" class="lives ${challengeLives() > 5 ? 'many' : ''}" role="img" aria-label="${game.lives} of ${challengeLives()} lives left">${hornsHtml()}</span></header>
+  return `<header class="top game-top ${game.finished ? 'over' : ''}">${mazeSvg()}<div class="caught-label"><span>Level ${challengeLevel()} · Notes caught</span><strong id="caught">${tallyHtml()}</strong></div><span id="lives" class="lives ${challengeLives() > 5 ? 'many' : ''}" role="img" aria-label="${game.lives} of ${challengeLives()} lives left">${hornsHtml()}</span></header>
   <div class="stage" id="stage"><div class="runner" id="runner"></div><div class="caught-name" id="caught-name" aria-live="polite"></div><p class="beast-says game-says" id="beast-says"></p><div class="ruins" id="ruins" aria-hidden="true">${MAZE_RUINS}</div><div class="rain-cloud" id="cloud" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M24 50 Q8 50 10 36 Q12 24 26 26 Q30 10 48 12 Q62 2 76 14 Q94 10 98 28 Q114 30 110 44 Q108 52 96 50 Z" fill="#c9ced4" stroke="#7d8790" stroke-width="3"/></svg><span></span><span></span><span></span><span></span><span></span></div><div class="blood-pool" id="blood" aria-hidden="true"></div><div class="hero" id="hero" aria-hidden="true">${theseusSvg()}</div><div class="bush" id="bush" aria-hidden="true">${bushSvg()}</div><div class="ending" id="ending" aria-hidden="true"></div><div class="party" id="party" aria-hidden="true"><span class="spotted">!</span>${hydraSvg()}</div><div class="balloons" id="balloons" aria-hidden="true"></div><div class="confetti" id="confetti" aria-hidden="true"></div>${panel}</div>
   <div class="game-keys ${hearing() ? 'listening' : ''}">${hearing() ? listenPanel('Listening. Play the note on your piano.') : keys}</div>
   <button class="link" data-act="home" style="align-self:flex-start">Stop and go home</button>`;

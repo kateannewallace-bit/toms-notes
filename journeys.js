@@ -48,16 +48,22 @@ const caduceus = staffOf(`<circle cx="0" cy="0" r="4" fill="#c9a14a"/><path d="M
 /* ---------- Note Beast on foot, in profile, facing right (feet at GROUND) ---------- */
 // Katie (2026-11-28): more realistic and shapely: a broad chest and shoulders, a narrower waist, a leather kilt and belt,
 // thighs and calves, bent arms with fists, hooves, and a bull's tail. The head is the same one he rows with.
-function walkerSvg(extra = '') {
+// o.pose: 'reach' (one arm out in front), 'up' (both arms high), 'bow' (drawing a bow); o.hold is drawn at his front hand.
+const WALKER_HANDS = { reach: [398, 118], shake: [400, 146], dig: [384, 150], show: [452, 44], up: [412, 34], bow: [412, 106] };
+function walkerSvg(extra = '', o = {}) {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
   const seg = (d, w, fill) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w + 6}"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}"/>`;
   const leg = (cls, hx, fill) => `<g class="${cls}">${seg(`M${hx} 180 L${hx + 5} 214`, 19, fill)}${seg(`M${hx + 5} 214 L${hx} 242`, 13, fill)}
     <path d="M${hx - 7} 240 C${hx - 10} 246 ${hx - 8} 252 ${hx - 4} 252 L${hx + 14} 252 C${hx + 15} 247 ${hx + 12} 241 ${hx + 6} 239 Z" fill="#2a1a10"/></g>`;
   const arm = (cls, sx, sy, fill) => `<g class="${cls}">${seg(`M${sx} ${sy} L${sx + 6} ${sy + 34}`, 15, fill)}${seg(`M${sx + 6} ${sy + 34} L${sx + 22} ${sy + 52}`, 11, fill)}<circle cx="${sx + 24}" cy="${sy + 55}" r="7.5" fill="${fill}" stroke="${ink}" stroke-width="3"/></g>`;
+  const armTo = (cls, pts, fill) => { const [hx, hy] = pts.at(-1); return `<g class="${cls}">${seg(`M${pts.slice(0, 2).map(p => p.join(' ')).join(' L')}`, 15, fill)}${seg(`M${pts.slice(1).map(p => p.join(' ')).join(' L')}`, 11, fill)}<circle cx="${hx}" cy="${hy}" r="7.5" fill="${fill}" stroke="${ink}" stroke-width="3"/></g>`; };
+  const hand = WALKER_HANDS[o.pose], held = o.hold ? `<g class="held" transform="translate(${(hand || [358, 163]).join(' ')})">${o.hold}</g>` : '';
+  const armB = o.pose === 'up' || o.pose === 'show' ? armTo('arm-up', [[308, 108], [270, 84], [262, 34]], dark) : o.pose === 'bow' ? armTo('arm-up', [[308, 108], [300, 132], [352, 108]], dark) : o.pose === 'dig' ? armTo('arm-up', [[308, 108], [326, 138], [368, 114]], dark) : arm('arm-b', 308, 108, dark);
+  const armA = hand ? armTo(`arm-up ${o.pose}`, [[334, 108], o.pose === 'up' ? [388, 92] : o.pose === 'bow' ? [372, 107] : o.pose === 'show' ? [402, 96] : [362, 134], hand], fur) : arm('arm-a', 334, 108, fur);
   return `<g transform="translate(68 50) scale(.8)" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <path d="M296 160 C280 170 274 186 280 204" fill="none" stroke="${ink}" stroke-width="7"/><path d="M296 160 C280 170 274 186 280 204" fill="none" stroke="${fur}" stroke-width="3.5"/><path d="M280 200 C272 206 274 216 282 216 C288 212 288 204 280 200 Z" fill="${dark}"/>
     ${leg('leg-b', 314, dark)}
-    ${arm('arm-b', 308, 108, dark)}
+    ${armB}
     ${leg('leg-a', 328, fur)}
     <g transform="translate(0 -46)">
       <path d="M312 112 C318 128 314 140 304 152 L346 150 C340 138 342 124 346 112 Z" fill="${BEAST_FUR}"/>
@@ -68,7 +74,7 @@ function walkerSvg(extra = '') {
       <path d="M302 208 L344 208 L352 234 L294 234 Z" fill="#e3d3ad"/><path d="M296 230 L350 230" stroke="#b8322a" stroke-width="5"/><path d="M314 212 L312 232 M330 212 L332 232" stroke="#c4b087" stroke-width="2.5"/><path d="M302 208 L344 208" stroke="#8a5a2b" stroke-width="6"/>
       ${beastProfileHead()}
     </g>
-    ${arm('arm-a', 334, 108, fur)}
+    ${held}${armA}
     ${extra}
   </g>`;
 }
@@ -565,9 +571,9 @@ function ferrySvg() {
     <path d="M232 52 L214 250" stroke="#5b3922" stroke-width="5"/>
     <path d="M232 52 L208 50" stroke="#5b3922" stroke-width="4"/><path d="M208 50 V60" stroke-width="2"/><g class="lantern"><rect x="200" y="60" width="16" height="20" rx="3" fill="#f7d14a"/><circle cx="208" cy="70" r="16" fill="#f7d14a" fill-opacity=".25" stroke="none"/></g>
     <path d="M218 172 L232 64 C240 46 270 46 276 64 L286 172 Z" fill="#2c2733"/>
+    <path d="M236 92 C234 50 278 50 278 92 Z" fill="#16121c"/>
     <circle cx="256" cy="80" r="12" fill="#cfc6b8"/><path d="M246 84 C246 100 266 100 266 84 C262 90 250 90 246 84 Z" fill="#eee"/>
     <circle cx="252" cy="78" r="1.8" fill="${ink}" stroke="none"/><circle cx="261" cy="78" r="1.8" fill="${ink}" stroke="none"/>
-    <path d="M238 66 C244 50 268 50 274 66 L276 96 C268 82 246 82 238 96 Z" fill="#2c2733"/>
     <path d="M262 116 L298 120" stroke="#cfc6b8" stroke-width="6"/><circle cx="302" cy="120" r="6" fill="#f3c94a"/>
     <path d="M282 150 C276 120 300 104 322 112 C340 118 346 140 340 168 Z" fill="${fur}"/>
     <path d="M298 128 C300 148 300 160 296 170" fill="none" stroke="${dark}" stroke-width="3"/>

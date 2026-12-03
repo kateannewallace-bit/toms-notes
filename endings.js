@@ -135,6 +135,91 @@ const smallPerson = (o) => eg(0, 0, 1, `
 // the whole Note Beast (arms up, as if flapping), centered on (0, 0), for flying with wings
 const flyingBeast = () => `<svg x="-80" y="-92" width="160" height="194" viewBox="-60 0 360 436" preserveAspectRatio="xMidYMid meet">${beastFigure('happy', 'cheer', '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
 
+/* ---------- five more casts (Katie, 2026-12-03) ---------- */
+// The whole Note Beast, arms up, standing with his feet at (x, y): for endings where he moves with the others
+const wholeBeast = (x, y, h = 370, pose = 'cheer') => `<svg x="${x - h * .413}" y="${y - h}" width="${h * .826}" height="${h}" viewBox="-60 0 360 436" preserveAspectRatio="xMidYMax meet">${beastFigure('happy', pose, '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
+// Note Beast from the side, sitting astride: his seat is at (0, 0); his arm reaches forward to hold on
+const riderBeast = (x, y, s = 1, legs = true) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-318 -176)" stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M290 160 C274 164 262 178 266 196" fill="none" stroke-width="8"/><path d="M290 160 C274 164 262 178 266 196" fill="none" stroke="${BEAST_FUR}" stroke-width="4"/><circle cx="266" cy="199" r="6" fill="${BEAST_DARK}"/>
+  <path d="M284 150 C276 120 300 104 322 112 C344 118 350 144 346 178 L290 178 Z" fill="${BEAST_FUR}"/><path d="M288 128 C280 148 284 164 288 180 L348 180 C354 152 350 130 340 120 L322 138 L306 116 Z" fill="#e3d3ad"/><path d="M306 116 L322 138 L340 120" fill="none" stroke="#b8322a" stroke-width="4"/><path d="M288 176 H348" stroke="#8a5a2b" stroke-width="6"/>
+  ${legs ? `${elimb('M322 176 L350 196 L340 232', 17, BEAST_FUR)}<path d="M330 230 H352 L354 244 H328 Z" fill="#2a1a10"/>` : ''}<path d="M296 172 C310 166 344 168 356 190 L342 206 C330 196 308 194 294 190 Z" fill="#e3d3ad"/>${beastProfileHead()}${elimb('M324 126 L352 146 L384 140', 12, BEAST_FUR)}<circle cx="386" cy="140" r="8" fill="${BEAST_FUR}"/></g>`;
+// A woman facing us, feet at (0, 0), about 200 tall: o.gown (a drawing from shoulders to feet), o.arms = [left, right], o.skin, o.hairBack, o.hairFront, o.hold, o.legs
+function lady(x, y, s, o = {}) {
+  const skin = o.skin || '#e8b98c', arms = o.arms || ['M-18 -128 L-38 -158 L-40 -196', 'M18 -128 L38 -158 L40 -196'], hand = d => d.match(/-?[\d.]+/g).slice(-2).map(Number);
+  const arm = k => { const [a, b] = hand(arms[k]); return `${elimb(arms[k], 9, o.armFill || skin)}${o.hold?.[k] ? `<g transform="translate(${a} ${b})">${o.hold[k]}</g>` : ''}<circle cx="${a}" cy="${b}" r="6.5" fill="${skin}"/>`; };
+  return eg(x, y, s, `${o.back || ''}${o.hairBack || ''}${o.legs || ''}<path d="M-6 -134 V-148 H6 V-134 Z" fill="${skin}"/><path d="M-18 -130 C-10 -138 10 -138 18 -130 L14 -100 H-14 Z" fill="${skin}"/>${o.gown}${arm(0)}${arm(1)}
+    <path d="M-17 -166 C-18 -190 18 -190 17 -166 C16 -150 8 -142 0 -142 C-8 -142 -16 -150 -17 -166 Z" fill="${skin}"/>
+    <path d="M-11 -167 q4 -5 8 0 q-4 3 -8 0 M3 -167 q4 -5 8 0 q-4 3 -8 0" fill="#fff" stroke-width="1.6"/><circle cx="-7" cy="-167" r="2" fill="${o.eyes || BEAST_INK}" stroke="none"/><circle cx="7" cy="-167" r="2" fill="${o.eyes || BEAST_INK}" stroke="none"/><path d="M-12 -174 q5 -4 9 -1 M12 -174 q-5 -4 -9 -1" fill="none" stroke-width="2.2"/><path d="M-1 -164 l-2 5 l3 1" fill="none" stroke-width="1.5"/><path d="M-6 -153 Q0 -146 6 -153 Z" fill="#b8323a" stroke-width="1.6"/><circle cx="-12" cy="-158" r="3.5" fill="#f09a9a" fill-opacity=".7" stroke="none"/><circle cx="12" cy="-158" r="3.5" fill="#f09a9a" fill-opacity=".7" stroke="none"/>${o.hairFront || ''}`, o.cls || '');
+}
+const leafAt = (a, b, q, c = '#5fa04a', k = 1) => `<path transform="translate(${a} ${b}) rotate(${q}) scale(${k})" d="M0 0 C-9 -8 -8 -22 0 -30 C8 -22 9 -8 0 0 Z M0 0 V-24" fill="${c}" stroke-width="1.6"/>`;
+const blossom = (a, b, c = '#f7a0c0', r = 4) => `<g transform="translate(${a} ${b})">${[0, 72, 144, 216, 288].map(q => `<circle cx="${(Math.sin(q / 57.3) * r * 1.2).toFixed(1)}" cy="${(-Math.cos(q / 57.3) * r * 1.2).toFixed(1)}" r="${r}" fill="${c}" stroke-width="1.2"/>`).join('')}<circle r="${r * .75}" fill="#f7d14a" stroke-width="1.2"/></g>`;
+// A dryad, the spirit of an oak: leaves for hair with blossoms and acorns, a gown of leaves, and bark up her arms and legs
+function dryad(x, s, hue, cls) {
+  const [dark, mid, light, flower] = hue, skin = '#c9d6a0', bark = '#8a6240';
+  const rows = [[-104, 5, 9], [-84, 6, 10.500], [-62, 7, 12], [-40, 8, 13.500]].map(([b, n, w], r) => Array.from({ length: n }, (_, k) => leafAt((k - (n - 1) / 2) * w * .86, b + 4, 180 + (k - (n - 1) / 2) * -5, [mid, dark, light][(k + r) % 3], 1.15)).join('')).join('');
+  return lady(x, EGROUND, s, { skin, eyes: '#2f6a2a', cls: `dryad ${cls}`,
+    legs: `<path d="M-13 -30 L-14 -4 C-20 2 -26 2 -32 1 M-13 -8 C-12 0 -8 2 -4 2 M12 -30 L13 -4 C19 2 25 2 31 1 M12 -8 C11 0 8 2 5 2" fill="none" stroke-width="13"/><path d="M-13 -30 L-14 -4 C-20 2 -26 2 -32 1 M-13 -8 C-12 0 -8 2 -4 2 M12 -30 L13 -4 C19 2 25 2 31 1 M12 -8 C11 0 8 2 5 2" fill="none" stroke="${bark}" stroke-width="8"/>`,
+    gown: `<path d="M-16 -126 C-8 -118 8 -118 16 -126 L14 -96 L34 -18 C10 -10 -10 -10 -34 -18 L-14 -96 Z" fill="${dark}"/>${rows}<path d="M-15 -98 C-6 -92 6 -92 15 -98" fill="none" stroke="${bark}" stroke-width="5"/>${blossom(-8, -95, flower, 3)}${blossom(6, -94, flower, 3)}`,
+    arms: ['M-18 -128 L-42 -152 L-36 -192', 'M18 -128 L42 -152 L36 -192'],
+    hold: [leafAt(0, -2, -30, mid, .9) + leafAt(0, -2, 20, light, .8), leafAt(0, -2, 30, mid, .9) + leafAt(0, -2, -20, light, .8)],
+    back: '', hairBack: Array.from({ length: 11 }, (_, k) => leafAt((k - 5) * 4, -158 + Math.abs(k - 5) * 2, 180 - (k - 5) * 16, [dark, mid][k % 2], 1.5)).join(''),
+    hairFront: `<path d="M-37 -150 l-8 5 M-40 -164 l-9 -2 M37 -150 l8 5 M40 -164 l9 -2" stroke="${bark}" stroke-width="4"/>${Array.from({ length: 9 }, (_, k) => leafAt((k - 4) * 4.4, -178 - (16 - (k - 4) ** 2) * .5, (k - 4) * 22, [mid, light, dark][k % 3], .95)).join('')}${blossom(-12, -184, flower)}${blossom(2, -190, flower, 5)}${blossom(14, -182, flower)}<path d="M-22 -170 q-4 8 0 12 q4 -4 0 -12" fill="#c98a3a" stroke-width="1.8"/>` });
+}
+const partyOak = (x, s, c) => eg(x, EGROUND, s, `<path d="M-34 0 C-18 -20 -22 -80 -24 -130 L-50 -170 L-40 -178 L-12 -146 L-6 -190 H8 L12 -146 L40 -180 L50 -172 L26 -128 C24 -80 22 -20 40 0 Z" fill="#7a5632"/><path d="M-10 -10 C-6 -50 -10 -90 -8 -130 M10 -8 C8 -50 12 -90 10 -126" fill="none" stroke="#5b3c20" stroke-width="3.5"/><path d="M-6 -60 C-14 -72 -2 -84 6 -74 C12 -64 2 -54 -6 -60 Z" fill="#4a2f18"/><path d="M-100 -170 C-124 -208 -80 -236 -56 -222 C-48 -262 22 -268 34 -230 C64 -250 112 -220 98 -180 C90 -154 44 -156 30 -168 C10 -152 -20 -154 -34 -166 C-52 -150 -90 -150 -100 -170 Z" fill="${c}"/><path d="M-76 -192 q12 -12 24 0 M-26 -214 q12 -12 24 0 M28 -200 q12 -12 24 0 M62 -188 q10 -10 20 0" fill="none" stroke="#2c5a2c" stroke-width="4"/>`, 'party-oak');
+// A griffin, facing right: an eagle's head, wings and talons in front, a lion's body, paws and tufted tail behind. Back at about (0, -150).
+function griffinSvg(x, y, s = 1, rider = '') {
+  const gold = '#e0a84a', lion = '#d99a4a', dk = '#a8692a', feather = '#f3e2b8';
+  const wing = (cls, c1, c2, dx) => `<g class="${cls}"><path d="M${dx + 6} -128 C${dx - 4} -190 ${dx - 60} -262 ${dx - 150} -286 C${dx - 136} -266 ${dx - 140} -258 ${dx - 160} -258 C${dx - 142} -242 ${dx - 146} -232 ${dx - 160} -228 C${dx - 140} -218 ${dx - 140} -208 ${dx - 152} -200 C${dx - 128} -196 ${dx - 126} -184 ${dx - 136} -174 C${dx - 108} -174 ${dx - 104} -160 ${dx - 110} -150 C${dx - 80} -154 ${dx - 70} -140 ${dx - 72} -130 C${dx - 46} -138 ${dx - 24} -124 ${dx + 6} -104 Z" fill="${c1}"/>
+    <path d="M${dx} -134 C${dx - 12} -180 ${dx - 54} -226 ${dx - 104} -246 C${dx - 96} -222 ${dx - 84} -196 ${dx - 64} -176 C${dx - 44} -158 ${dx - 20} -146 ${dx} -134 Z" fill="${c2}"/><path d="M${dx - 18} -158 l-18 -4 M${dx - 34} -178 l-18 -5 M${dx - 52} -198 l-18 -6 M${dx - 130} -262 L${dx - 60} -180 M${dx - 136} -232 L${dx - 60} -166 M${dx - 126} -204 L${dx - 52} -152 M${dx - 108} -178 L${dx - 36} -138" fill="none" stroke="${dk}" stroke-width="2.5"/></g>`;
+  const hind = (k, c) => `<path d="M${k - 26} -104 C${k - 46} -76 ${k - 30} -56 ${k - 14} -46 L${k - 26} -12 C${k - 30} 2 ${k + 6} 2 ${k + 6} -6 C${k} -12 ${k - 6} -12 ${k - 8} -12 L${k + 10} -44 C${k + 30} -62 ${k + 20} -100 ${k} -108 Z" fill="${c}"/><path d="M${k - 12} -3 v-5 M${k - 3} -3 v-5" stroke-width="2"/>`;
+  const front = (k, c) => `<path d="M${k - 14} -92 C${k - 10} -70 ${k - 6} -56 ${k - 2} -48 H${k + 12} C${k + 16} -60 ${k + 20} -76 ${k + 18} -92 Z" fill="${c}"/><path d="M${k + 5} -50 V-10" stroke-width="13"/><path d="M${k + 5} -50 V-10" stroke="#f3c94a" stroke-width="8"/><path d="M${k + 5} -12 L${k - 12} 1 M${k + 5} -12 L${k + 6} 3 M${k + 5} -12 L${k + 24} 1" stroke-width="10"/><path d="M${k + 5} -12 L${k - 12} 1 M${k + 5} -12 L${k + 6} 3 M${k + 5} -12 L${k + 24} 1" stroke="#f3c94a" stroke-width="5.500"/><path d="M${k - 15} 3 l-3 5 M${k + 6} 5 v5 M${k + 27} 3 l3 5" stroke-width="4"/>`;
+  return eg(x, y, s, `${wing('gw far', '#c98f3a', '#d9a85a', 44)}<path d="M-112 -96 C-160 -84 -168 -130 -150 -152 C-142 -164 -150 -176 -160 -176" fill="none" stroke-width="14"/><path d="M-112 -96 C-160 -84 -168 -130 -150 -152 C-142 -164 -150 -176 -160 -176" fill="none" stroke="${lion}" stroke-width="8"/><path d="M-156 -170 C-176 -164 -188 -180 -178 -198 C-172 -190 -164 -194 -162 -204 C-150 -194 -144 -180 -156 -170 Z" fill="${dk}"/>
+    ${hind(-66, '#b87f38')}${front(62, '#c98f3a')}<path d="M-110 -118 C-92 -150 -20 -148 30 -144 C70 -142 96 -122 92 -96 C84 -72 40 -66 0 -68 C-50 -66 -100 -72 -110 -118 Z" fill="${lion}"/><path d="M-50 -74 C-30 -66 10 -66 30 -72" fill="none" stroke="#f0c98a" stroke-width="7"/>${hind(-88, lion)}
+    <path d="M22 -146 C44 -168 60 -186 72 -206 L116 -188 C116 -150 112 -110 90 -84 C64 -70 34 -84 26 -108 Z" fill="${gold}"/>${[[40, -132], [56, -148], [72, -166], [58, -118], [76, -134], [92, -152], [66, -98], [84, -112], [98, -130], [86, -182], [102, -172]].map(([a, b]) => `<path d="M${a - 8} ${b} q8 14 16 0" fill="${feather}" stroke-width="1.8"/>`).join('')}${front(44, gold)}
+    ${wing('gw near', '#f0c468', '#fbe9c0', 24)}${rider}
+    <path d="M70 -206 C64 -240 92 -262 120 -254 C142 -248 148 -232 146 -220 C140 -196 108 -180 84 -184 Z" fill="${feather}"/><path d="M76 -244 L64 -280 L92 -258 Z M94 -254 L96 -288 L112 -256 Z" fill="${gold}"/><path d="M70 -214 l-12 -4 l8 12 l-10 4 l14 6" fill="${feather}"/>
+    <path d="M140 -238 C164 -244 186 -226 180 -198 C176 -206 166 -212 152 -210 L138 -212 C132 -222 132 -232 140 -238 Z" fill="#f3b83a"/><path d="M152 -210 C160 -206 166 -202 164 -196 C154 -196 144 -202 138 -212 Z" fill="#d9982a"/><circle cx="154" cy="-228" r="2" fill="${BEAST_INK}"/><path d="M108 -240 L136 -232" stroke-width="5"/><circle cx="124" cy="-224" r="8" fill="#ffdf5a"/><circle cx="126" cy="-224" r="4" fill="${BEAST_INK}" stroke="none"/><circle cx="128" cy="-226" r="1.5" fill="#fff" stroke="none"/>`, 'griffin');
+}
+// A galloping horse facing right, about 190 tall, with harness and a flowing mane
+function warHorse(x, y, s, coat, mane, cls = '') {
+  const L = (d, c, k) => `<g class="gallop g${k}"><path d="${d}" fill="none" stroke-width="21"/><path d="${d}" fill="none" stroke="${c}" stroke-width="15"/></g>`;
+  return eg(x, y, s, `<path d="M-100 -124 C-140 -134 -150 -96 -172 -82 C-150 -78 -122 -84 -104 -104 Z" fill="${mane}"/>${L('M-70 -90 L-96 -56 L-122 -34', mane, 1)}${L('M58 -92 L92 -70 L120 -82', mane, 2)}
+    <path d="M-108 -118 C-104 -152 -40 -146 10 -146 C50 -148 80 -138 78 -108 C74 -82 30 -80 -10 -78 C-60 -74 -106 -80 -108 -118 Z" fill="${coat}"/>${L('M-82 -94 L-92 -50 L-70 -20', coat, 3)}${L('M50 -90 L64 -50 L96 -36', coat, 4)}<path d="M-76 -18 l14 4 M100 -44 l6 14 M-128 -40 l8 14 M122 -90 l8 12" stroke-width="13"/>
+    <path d="M30 -142 C54 -170 70 -196 84 -222 L122 -206 C116 -170 104 -132 80 -104 Z" fill="${coat}"/><path d="M84 -226 C56 -224 50 -196 34 -190 C42 -182 26 -170 14 -164 C26 -158 14 -148 6 -142 C26 -136 44 -148 56 -166 C70 -188 80 -204 92 -214 Z" fill="${mane}"/>
+    <path d="M82 -222 C88 -248 114 -250 126 -236 L164 -204 C174 -194 166 -178 152 -180 L118 -190 C100 -194 84 -204 82 -222 Z" fill="${coat}"/><path d="M92 -240 L90 -264 L106 -246 Z" fill="${coat}"/><circle cx="120" cy="-220" r="5" fill="#fff"/><circle cx="121" cy="-220" r="3" fill="${BEAST_INK}" stroke="none"/><ellipse cx="159" cy="-194" rx="3" ry="4" fill="${BEAST_INK}"/><path d="M140 -184 q10 2 16 -4" fill="none" stroke-width="2"/>
+    <path d="M132 -230 L118 -190 M104 -236 L150 -206 M52 -158 C66 -134 72 -118 80 -104 M-4 -146 V-78" fill="none" stroke="#b8322a" stroke-width="7"/><circle cx="142" cy="-212" r="4" fill="#f3c94a"/><circle cx="66" cy="-130" r="6" fill="#f3c94a"/><circle cx="-4" cy="-112" r="6" fill="#f3c94a"/><path d="M98 -244 C86 -276 112 -288 120 -268 C114 -262 108 -254 106 -244 Z" fill="#b8322a"/>`, `war-horse ${cls}`);
+}
+// Hector of the flashing helmet: the high horsehair crest, bronze cheek-pieces, a great round shield with a lion, and the reins
+const hectorSvg = (x, y, s = 1) => eg(x, y, s, `<path d="M-30 -126 C-56 -96 -66 -50 -84 -20 C-60 -16 -34 -24 -18 -40 Z" fill="#8a2a3a"/><path d="M-26 -128 C-12 -138 14 -138 26 -126 L24 -60 H-24 Z" fill="#c9883a"/><path d="M-16 -112 C-8 -104 0 -104 2 -112 C6 -104 14 -104 20 -110 M2 -112 V-76 M-12 -92 q6 5 11 0 M4 -92 q6 5 11 0 M-11 -80 q6 5 10 0 M4 -80 q6 5 10 0" fill="none" stroke="#7a4a1a" stroke-width="2.5"/><path d="M-26 -62 H26 L30 -34 L20 -40 L12 -32 L4 -40 L-4 -32 L-12 -40 L-20 -32 L-30 -36 Z" fill="#8a2a3a"/><path d="M-26 -60 H26" stroke="#f3c94a" stroke-width="7"/>
+  <path d="M-6 -130 V-142 H8 V-130 Z" fill="#d9a17a"/><path d="M-16 -152 C-18 -178 20 -178 19 -154 C18 -140 10 -132 2 -132 C-8 -132 -14 -140 -16 -152 Z" fill="#d9a17a"/><path d="M-14 -148 C-12 -126 14 -126 18 -148 C10 -142 -6 -142 -14 -148 Z" fill="#3b2a1d"/><path d="M-4 -145 Q3 -139 11 -145" fill="none" stroke="#fff" stroke-width="3"/><circle cx="-1" cy="-156" r="2.4" fill="${BEAST_INK}" stroke="none"/><circle cx="11" cy="-156" r="2.4" fill="${BEAST_INK}" stroke="none"/><path d="M5 -156 l3 6 l-4 0" fill="none" stroke-width="1.6"/>
+  <path d="M-34 -204 C-46 -168 -62 -140 -66 -112 C-50 -122 -34 -146 -24 -168 C-20 -190 10 -204 30 -186 C24 -214 -20 -226 -34 -204 Z" fill="#b8322a"/><path d="M-40 -180 l8 8 M-30 -198 l8 10 M-12 -208 l4 12 M8 -206 l-2 12 M-52 -146 l8 6" stroke="#7a1a18" stroke-width="3"/><path d="M-20 -148 C-28 -194 32 -198 24 -160 L22 -164 H-8 L-6 -140 L-14 -134 Z" fill="#e8b84a"/><path d="M-14 -176 C-4 -186 14 -186 20 -174" fill="none" stroke="#fff3c0" stroke-width="4"/>
+  ${elimb('M22 -118 L52 -98 L84 -104', 12, '#d9a17a')}<circle cx="86" cy="-104" r="8" fill="#d9a17a"/><path d="M64 -86 l14 -14" stroke-width="0"/>
+  ${elimb('M-24 -118 L-46 -140 L-40 -176', 12, '#d9a17a')}<path d="M-64 -90 L-12 -274" stroke-width="8"/><path d="M-64 -90 L-12 -274" stroke="#a87b4a" stroke-width="4"/><path d="M-18 -272 L-4 -304 L0 -266 Z" fill="#d9dde2"/><circle cx="-40" cy="-176" r="8" fill="#d9a17a"/>`);
+// his chariot: a light car with a railing, a painted front and spoked wheels
+const chariotSvg = (x, y, who = '') => eg(x, y, 1, `<path d="M60 -56 C130 -70 200 -100 300 -116" fill="none" stroke-width="13"/><path d="M60 -56 C130 -70 200 -100 300 -116" fill="none" stroke="#8a5a2b" stroke-width="7"/>${who}
+  <path d="M-96 -46 H78 L84 -112 C86 -136 62 -138 56 -120 C40 -104 6 -104 -10 -114 C-30 -126 -50 -116 -56 -100 L-96 -92 Z" fill="#b8322a"/><path d="M-96 -46 H78 M-92 -92 L-56 -100 C-50 -116 -30 -126 -10 -114 C6 -104 40 -104 56 -120 C62 -138 86 -136 84 -112" fill="none" stroke="#f3c94a" stroke-width="7"/>
+  <path d="M-40 -60 h12 v-14 h12 v14 h12 v-14 h12 v14 h12 v-14 h12 v14 h12 v-14 h12 v14 h12" fill="none" stroke="#f3c94a" stroke-width="4"/><path d="M-100 -44 H82 V-36 H-100 Z" fill="#7a4a26"/>
+  <g class="wheel"><circle cx="-6" cy="-32" r="36" fill="none" stroke-width="13"/><circle cx="-6" cy="-32" r="36" fill="none" stroke="#c98a3a" stroke-width="7"/>${[0, 45, 90, 135].map(q => `<path d="M-6 -66 V2" transform="rotate(${q} -6 -32)" stroke-width="5"/>`).join('')}<circle cx="-6" cy="-32" r="8" fill="#f3c94a"/></g>`);
+const trojanShield = (x, y) => eg(x, y, 1, `<circle r="36" fill="#c9883a"/><circle r="28" fill="#2f4f7a"/><path d="M-16 12 C-20 -2 -12 -14 0 -12 C4 -20 16 -18 16 -8 C22 -4 18 6 10 6 L12 16 L4 14 L2 6 L-6 8 L-6 16 L-14 16 Z M-16 10 C-24 6 -22 -6 -16 -10" fill="#f3c94a" stroke-width="2"/>`);
+const IRIS_COLORS = ['#e0404a', '#f58a2a', '#f7d14a', '#5fb84a', '#3f8fd9', '#4a4fb0', '#9b4fc0'];
+// Iris, the rainbow: golden wings, a gown striped with all seven colors, a herald's staff
+const irisSvg = (x, y, s = 1) => lady(x, y, s, { skin: '#d9a07a', cls: 'iris',
+  back: `<g class="flap"><path d="M-14 -126 C-50 -190 -110 -206 -150 -190 C-138 -180 -138 -170 -150 -164 C-132 -158 -132 -148 -142 -140 C-122 -138 -118 -128 -126 -118 C-104 -120 -98 -110 -104 -100 C-76 -108 -40 -104 -14 -96 Z M14 -126 C50 -190 110 -206 150 -190 C138 -180 138 -170 150 -164 C132 -158 132 -148 142 -140 C122 -138 118 -128 126 -118 C104 -120 98 -110 104 -100 C76 -108 40 -104 14 -96 Z" fill="#f7d98a"/><path d="M-30 -126 C-60 -156 -90 -170 -118 -172 M-34 -116 C-64 -136 -90 -144 -114 -144 M-36 -108 C-60 -118 -80 -122 -100 -122 M30 -126 C60 -156 90 -170 118 -172 M34 -116 C64 -136 90 -144 114 -144 M36 -108 C60 -118 80 -122 100 -122" fill="none" stroke="#d99a2a" stroke-width="3"/></g>`,
+  legs: `<path d="M-10 -10 V0 M10 -10 V0" stroke-width="11"/><path d="M-10 -12 V0 M10 -12 V0" stroke="#d9a07a" stroke-width="6"/><path d="M-20 4 C-20 -4 -4 -4 -4 4 Z M4 4 C4 -4 20 -4 20 4 Z" fill="#f3c94a"/>`,
+  gown: `<path d="M-17 -128 C-8 -118 8 -118 17 -128 L15 -98 L44 -8 C14 2 -14 2 -44 -8 L-15 -98 Z" fill="#fff"/>${IRIS_COLORS.map((c, k) => { const t = k / 7, u = (k + 1) / 7, w = v => 15 + 29 * v, yy = v => -98 + 90 * v; return `<path d="M${-w(t)} ${yy(t)} C${-w(t) * .3} ${yy(t) + 9} ${w(t) * .3} ${yy(t) + 9} ${w(t)} ${yy(t)} L${w(u)} ${yy(u)} C${w(u) * .3} ${yy(u) + 9} ${-w(u) * .3} ${yy(u) + 9} ${-w(u)} ${yy(u)} Z" fill="${c}" stroke-width="1.4"/>`; }).join('')}<path d="M-15 -99 C-5 -92 5 -92 15 -99" fill="none" stroke="#f3c94a" stroke-width="7"/><path d="M-17 -126 L-4 -104 M17 -126 L4 -104" stroke="#f3c94a" stroke-width="3.5"/>`,
+  arms: ['M-18 -128 L-46 -152 L-62 -196', 'M18 -128 L42 -104 L50 -74'], hold: [null, `<path d="M0 60 V-70" stroke-width="7"/><path d="M0 60 V-70" stroke="#f3c94a" stroke-width="3.5"/><circle cx="0" cy="-76" r="7" fill="#f3c94a"/><path d="M-3 -66 C-22 -78 -24 -90 -18 -94 C-14 -86 -6 -80 0 -78 C6 -80 14 -86 18 -94 C24 -90 22 -78 3 -66" fill="#fff" stroke-width="2"/><path d="M-6 -20 C8 -28 -8 -38 6 -48 M6 -20 C-8 -28 8 -38 -6 -48" fill="none" stroke="#3fa36b" stroke-width="3"/>`],
+  hairBack: '<path d="M-18 -172 C-34 -150 -24 -126 -36 -108 C-20 -104 -14 -120 -12 -140 M18 -172 C34 -150 24 -126 36 -108 C20 -104 14 -120 12 -140" fill="#5b2f1a"/>', hairFront: `<path d="M-18 -164 C-24 -198 24 -198 18 -164 C14 -178 6 -182 0 -182 C-6 -182 -14 -178 -18 -164 Z" fill="#5b2f1a"/><path d="M-18 -178 C-8 -188 8 -188 18 -178" fill="none" stroke="#f3c94a" stroke-width="5"/><path d="M0 -196 L3 -188 L11 -188 L5 -183 L7 -175 L0 -180 L-7 -175 L-5 -183 L-11 -188 L-3 -188 Z" fill="#fff3a0" stroke-width="1.8"/>` });
+// An Amazon: a pointed Phrygian cap with flaps, a short belted tunic, patterned leggings, a crescent shield, and a bow or a battle-axe
+function amazon(x, s, o = {}) {
+  const [tunic, trim, legA, legB] = o.colors || ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], skin = o.skin || '#d9a17a';
+  const leg = (k, f) => `<path d="M${k - 8} -64 L${k - 8 + f} -10 H${k + 8 + f} L${k + 9} -64 Z" fill="${legA}"/><path d="M${k - 8} -54 l5 6 l5 -6 l5 6 l3 -6 M${k - 8 + f * .3} -40 l5 6 l5 -6 l5 6 l3 -6 M${k - 8 + f * .6} -26 l5 6 l5 -6 l5 6 l3 -6" fill="none" stroke="${legB}" stroke-width="3"/><path d="M${k - 11 + f} 2 L${k - 9 + f} -14 H${k + 9 + f} L${k + 12 + f} 2 Z" fill="#7a4a26"/>`;
+  const axe = '<path d="M0 44 V-56" stroke-width="8"/><path d="M0 44 V-56" stroke="#a87b4a" stroke-width="4"/><path d="M-4 -36 C-22 -28 -30 -40 -28 -54 C-22 -50 -10 -54 -4 -56 Z M4 -36 C22 -28 30 -40 28 -54 C22 -50 10 -54 4 -56 Z" fill="#d9dde2"/>', bow = '<path d="M4 -50 C26 -36 8 -14 0 0 C8 14 26 36 4 50" fill="none" stroke-width="9"/><path d="M4 -50 C26 -36 8 -14 0 0 C8 14 26 36 4 50" fill="none" stroke="#c98a3a" stroke-width="5"/><path d="M4 -50 V50" stroke="#fff" stroke-width="2"/>', pelta = '<path d="M-34 -18 C-22 -8 -10 -8 0 -20 C10 -8 22 -8 34 -18 C38 16 18 34 0 34 C-18 34 -38 16 -34 -18 Z" fill="#e8b84a"/><path d="M-25 -4 C-16 4 -8 2 0 -6 C8 2 16 4 25 -4 C24 16 12 25 0 25 C-12 25 -24 16 -25 -4 Z" fill="#b8322a"/><circle cx="0" cy="11" r="6" fill="#e8b84a"/>';
+  return lady(x, EGROUND, s, { skin, cls: `amazon ${o.cls || ''}`, armFill: skin, legs: leg(-11, -4) + leg(11, 4), back: '<path d="M10 -136 L34 -152 L44 -120 L24 -104 Z" fill="#8a5a2b"/><path d="M28 -150 l8 -20 M34 -148 l10 -18 M40 -146 l12 -14" stroke-width="3"/><path d="M34 -172 l4 -6 l2 8 M42 -168 l6 -4 l0 8" fill="#b8322a" stroke-width="1.5"/>',
+    gown: `<path d="M-19 -130 C-8 -120 8 -120 19 -130 L16 -96 L26 -56 C10 -50 -10 -50 -26 -56 L-16 -96 Z" fill="${tunic}"/><path d="M-25 -60 C-10 -54 10 -54 25 -60" fill="none" stroke="${trim}" stroke-width="6"/><path d="M-12 -116 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5 M-12 -78 l4 5 l4 -5 l4 5 l4 -5 l4 5 l4 -5" fill="none" stroke="${trim}" stroke-width="2.5"/><path d="M-17 -97 H17" stroke="#7a4a26" stroke-width="7"/><circle cx="0" cy="-97" r="4" fill="${trim}"/><path d="M-18 -128 L14 -100" stroke="#7a4a26" stroke-width="4"/>`,
+    arms: o.arms || ['M-18 -126 L-38 -158 L-40 -198', 'M18 -126 L40 -108 L44 -82'], hold: o.hold || [o.bow ? bow : axe, pelta],
+    hairBack: `<path d="M-17 -168 C-26 -144 -22 -122 -26 -110 C-14 -112 -12 -130 -10 -144 M17 -168 C26 -144 22 -122 26 -110 C14 -112 12 -130 10 -144" fill="${o.hair || '#3b2214'}"/>`,
+    hairFront: `<path d="M-19 -160 C-24 -198 -8 -212 8 -218 C26 -222 34 -206 24 -196 C20 -204 14 -204 14 -198 C22 -188 22 -172 19 -160 L24 -136 L16 -142 L14 -172 C6 -178 -6 -178 -14 -172 L-16 -142 L-24 -136 Z" fill="${trim}"/><path d="M-17 -172 C-8 -182 8 -182 17 -172" fill="none" stroke="${tunic}" stroke-width="5"/><circle cx="-6" cy="-190" r="2.5" fill="${legB}"/><circle cx="5" cy="-196" r="2.5" fill="${legB}"/><circle cx="8" cy="-186" r="2.5" fill="${legB}"/>` });
+}
+
 /* ---------- sounds ---------- */
 function eTone(freq, t, len, vol = .18, type = 'triangle') {
   const a = audioReady(); if (!a) return;
@@ -264,12 +349,90 @@ const ENDINGS = {
     },
     panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="560 150 420 250">${amaltheaSvg(800, 1.1)}</svg>`,
   },
+  /* --- five more (Katie, 2026-12-03): happy ones, with no mishaps, so both modes use them --- */
+  dryads: {
+    ms: 10400, theseus: true, standard: true,
+    scene: () => `${partyOak(560, 1.5, '#4f8a3a')}${partyOak(760, 1.65, '#5f9a3f')}${partyOak(940, 1.45, '#3f7a3a')}
+      ${dryad(600, 1.42, ['#3f7a35', '#5fa04a', '#93c56a', '#f7a0c0'], 'd1')}${dryad(760, 1.5, ['#a8562a', '#d9822f', '#f0b04a', '#fff'], 'd2')}${dryad(916, 1.42, ['#2f6a5a', '#4f9a7a', '#8fc9a0', '#c9a0f0'], 'd3')}${musicNotes(470, 110)}${etag(760, 384, 'Dryads, the spirits of the trees')}
+      <g class="leaf-rain">${Array.from({ length: 22 }, (_, k) => `<g style="animation-delay:${(k * .23).toFixed(2)}s" transform="translate(${60 + (k * 173) % 900} -20)">${k % 3 ? `<g stroke="${BEAST_INK}" transform="rotate(${k * 47})">${leafAt(0, 0, 0, ['#5fa04a', '#f0b04a', '#d9822f'][k % 3], .7)}</g>` : `<g stroke="${BEAST_INK}">${blossom(0, 0, '#f7a0c0', 4)}</g>`}</g>`).join('')}</g>`,
+    play(at) {
+      const sc = document.getElementById('ending');
+      beastSays('What a lovely forest!');
+      at(200, () => sc.classList.add('in'));
+      at(2400, () => { sc.classList.add('out'); beastSays('The trees are waking up!'); if (!hearing()) panTune(.3); });
+      at(4800, () => { sc.classList.add('dance'); beastSays('Dance with the Dryads!'); if (!hearing()) panTune(.2); });
+      at(7800, () => { beastSays('Hooray for the Dryads!'); });
+    },
+    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="500 80 440 320">${dryad(600, 1.3, ['#3f7a35', '#5fa04a', '#93c56a', '#f7a0c0'], '')}${dryad(720, 1.4, ['#a8562a', '#d9822f', '#f0b04a', '#fff'], '')}${dryad(840, 1.3, ['#2f6a5a', '#4f9a7a', '#8fc9a0', '#c9a0f0'], '')}</svg>`,
+  },
+  griffin: {
+    ms: 10600, theseus: true, standard: true, ownBeast: true,
+    scene: () => `<g class="own-beast">${wholeBeast(230, EGROUND, 350)}</g><g class="gr-fly"><g class="gr-alone">${griffinSvg(640, EGROUND, 1.08)}</g><g class="gr-ridden">${griffinSvg(640, EGROUND, 1.08, riderBeast(-4, -146, .98))}</g>${etag(440, 384, 'A griffin')}</g>`,
+    play(at) {
+      const sc = document.getElementById('ending');
+      beastSays('Listen! Giant wings!');
+      at(700, () => { sc.classList.add('in'); if (!hearing()) [0, .6, 1.2].forEach(t => whoosh(t)); });
+      at(2800, () => beastSays('A griffin! Half eagle, half lion!'));
+      at(5000, () => { sc.classList.add('mount'); beastSays('Can I have a ride?'); });
+      at(6700, () => { sc.classList.add('away'); beastSays('Up, up and away!'); if (!hearing()) [0, .5, 1, 1.5, 2].forEach(t => whoosh(t)); });
+    },
+    panel: () => `<svg class="end-pic wide" viewBox="400 60 440 340">${griffinSvg(640, EGROUND, 1.02, riderBeast(-4, -146, .98))}</svg>`,
+  },
+  hector: {
+    ms: 10400, theseus: true, standard: true, ownBeast: true,
+    scene: () => { const team = `${warHorse(800, EGROUND - 12, .98, '#8a5a3b', '#3b2416', 'far')}${warHorse(770, EGROUND, 1.02, '#f3ecdd', '#c9bda4')}<path d="M528 250 C600 240 700 214 890 190" fill="none" stroke="${BEAST_INK}" stroke-width="3.5"/>`;
+      return `<path d="M0 ${EGROUND} H1000" stroke="#c9b27a" stroke-width="6"/><g class="own-beast">${wholeBeast(230, EGROUND, 350)}</g><g class="ch-ride">${team}<g class="ch-alone">${chariotSvg(470, EGROUND, hectorSvg(10, -46, .98))}</g><g class="ch-ridden">${chariotSvg(470, EGROUND, `${hectorSvg(-36, -50, 1)}<g transform="translate(20 -76)">${riderBeast(0, 0, 1, false)}</g>`)}</g>${trojanShield(400, 318)}${etag(660, 120, 'Hector, prince of Troy')}<g class="dust">${[300, 340, 380, 560].map((a, k) => `<circle cx="${a}" cy="${EGROUND - 6 - k * 3}" r="${16 + k * 3}" fill="#e3d5b4"/>`).join('')}</g></g>`; },
+    play(at) {
+      const sc = document.getElementById('ending');
+      beastSays('I hear hoofbeats!');
+      at(700, () => { sc.classList.add('in'); if (!hearing()) hooves(0, 14); });
+      at(3000, () => beastSays('It’s Hector, with his flashing helmet!'));
+      at(5000, () => { sc.classList.add('mount'); beastSays('“Hop on, Note Beast!”'); });
+      at(6800, () => { sc.classList.add('away'); beastSays('Giddy-up!'); if (!hearing()) hooves(0, 18); });
+    },
+    panel: () => `<svg class="end-pic wide" viewBox="330 40 640 360"><path d="M330 ${EGROUND} H970" stroke="#c9b27a" stroke-width="6"/>${warHorse(800, EGROUND - 12, .98, '#8a5a3b', '#3b2416')}${warHorse(770, EGROUND, 1.02, '#f3ecdd', '#c9bda4')}${chariotSvg(470, EGROUND, `${hectorSvg(-36, -50, 1)}<g transform="translate(20 -76)">${riderBeast(0, 0, 1, false)}</g>`)}${trojanShield(400, 318)}</svg>`,
+  },
+  iris: {
+    ms: 10200, theseus: true, standard: true, ownBeast: true,
+    scene: () => `<g class="rainbow">${IRIS_COLORS.map((c, k) => `<path pathLength="1" d="M${-120 + k * 34} 420 C${-60 + k * 34} ${-140 + k * 40} ${1060 - k * 34} ${-140 + k * 40} ${1120 - k * 34} 420" fill="none" stroke="${c}" stroke-width="36" style="transition-delay:${k * .12}s"/>`).join('')}</g><g class="color-wash">${IRIS_COLORS.map((c, k) => `<rect x="${-400 + k * 260}" y="-60" width="261" height="520" fill="${c}"/>`).join('')}</g>
+      <g class="iris-fly">${irisSvg(612, EGROUND, 1.62)}${etag(660, 384, 'Iris, goddess of the rainbow')}</g><g class="own-beast">${wholeBeast(380, EGROUND, 350)}</g>
+      <g class="five"><path transform="translate(506 84) scale(1.1)" d="M0 -62 L14 -30 L48 -44 L34 -12 L70 0 L34 14 L46 46 L14 32 L0 64 L-14 32 L-46 46 L-34 14 L-70 0 L-34 -12 L-48 -44 L-14 -30 Z" fill="#fff6b0" stroke="#e0404a" stroke-width="5" stroke-linejoin="round"/><text x="506" y="80" text-anchor="middle" class="hf">HIGH</text><text x="506" y="102" text-anchor="middle" class="hf">FIVE!</text></g>`,
+    play(at) {
+      const sc = document.getElementById('ending');
+      beastSays('Look at the sky!');
+      at(500, () => { sc.classList.add('in'); if (!hearing()) [72, 74, 76, 77, 79, 81, 83, 84].forEach((m, k) => eTone(440 * 2 ** ((m - 69) / 12), k * .16, .3, .12, 'sine')); });
+      at(3000, () => { sc.classList.add('come'); beastSays('It’s Iris, the rainbow!'); });
+      at(5600, () => { sc.classList.add('slap'); beastSays('High five!'); if (!hearing()) pop(.1); });
+      at(7800, () => { beastSays('Thank you, Iris!'); confetti(); });
+    },
+    panel: () => `<svg class="end-pic wide" viewBox="150 30 700 370">${IRIS_COLORS.map((c, k) => `<path d="M${140 + k * 18} 400 C${170 + k * 18} ${-80 + k * 24} ${830 - k * 18} ${-80 + k * 24} ${860 - k * 18} 400" fill="none" stroke="${c}" stroke-width="20"/>`).join('')}${irisSvg(600, EGROUND, 1.48)}${wholeBeast(392, EGROUND, 320)}</svg>`,
+  },
+  amazons: {
+    ms: 10600, theseus: true, standard: true, ownBeast: true,
+    scene: () => `<g class="am-side left">${amazon(130, 1.42, { cls: 'a1', colors: ['#8a3a6a', '#f3c94a', '#f3ecd9', '#2f5f9a'], bow: true })}</g><g class="am-side right">${amazon(860, 1.42, { cls: 'a2', colors: ['#2f5f9a', '#f3b04a', '#f3ecd9', '#b8322a'], hair: '#8a4a1a' })}</g>
+      <g class="am-lift"><g class="own-beast">${wholeBeast(500, EGROUND, 330)}</g></g>
+      <g class="am-mid left">${amazon(400, 1.3, { cls: 'a3', colors: ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], arms: ['M-18 -126 L-40 -108 L-44 -82', 'M18 -126 L36 -158 L40 -186'], hold: [null, null] })}</g><g class="am-mid right">${amazon(604, 1.3, { cls: 'a4', colors: ['#b8502a', '#f7e0a0', '#f3ecd9', '#2f7a6a'], skin: '#b87a52', hair: '#1d1712', arms: ['M-18 -126 L-36 -158 L-40 -186', 'M18 -126 L40 -108 L44 -82'], hold: [null, null] })}</g>${etag(500, 388, 'The Amazons')}
+      <g class="hurrah"><text x="250" y="70" text-anchor="middle">HURRAH!</text><text x="735" y="118" text-anchor="middle">HURRAH!</text></g>`,
+    play(at) {
+      const sc = document.getElementById('ending');
+      beastSays('Who’s coming?');
+      at(600, () => { sc.classList.add('in'); if (!hearing()) hooves(0, 10); });
+      at(2600, () => beastSays('The Amazons! The bravest warriors!'));
+      at(4800, () => { sc.classList.add('lift'); beastSays('Up on their shoulders!'); });
+      at(6600, () => { sc.classList.add('cheer'); beastSays('“Hurrah for Note Beast!”'); confetti(); if (!hearing()) [60, 64, 67, 72].forEach((m, k) => tone(m, k * .14, 1.2, .5)); });
+    },
+    panel: () => `<svg class="end-pic wide" viewBox="290 -40 430 440">${wholeBeast(500, 236, 262)}${amazon(400, 1.3, { colors: ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], arms: ['M-18 -126 L-40 -108 L-44 -82', 'M18 -126 L36 -158 L40 -186'], hold: [null, null] })}${amazon(604, 1.3, { colors: ['#b8502a', '#f7e0a0', '#f3ecd9', '#2f7a6a'], skin: '#b87a52', hair: '#1d1712', arms: ['M-18 -126 L-36 -158 L-40 -186', 'M18 -126 L40 -108 L44 -82'], hold: [null, null] })}</svg>`,
+  },
 };
 // Which endings this mode uses, and the next one: never one already used until all have been (state.endingBag).
 function pickEnding() {
   const mode = state.loseEnding === 'theseus' ? 'theseus' : 'standard';
   const all = Object.keys(ENDINGS).filter(k => ENDINGS[k][mode]);
   let bag = (state.endingBag?.[mode] || []).filter(k => all.includes(k));
+  // endings added since last time join the ones still to come
+  const met = state.endingsMet || ['laurel', 'hydra', 'satyrs', 'centaurs', 'icarus', 'pan', 'amalthea'];
+  if (state.lastEnding) bag = [...new Set([...bag, ...all.filter(k => !met.includes(k))])];
+  state.endingsMet = Object.keys(ENDINGS);
   if (!bag.length) bag = all.filter(k => k !== state.lastEnding || all.length === 1);
   const pick1 = bag[Math.floor(Math.random() * bag.length)];
   state.endingBag = { ...(state.endingBag || {}), [mode]: bag.filter(k => k !== pick1) };
@@ -281,7 +444,8 @@ function pickEnding() {
 function playEnding(key) {
   const e = ENDINGS[key], box = document.getElementById('ending');
   if (box) { box.className = `ending ending-${key}`; box.innerHTML = e.scene ? `<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax meet">${e.scene()}</svg>` : ''; }
-  if (e.hideBeast) document.getElementById('runner')?.classList.add('gone');
+  // ownBeast: he's drawn in the picture, so he can move with the others, and the usual one steps out of the way
+  if (e.hideBeast || e.ownBeast) document.getElementById('runner')?.classList.add('gone');
   const g = game, at = (ms, fn) => setTimeout(() => { if (game === g && game.phase === 'celebrate') fn(); }, ms);
   e.play?.(at);
 }
