@@ -133,21 +133,26 @@ function beastProfileHead() {
     <path d="M312 70 L318 58 L322 68 L330 56 L332 68 L340 60 L338 72 Z" fill="${dark}"/>
     <path d="M318 84 C304 72 286 74 280 84 C290 94 306 96 318 92 Z" fill="${fur}"/><path d="M312 86 C302 80 292 80 287 85 C295 90 304 91 312 89 Z" fill="#d99a8a" stroke="none"/>`;
 }
-function rowerSvg(boatColor = '#8a5a2b') {
-  const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
-  return `<g class="rower" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+// Note Beast sitting in a boat, all of him: tail, tunic, both bent legs and hooves (Persephone asked why he was cut in half, 2026-12-04).
+// His seat is at (318, 168); his hooves rest at about y 188.
+function boatBeast(arm = '') {
+  const fur = BEAST_FUR, dark = BEAST_DARK;
+  return `<path d="M290 156 C272 158 262 148 264 130" fill="none" stroke-width="8"/><path d="M290 156 C272 158 262 148 264 130" fill="none" stroke="${fur}" stroke-width="4"/><path d="M264 132 C254 126 256 114 264 112 C271 116 273 126 264 132 Z" fill="${dark}"/>
+    ${elimb('M326 160 L376 144 L394 178', 14, dark)}<path d="M386 176 H402 L408 188 H384 Z" fill="#2a1a10"/>
+    <g transform="translate(0 -14)"><path d="M284 150 C276 120 300 104 322 112 C344 118 350 144 346 180 L290 180 Z" fill="${fur}"/><path d="M288 128 C280 148 284 164 288 180 L348 180 C354 152 350 130 340 120 L322 138 L306 116 Z" fill="#e3d3ad"/><path d="M306 116 L322 138 L340 120" fill="none" stroke="#b8322a" stroke-width="4"/></g>
+    ${elimb('M318 162 L362 148 L376 180', 17, fur)}<path d="M366 177 H386 L392 190 H364 Z" fill="#2a1a10"/>
+    <path d="M286 160 C300 150 330 144 352 140 L358 162 C340 168 312 174 288 174 Z" fill="#e3d3ad"/><path d="M352 140 L358 162" stroke="#b8322a" stroke-width="5"/><path d="M287 158 C304 160 326 156 344 146" fill="none" stroke="#8a5a2b" stroke-width="6"/>
+    <g transform="translate(0 -14)">${beastProfileHead()}</g>${arm}`;
+}
+// An open boat seen a little from above, so you can look inside: the far side and the floor go behind whoever sits in it, the near side in front.
+const boatBack = (wood = '#8a5a2b', inside = '#5b3418') => `<path d="M214 172 C206 160 200 150 204 140 C212 148 216 160 226 168 Z M492 168 C506 156 520 150 530 148 C524 160 512 172 502 182 Z" fill="${wood}"/><path d="M214 172 C260 158 450 158 498 172 C480 200 240 200 214 172 Z" fill="${inside}"/><path d="M286 170 H350 V179 H286 Z" fill="#c99a5a"/>`;
+const boatFront = (wood = '#8a5a2b', trim = '#c9a14a') => `<path d="M212 170 C240 194 470 194 500 170 C498 200 472 222 430 224 L262 224 C234 222 216 202 212 170 Z" fill="${wood}"/><path d="M219 186 C260 202 450 202 493 186" fill="none" stroke="${trim}" stroke-width="4"/><ellipse cx="476" cy="200" rx="9" ry="6" fill="#fff"/><circle cx="478" cy="200" r="3.5" fill="${BEAST_INK}" stroke="none"/>`;
+function rowerSvg() {
+  return `<g class="rower" stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <g class="oar-far"><path d="M300 170 L250 232" stroke="#8a5a2b" stroke-width="6"/><path d="M256 222 L240 244" stroke="#8a5a2b" stroke-width="12"/></g>
-    <path d="M282 150 C276 120 300 104 322 112 C340 118 346 140 340 168 Z" fill="${fur}"/>
-    <path d="M298 128 C300 148 300 160 296 170" fill="none" stroke="${dark}" stroke-width="3"/>
-    <g class="arm"><path d="M318 128 L338 150 L300 170" fill="none" stroke="${ink}" stroke-width="17"/><path d="M318 128 L338 150 L300 170" fill="none" stroke="${fur}" stroke-width="11"/></g>
-    ${beastProfileHead()}
-    <path d="M214 172 L496 172 C492 196 470 214 430 216 L262 216 C236 214 220 198 214 172 Z" fill="#8a5a2b"/>
-    <path d="M214 172 C206 160 200 150 204 140 C212 148 214 160 222 172 Z" fill="#8a5a2b"/>
-    <path d="M496 172 C506 158 520 150 530 148 C524 160 512 170 504 180 Z" fill="#8a5a2b"/>
-    <path d="M222 182 L490 182" stroke="#c9a14a" stroke-width="4"/>
-    <ellipse cx="482" cy="190" rx="9" ry="6" fill="#fff"/><circle cx="484" cy="190" r="3.5" fill="${ink}" stroke="none"/>
-    <g class="oar-near"><path d="M326 166 L400 238" stroke="#a87b3a" stroke-width="6"/><path d="M392 228 L414 250" stroke="#a87b3a" stroke-width="13"/></g>
-    <circle cx="324" cy="164" r="8" fill="${fur}"/>
+    ${boatBack()}${boatBeast()}${boatFront()}
+    <g class="oar-near"><path d="M350 132 L412 244" stroke-width="9"/><path d="M350 132 L412 244" stroke="#c99a5a" stroke-width="5"/><path d="M402 226 L420 258" stroke-width="17"/><path d="M402 226 L420 258" stroke="#c99a5a" stroke-width="12"/></g>
+    <g class="arm">${elimb('M316 116 L324 142 L352 136', 11, BEAST_FUR)}<circle cx="354" cy="136" r="8" fill="${BEAST_FUR}"/></g>
   </g>`;
 }
 // The world the boat passes through, Crete on the left and Athens on the right; it slides left as the round goes on.

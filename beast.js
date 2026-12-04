@@ -100,7 +100,7 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
   // a big sign, much wider than he is, so the note on it is very easy to read
   const sign = placard ? `<rect x="-44" y="190" width="328" height="206" rx="10" fill="#fff" stroke="${ink}" stroke-width="5"/>${placard.replace('<svg ', '<svg x="-36" y="196" width="312" height="194" preserveAspectRatio="xMidYMid meet" ')}` : '';
   let arms, front = '';
-  if (pose === 'cheer') arms = arm('52 228', '8 160', '-6 70') + arm('188 228', '232 160', '246 70') + fist(-6, 64) + fist(246, 64);
+  if (pose === 'cheer' || pose === 'ride') arms = arm('52 228', '8 160', '-6 70') + arm('188 228', '232 160', '246 70') + fist(-6, 64) + fist(246, 64);
   else if (pose === 'sit') arms = arm('52 228', '34 288', '74 322') + arm('188 228', '206 288', '166 322') + fist(78, 324) + fist(162, 324);
   else if (pose === 'thumbs') {
     arms = arm('52 228', '-14 250', '-42 290');
@@ -111,8 +111,10 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
     front = sign + fist(-44, 292) + fist(284, 292);
   }
   return `<svg class="beast-figure" viewBox="-60 0 360 436" role="img" aria-label="The Note Beast${placard ? ', holding up a note' : ''}">
+  ${pose === 'sit' || placard ? '' : `<path d="M172 300 C214 318 236 300 226 268" fill="none" stroke="${ink}" stroke-width="13"/><path d="M172 300 C214 318 236 300 226 268" fill="none" stroke="${fur}" stroke-width="7"/><path d="M227 274 C210 262 212 240 226 232 C240 242 244 262 227 274 Z" fill="${dark}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>`}
   ${pose === 'sit'
     ? `${beastColumn()}${sitLeg(82)}${sitLeg(132)}`
+    : pose === 'ride' ? ''
     : pose === 'cheer'
     ? `<g transform="translate(0 -24)">${leg(80, -8)}${leg(134, 8)}</g>`
     : `<g class="legs legs-a">${leg(80, -16)}${leg(134, 16)}</g><g class="legs legs-b">${leg(80, 16)}${leg(134, -16)}</g>`}

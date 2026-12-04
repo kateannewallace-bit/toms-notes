@@ -28,7 +28,7 @@ function person(x, y, o = {}) {
   const robe = o.robe || '#f3ecd9', skin = o.skin || SKIN, hair = o.hair || '#3b2a1d', s = (o.s || 1) * 1.3;  // a little under Note Beast's height
   const arm = { up: [[-10, -46, -22, -76], [10, -46, 22, -76]], side: [[-10, -46, -16, -22], [10, -46, 18, -24]], offer: [[-10, -46, -16, -22], [10, -46, 30, -50]] }[o.arms || 'side'];
   const hand = arm[1].slice(2);
-  return jg(x, y, s, `${o.back || ''}<path d="M-16 0 L-12 -52 L12 -52 L16 0 Z" fill="${robe}"/>${o.sash ? `<path d="M-12 -52 L14 -20" stroke="${o.sash}" stroke-width="5"/>` : ''}
+  return jg(x, y, s, `${o.back || ''}<path d="M-16 -3 L-12 -52 L12 -52 L16 -3 Z" fill="${robe}"/><path d="M-13 1 C-13 -7 -2 -7 -2 1 Z M2 1 C2 -7 13 -7 13 1 Z" fill="${skin}" stroke-width="1.8"/>${o.sash ? `<path d="M-12 -52 L14 -20" stroke="${o.sash}" stroke-width="5"/>` : ''}
     ${arm.map(([a, b, c, d], k) => `<path class="${o.arms === 'up' ? `cheer-arm ${k ? 'r' : ''}` : ''}" d="M${a} ${b} L${c} ${d}" stroke="${skin}" stroke-width="6"/>`).join('')}
     <circle cx="0" cy="-64" r="11" fill="${skin}"/>${o.beard ? `<path d="M-9 -60 C-8 -46 8 -46 9 -60 C4 -56 -4 -56 -9 -60 Z" fill="${o.beard}"/>` : ''}
     <path d="M-11 -66 C-10 -80 10 -80 11 -66 C6 -72 -6 -72 -11 -66 Z" fill="${hair}"/>${o.longHair ? `<path d="M-11 -66 C-14 -56 -12 -48 -8 -46 M11 -66 C14 -56 12 -48 8 -46" stroke="${hair}" stroke-width="5" fill="none"/>` : ''}
@@ -358,17 +358,14 @@ function pegasusSvg() {
   return `<g stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <g class="wing far-wing"><path d="M300 150 C270 90 230 60 180 50 C200 74 196 86 214 96 C196 100 204 114 222 118 C210 126 226 140 250 146 Z" fill="#e9e6dc"/></g>
     <path d="M248 168 C220 168 200 186 190 208 C210 200 226 190 246 184 Z" fill="#e6d7a8"/>
-    <path d="M274 190 C262 206 250 214 236 216 M290 194 C284 212 276 222 262 228" fill="none" stroke-width="7"/>
+    ${elimb('M274 188 L250 198 L232 216', 8, '#d9d5c8')}${elimb('M362 190 L396 196 L414 182', 8, '#d9d5c8')}<path d="M228 212 l-8 10 M416 180 l12 -6" stroke-width="10"/>
     <ellipse cx="320" cy="176" rx="80" ry="30" fill="${white}"/>
-    <path d="M362 190 C380 206 396 210 410 204 M378 184 C394 196 410 196 420 188" fill="none" stroke-width="7"/>
+    ${elimb('M286 192 L274 214 L256 230', 9, white)}${elimb('M352 194 L378 214 L402 210', 9, white)}<path d="M252 228 l-9 9 M404 209 l12 3" stroke-width="11"/>
     <path d="M366 168 C380 140 392 118 408 104 L428 116 C416 134 404 156 396 180 Z" fill="${white}"/>
     <path d="M404 100 C410 86 430 84 444 98 L460 118 C464 128 454 134 446 130 L428 122 Z" fill="${white}"/>
     <path d="M414 92 L416 76 L426 90 Z" fill="${white}"/><circle cx="432" cy="104" r="3" fill="${ink}"/>
     <path d="M404 100 C392 110 382 130 372 150 C378 132 380 118 396 98 Z" fill="#e6d7a8"/>
-    <path d="M296 118 C290 134 292 150 298 162 L340 162 C346 146 342 130 334 118 Z" fill="${fur}"/>
-    <path d="M318 158 L328 200" stroke="${ink}" stroke-width="17"/><path d="M318 158 L328 200" stroke="${fur}" stroke-width="11"/>
-    <g transform="translate(-8 -18)">${beastProfileHead()}</g>
-    <path d="M330 128 L380 140" stroke="${ink}" stroke-width="16"/><path d="M330 128 L380 140" stroke="${fur}" stroke-width="10"/>
+    ${riderBeast(318, 160, .92)}
     <g class="wing near-wing"><path d="M310 158 C300 96 270 56 220 36 C236 64 230 76 248 90 C228 92 236 108 254 112 C240 118 254 134 278 140 Z" fill="#fff"/><path d="M262 80 L290 120 M248 100 L284 136" fill="none" stroke="#c9c4b4" stroke-width="2"/></g>
   </g>`;
 }
@@ -440,7 +437,7 @@ JOURNEYS.pegasus = {
       ${columnPic(2820, 276, 40)}${columnPic(2850, 276, 40, true)}${olive(3000, 270, .7)}${shepherd(3150, 280)}${goat(3220, 278, .8)}
       ${templePic(3420, 262, .5)}`;
   },
-  traveler: () => `<g transform="translate(-10 -20)">${pegasusSvg()}</g>${tag(330, 214, 'Pegasus')}`,
+  traveler: () => `<g transform="translate(-10 -20)">${pegasusSvg()}</g>${tag(170, 196, 'Pegasus')}`,
   arrival: () => `<path d="M600 300 C680 240 880 236 1000 280 L1000 300 Z" fill="#a8c47a" stroke="#6f8f4a" stroke-width="2.5"/><g class="balloons-up">${['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'].map((c, k) => `<g transform="translate(${700 + k * 70} ${150 - (k % 2) * 30})"><path d="M0 14 C-2 30 4 40 0 60" fill="none" stroke="${BEAST_INK}" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="13" ry="16" fill="${c}" stroke="${BEAST_INK}" stroke-width="2"/></g>`).join('')}</g>
     <g transform="translate(810 288) scale(1.2) translate(-810 -288)">${chimeraSvg(810, 288)}</g>${tag(830, 296, 'The Chimera')}
     
@@ -568,19 +565,16 @@ function phlegethon(at) {
 function ferrySvg() {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
   return `<g transform="translate(0 46)" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M232 52 L214 250" stroke="#5b3922" stroke-width="5"/>
+    ${boatBack('#3a3340', '#1d1822')}<path d="M232 52 L214 250" stroke="#5b3922" stroke-width="5"/>
     <path d="M232 52 L208 50" stroke="#5b3922" stroke-width="4"/><path d="M208 50 V60" stroke-width="2"/><g class="lantern"><rect x="200" y="60" width="16" height="20" rx="3" fill="#f7d14a"/><circle cx="208" cy="70" r="16" fill="#f7d14a" fill-opacity=".25" stroke="none"/></g>
-    <path d="M218 172 L232 64 C240 46 270 46 276 64 L286 172 Z" fill="#2c2733"/>
+    <path d="M226 178 L232 64 C240 46 270 46 276 64 L284 180 Z" fill="#2c2733"/><path d="M238 186 C238 178 250 178 252 186 Z M260 188 C260 180 272 180 274 188 Z" fill="#cfc6b8"/>
     <path d="M236 92 C234 50 278 50 278 92 Z" fill="#16121c"/>
     <circle cx="256" cy="80" r="12" fill="#cfc6b8"/><path d="M246 84 C246 100 266 100 266 84 C262 90 250 90 246 84 Z" fill="#eee"/>
     <circle cx="252" cy="78" r="1.8" fill="${ink}" stroke="none"/><circle cx="261" cy="78" r="1.8" fill="${ink}" stroke="none"/>
     <path d="M262 116 L298 120" stroke="#cfc6b8" stroke-width="6"/><circle cx="302" cy="120" r="6" fill="#f3c94a"/>
-    <path d="M282 150 C276 120 300 104 322 112 C340 118 346 140 340 168 Z" fill="${fur}"/>
-    <path d="M298 128 C300 148 300 160 296 170" fill="none" stroke="${dark}" stroke-width="3"/>
-    ${beastProfileHead()}
-    <path d="M200 172 L496 172 C492 196 470 214 430 216 L262 216 C236 214 206 198 200 172 Z" fill="#3a3340"/>
-    <path d="M496 172 C506 158 520 150 530 148 C524 160 512 170 504 180 Z" fill="#3a3340"/><path d="M210 182 L490 182" stroke="#6a6478" stroke-width="4"/>
-    <text x="250" y="200" text-anchor="middle" class="place-name small light">Charon</text>
+    <g transform="translate(22 0)">${boatBeast(`${elimb('M316 116 L326 142 L350 134', 11, fur)}<circle cx="352" cy="134" r="8" fill="${fur}"/>`)}</g>
+    ${boatFront('#3a3340', '#6a6478')}
+    <text x="250" y="214" text-anchor="middle" class="place-name small light">Charon</text>
   </g>`;
 }
 // an iron throne: dark metal, a tall spiked back, armrests and rivets; seat at about 46 high (before scaling)
