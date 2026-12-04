@@ -12,8 +12,7 @@ const seHills = (c = '#a8cc7a') => `<path d="M-10 330 C140 220 280 210 420 270 C
 const hopOut = { at: 300, do: { beast: { x: 320, y: SG, arc: 30, ms: 1300 }, pals: { o: 1, ms: 2200 } }, snd: () => { footsteps(0); footsteps(.6); } };
 const mazeHero = () => A('beast', 82, SG - 4, heroS());
 // Friends he found come out too, at their true sizes: the owl onto the gate, the mouse on the grass, and one more, with a name, beside the door.
-// Not Triton: a merman on dry land looked like a mistake (Katie, 2026-12-04).
-const PAL = { M2: .9, M3: 1.15, TT: .8, m6: .95, M6: .97, m7: .95 };
+const PAL = { M2: .9, M3: 1.15, P4: .95, TT: .8, m6: .95, M6: .97, m7: .95 };
 function palsRow() {
   const f = iv?.found || [], big = f.filter(id => PAL[id] && !(id === 'M3' && iv.end === 'lion')).at(-1), put = (id, s, x, y, k) => { const [, , w, h] = FRIEND_BOX[id]; return `<g class="se-cheer" style="animation-delay:-${k * .17}s;animation-duration:.6s">${friendIn(id, x - w * s / 2, y - h * s, w * s, h * s)}</g>`; };
   return A('pals', 0, 0, `${f.includes('m3') ? put('m3', .52, 80, 88, 0) : ''}${big ? put(big, PAL[big], Math.max(FRIEND_BOX[big][2] * PAL[big] / 2 + 4, 96), 386, 1) + `<g transform="translate(96 386)">${sName(capital(FRIENDS[big].who))}</g>` : ''}${f.includes('m2') ? put('m2', .3, 262, 410, 2) : ''}`, { o: 0 });
