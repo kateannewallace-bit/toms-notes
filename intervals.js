@@ -62,7 +62,7 @@ const owlPic = `<path d="M-30 -8 C-52 -34 -50 -88 -30 -106 L-34 -126 L-16 -114 H
 const mousePic = `<path d="M44 -14 C74 -10 78 -34 98 -30 C108 -27 108 -16 100 -14" fill="none" stroke-width="7"/><path d="M44 -14 C74 -10 78 -34 98 -30 C108 -27 108 -16 100 -14" fill="none" stroke="#e8a0a0" stroke-width="3"/><path d="M-26 -2 v5 h-9 M20 0 v4 h-10" stroke-width="5"/><path d="M-70 -22 C-58 -36 -44 -46 -28 -46 C0 -62 46 -50 50 -18 C50 -4 34 0 14 0 H-30 C-46 0 -60 -10 -70 -22 Z" fill="#a9a3a8"/><path d="M-60 -16 C-48 -4 -20 -2 10 -2 C-6 -14 -40 -18 -60 -16 Z" fill="#ece6e8" stroke="none"/><path d="M10 -6 C2 -24 22 -38 36 -26" fill="none" stroke-width="2"/><circle cx="-18" cy="-56" r="15" fill="#a9a3a8"/><circle cx="-18" cy="-56" r="9" fill="#f2b4b8" stroke-width="2"/><circle cx="-40" cy="-50" r="12" fill="#a9a3a8"/><circle cx="-40" cy="-50" r="7" fill="#f2b4b8" stroke-width="2"/><circle cx="-47" cy="-30" r="4" fill="#1d1712" stroke="none"/><circle cx="-48.500" cy="-31.500" r="1.300" fill="#fff" stroke="none"/><circle cx="-71" cy="-23" r="4.500" fill="#e8707a" stroke-width="2"/><path d="M-62 -20 l-18 6 M-62 -18 l-14 12 M-60 -24 l-20 -6" stroke-width="1.500"/><path d="M-62 -13 q6 4 10 0" fill="none" stroke-width="2"/>`;
 const rainbowPic = (x, y, r) => IRIS_COLORS.map((c, k) => `<path d="M${x - r + k * 8} ${y} A${r - k * 8} ${r - k * 8} 0 0 1 ${x + r - k * 8} ${y}" fill="none" stroke="${c}" stroke-width="8.500"/>`).join('');
 const FRIENDS = {
-  m2: { who: 'the mouse', hint: 'The tiniest step there is. Sneak, sneak!', pic: () => jg(0, 0, 1, mousePic) },
+  m2: { who: 'the mouse', hint: 'The tiniest step there is. Sneak, sneak, like the shark music from Jaws!', song: ['the shark music', 'E3 .5 F3 2.5 E3 .5 F3 2.5 E3 .5 F3 1 E3 .5 F3 .5 E3 .5 F3 .5 E3 .5 F3 .5 E3 .5 F3 .5'], pic: () => jg(0, 0, 1, mousePic) },
   M2: { who: 'the goat', hint: 'One step up the hill, like the start of Frère Jacques.', song: ['Frère Jacques', 'C4 1 D4 1 E4 1 C4 1 C4 1 D4 1 E4 1 C4 1'], pic: () => goatPic(0, 0, 1) },
   m3: { who: 'the owl', hint: 'A soft, sleepy call, like Brahms’s Lullaby.', song: ['Brahms’s Lullaby', 'E4 .5 E4 .5 G4 2 E4 .5 E4 .5 G4 2 E4 .5 G4 .5 C5 1 B4 1 A4 1 A4 .5 G4 1.5'], pic: () => jg(0, 0, 1, owlPic) },
   M3: { who: 'the lion', hint: 'A proud, sunny sound, like When the Saints Go Marching In.', song: ['When the Saints', 'C4 1 E4 1 F4 1 G4 4 C4 1 E4 1 F4 1 G4 4'], pic: () => lionPic(0, 0, 1) },
@@ -167,7 +167,7 @@ function stoneHop() {
   ivTimer = setTimeout(() => {
     if (!iv || iv.game !== 'stones' || iv.phase !== 'play') return;
     iv.busy = false;
-    if (iv.i >= IV_N) { iv.hop = 'land'; render(); iv.hop = false; grunt('happy', .5); ivTimer = setTimeout(() => ivFinish(), 2300); } else { render(); ivSayPrompt(true); }
+    if (iv.i >= IV_N) { iv.hop = 'land'; render(); iv.hop = false; grunt('happy', .5); ivTimer = setTimeout(() => iv?.game === 'stones' && iv.phase === 'play' && startStoneEnd(), 1900); } else { render(); ivSayPrompt(true); }
   }, 1500);
 }
 const ivPrompt = () => {
@@ -181,16 +181,10 @@ const SX = i => 190 + i * 165, STONE_VIEW = 1000;
 const stoneY = p => { const ms = iv.line.map(midiOf), lo = Math.min(...ms) - 1, hi = Math.max(...ms) + 1, k = Math.min(10, 92 / (hi - lo)); return 208 - Math.max(-2, Math.min(hi - lo + 2, midiOf(p) - lo)) * k; };
 // A marble drum rising out of the sea, with its note's letter on the side
 const stoneCol = (x, y, p, cls = '') => `<g class="stone ${cls}"><g stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round"><path d="M${x - 42} ${y + 14} H${x + 42} V330 H${x - 42} Z" fill="#efe3c8"/><path d="M${x - 28} ${y + 16} V330 M${x - 14} ${y + 16} V330 M${x + 14} ${y + 16} V330 M${x + 28} ${y + 16} V330" stroke="#cdbb92" stroke-width="3"/><path d="M${x - 54} ${y} H${x + 54} V${y + 11} L${x + 44} ${y + 20} H${x - 44} L${x - 54} ${y + 11} Z" fill="#fbf4e2"/></g><g class="stone-tag"><rect x="${x - 22}" y="${y + 26}" width="44" height="32" rx="8" fill="#fff" stroke="${BEAST_INK}" stroke-width="2.5"/><text x="${x}" y="${y + 50}" text-anchor="middle">${prettySym(p)}</text></g></g>`;
-// What waits on the far shore: a different surprise every level
-const SHORES = [
-  ['The goats are dancing for him!', x => `${goatPic(x + 120, 214, .9, true)}${goatPic(x + 250, 214, .8, true)}${olive(x + 360, 214, 1.3)}`],
-  ['A chest full of pirate treasure!', x => `${palm(x + 260, 214, 120, 1.1)}${treasureChest(x + 150, 214, 1.15)}`],
-  ['Calliope has a song for him!', x => `${muse(x + 140, 214, '#6f9fd8', '#e0a82a', { arms: ['M-18 -128 L-40 -112 L-60 -122', 'M18 -128 L44 -140 L54 -170'], hold: [lyreBig, null] })}${tag(x + 140, 236, 'Calliope')}${cypress(x + 260, 214, 110)}`],
-  ['A tree of golden apples!', x => appleTree(x + 190, 214, 11)],
-  ['Amalthea’s feast! Figs, grapes and honey cakes!', x => `<g transform="translate(${x + 150} 214) scale(.62) translate(0 -392)">${amaltheaSvg(0, 1)}</g>`],
-];
+// The far shore. What happens there is in endings3.js, and it stays a surprise until he lands.
+const farShore = x => `${cypress(x + 150, 214, 120)}${cypress(x + 200, 214, 90)}${olive(x + 330, 214, 1.5)}`;
 function stonesScene() {
-  const at = iv.i, x = SX(at), y = iv.hop === 'land' ? 214 : stoneY(iv.line[at]), shore = SX(IV_N) + 130, [, gift] = SHORES[iv.level % SHORES.length];
+  const at = iv.i, x = SX(at), y = iv.hop === 'land' ? 214 : stoneY(iv.line[at]), shore = SX(IV_N) + 130;
   const cam = Math.max(0, Math.min(x - 330, shore + 520 - STONE_VIEW)), bx = iv.hop === 'land' ? shore + 30 : x;
   const prev = iv.hop === 'land' ? [x, stoneY(iv.line[at])] : iv.hop ? [SX(at - 1), stoneY(iv.line[at - 1])] : [bx, y];
   const camWas = iv.hop && iv.hop !== 'land' ? Math.max(0, Math.min(SX(at - 1) - 330, shore + 520 - STONE_VIEW)) : cam;
@@ -205,7 +199,7 @@ function stonesScene() {
     <g id="iv-world" style="transform:translateX(${-cam}px)">
       <path d="M-40 320 V214 H110 C128 216 126 240 134 262 L150 320 Z" fill="#c9b27c" stroke="${BEAST_INK}" stroke-width="3"/><path d="M-40 214 H110 l-8 10 l-12 -6 l-14 9 l-14 -8 l-16 8 l-14 -8 l-16 8 l-16 -8 H-40 Z" fill="#7fae55" stroke="${BEAST_INK}" stroke-width="2"/>${cypress(40, 214, 96)}
       <path d="M${shore - 50} 320 L${shore - 34} 250 C${shore - 30} 226 ${shore - 24} 214 ${shore - 4} 214 H${shore + 620} V320 Z" fill="#c9b27c" stroke="${BEAST_INK}" stroke-width="3"/><path d="M${shore - 4} 214 H${shore + 620} v10 H${shore + 20} l-10 -6 l-16 4 Z" fill="#7fae55" stroke="${BEAST_INK}" stroke-width="2"/>
-      ${gift(shore)}${stones}${sinking}
+      ${farShore(shore)}${stones}${sinking}
       <g id="iv-hopper" class="${iv.msg && !iv.msg.good && !iv.hop ? 'no-no' : ''}" style="transform:translate(${bx}px,${y}px)">${sideBeast(0, 0, .52)}</g>
     </g>
     <g class="stone-sea"><path d="M0 278 q12 -9 25 0 ${'t25 0 '.repeat(39)} V302 H0 Z" fill="#3a82b8" opacity=".85"/></g></g></svg>`;
@@ -253,12 +247,12 @@ function halfStepPiano() {
   return `<div class="iv-piano">${pianoSvg({ from, whites: Math.max(8, Math.abs(stepOf(q.to) - stepOf(q.from)) + 6), marks, letters: 'all', star: false })}<p class="note">The blue key is ${prettySym(q.from)}. A half step goes to the very next key, black or white. Tap the keys to count ${halfSteps(IVS[q.id][1])} ${q.dir > 0 ? 'up (to the right)' : 'down (to the left)'}.</p></div>`;
 }
 const ivTicks = () => `<div class="ticks">${Array.from({ length: IV_N }, (_, k) => `<span class="${iv.first[k] === true ? 'done' : iv.first[k] === false ? 'miss' : k === iv.i ? 'now' : ''}"></span>`).join('')}</div>`;
-const ivTop = () => `<header class="top"><h1>${IV_TITLE[iv.game]}</h1><div class="row-btns">${ivTicks()}<button class="ghost" data-act="iv-menu">Stop</button></div></header>`;
+const ivTop = () => `<header class="top"><h1>${iv.review ? 'Review' : IV_TITLE[iv.game]}</h1><div class="row-btns">${ivTicks()}<button class="ghost" data-act="iv-menu">Stop</button></div></header>`;
 const ivPromptRow = () => `<div class="prompt-row"><span class="prompt">${esc(ivPrompt()).replace(/\b(minor|major|perfect) \w+|octave|tritone/, '<b class="iv-word">$&</b>')}</span>${canSpeak ? `<button class="say" data-act="iv-say" aria-label="Read it aloud">${speakerIcon}</button>` : ''}</div>`;
 function renderStones() {
   const lv = STONES[iv.level], over = iv.i >= IV_N, q = over ? null : stonesAsk();
   return `${ivTop()}${stonesScene()}
-    <div class="iv-work"><div class="iv-left">${over ? `<p class="prompt center">${esc(iv.hop === 'land' ? SHORES[iv.level % SHORES.length][0] : 'One more hop to the shore!')}</p>` : ivPromptRow()}
+    <div class="iv-work"><div class="iv-left">${over ? `<p class="prompt center">${iv.hop === 'land' ? 'He made it across!' : 'One more hop to the shore!'}</p>` : ivPromptRow()}
       <div class="staff-wrap iv-staff">${stonesStaff()}</div></div>
     <div class="iv-right"><div class="feedback"><span class="${iv.msg?.good ? 'good' : 'try'}">${iv.msg ? esc(iv.msg.text) : ''}</span></div>
       ${over ? '' : `${lv.acc ? `<div class="iv-accs" role="group" aria-label="Sharp or flat">${[['b', '♭', 'flat'], ['', '♮', 'plain'], ['#', '♯', 'sharp']].map(([v, t, n]) => `<button data-act="iv-acc" data-v="${v}" aria-pressed="${iv.acc === v}" ${iv.sel == null || iv.busy ? 'disabled' : ''}><b>${t}</b><small>${n}</small></button>`).join('')}</div>` : ''}
@@ -291,6 +285,50 @@ function makeVoices(L) {
   for (let k = 0; k < IV_N; k++) { if (k > 1 && bag[k] === bag[k - 1] && bag[k] === bag[k - 2]) { const j = bag.findIndex((x, n) => n > k && x !== bag[k]); if (j > 0) [bag[k], bag[j]] = [bag[j], bag[k]]; } list.push(makeCall(bag[k], pickOne(lv.dirs), lv.together)); }
   return list;
 }
+
+/* Review (Katie, 2026-12-04): ten calls from what has already been played. Up to six are ones that were missed lately, worst first; the rest are
+   the ones not heard for the longest, and the newest. A voice going up, going down and with both notes at once are three separate things to know.
+   log: 'm3 1' => { r: the last eight first tries (1 right, 0 wrong), t: when, x: { who it was mixed up with: how often } } */
+const voiceKey = q => `${q.id} ${q.together ? 't' : q.dir}`;
+function voiceLog(q, ok, picked) {
+  const all = ivState().log = ivState().log || {}, e = all[voiceKey(q)] = all[voiceKey(q)] || { r: [], t: 0, x: {} };
+  e.r = [...e.r, ok ? 1 : 0].slice(-8); e.t = Date.now(); if (!ok) e.x[picked] = (e.x[picked] || 0) + 1;
+}
+function voiceSkills() {
+  const s = ivState(), log = s.log || {}, keys = new Map();
+  VOICES.forEach((lv, L) => { if (!lv.compare && ivStars('voices', L)) for (const id of lv.ids) for (const dir of lv.dirs) keys.set(voiceKey({ id, dir, together: lv.together }), L); });
+  for (const k of [...Object.keys(log), ...Object.keys(IVS).filter(id => s.rec[`voices-${id}`]).map(id => `${id} 1`)]) if (!keys.has(k)) keys.set(k, 0);
+  return [...keys].map(([key, L]) => {
+    const [id, d] = key.split(' '), e = log[key], old = s.rec[`voices-${id}`], last = e ? [...e.r].reverse() : [];
+    // three right in a row and it isn't tricky any more; rounds from before the log existed only have a total
+    const hard = e ? (last.length >= 3 && last.slice(0, 3).every(Boolean) ? 0 : last.reduce((t, ok, k) => t + (ok ? 0 : .75 ** k), 0)) : old && old[1] / old[0] < .8 ? 1 - old[1] / old[0] : 0;
+    return { id, dir: d === '-1' ? -1 : 1, together: d === 't', L, hard, tries: last.length, t: e?.t || 0, x: e?.x || {} };
+  });
+}
+const voiceKnown = skills => [...new Set(skills.map(k => k.id))], reviewReady = () => voiceKnown(voiceSkills()).length > 1;
+// Up to four friends to choose from: the one calling, whoever it was mixed up with before, and others about the same size
+function reviewChoices(sk, known) {
+  const near = known.filter(id => id !== sk.id).map(id => [id, Math.abs(IVS[id][1] - IVS[sk.id][1]) + Math.random() * 2.5 - (sk.x[id] ? 20 + sk.x[id] : 0)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(a => a[0]);
+  return Object.keys(IVS).filter(id => id === sk.id || near.includes(id));
+}
+function makeReview() {
+  const skills = voiceSkills(), known = voiceKnown(skills), hard = skills.filter(k => k.hard > 0).sort((a, b) => b.hard - a.hard), top = Math.max(...skills.map(k => k.L));
+  const rest = skills.filter(k => !k.hard).map(k => [k, Math.min(14, (Date.now() - k.t) / 864e5) / 3 + (k.tries < 4 ? 1 : 0) + (k.L === top ? 1 : 0) + Math.random() * 1.5]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
+  const tricky = Array.from({ length: Math.min(6, hard.length * 2) }, (_, k) => hard[k % hard.length]), fill = rest.length ? rest : skills;
+  const others = Array.from({ length: IV_N - tricky.length }, (_, k) => fill[k % fill.length]).sort(() => Math.random() - .5);
+  // begin with one that isn't tricky, then mix, without the same friend twice running when that can be helped
+  const pool = [...tricky, ...others.slice(1)].sort(() => Math.random() - .5), list = [others[0]];
+  while (pool.length) {
+    const count = {}; pool.forEach(k => { count[k.id] = (count[k.id] || 0) + 1; });
+    const ok = pool.filter(k => k.id !== list.at(-1).id), most = Math.max(...ok.map(k => count[k.id])), from = ok.length ? (most * 2 > pool.length ? ok.filter(k => count[k.id] === most) : ok) : pool;
+    list.push(from[0]); pool.splice(pool.indexOf(from[0]), 1);
+  }
+  return list.map(k => ({ ...makeCall(k.id, k.dir, k.together), ids: reviewChoices(k, known) }));
+}
+function startReview() {
+  if (!reviewReady()) return;
+  ivHush(); startVoices(null, makeReview()); window.scrollTo?.({ top: 0 });
+}
 function playCall(c, when = 0) {
   if (c.together) { tone(midiOf(c.a), when, 1.8, .5); tone(midiOf(c.b), when, 1.8, .5); return 2; }
   tone(midiOf(c.a), when, .85); tone(midiOf(c.b), when + .85, 1.3); return 2.3;
@@ -303,15 +341,15 @@ function callNow() {
   const glow = (k, at, ms) => { ivCalls.push(setTimeout(() => document.getElementById(`door-${k}`)?.classList.add('calling'), at * 1000), setTimeout(() => document.getElementById(`door-${k}`)?.classList.remove('calling'), at * 1000 + ms)); };
   if (iv.q.compare) { playCall(iv.q.calls[0], 0); glow(0, 0, 2000); playCall(iv.q.calls[1], 2.6); glow(1, 2.6, 2000); } else { playCall(iv.q); glow(0, 0, 2000); }
 }
-function startVoices(L) {
-  iv = { game: 'voices', level: L, phase: 'play', list: makeVoices(L), i: 0, first: [], found: [], out: [], msg: null };
+function startVoices(L, review) {
+  iv = { game: 'voices', level: L, review: !!review, phase: 'play', list: review || makeVoices(L), i: 0, first: [], found: [], out: [], msg: null };
   iv.q = iv.list[0]; render(); ivSayPrompt(true);
   clearTimeout(ivTimer); ivTimer = setTimeout(callNow, state.autoSpeak ? 2600 : 500);
 }
 function voiceGuess(v) {
   if (!iv || iv.right != null) return;
   const q = iv.q, ok = q.compare ? +v === q.big : v === q.id, answer = q.compare ? q.calls[q.big].id : q.id;
-  if (iv.first[iv.i] == null) { iv.first[iv.i] = ok; for (const id of q.compare ? [] : [q.id]) ivRecord('voices', id, ok); save(); }
+  if (iv.first[iv.i] == null) { iv.first[iv.i] = ok; for (const id of q.compare ? [] : [q.id]) { ivRecord('voices', id, ok); voiceLog(q, ok, v); } save(); }
   ivHush();
   if (ok) {
     iv.right = v; if (!iv.found.includes(answer)) iv.found.push(answer);
@@ -321,12 +359,12 @@ function voiceGuess(v) {
     return;
   }
   iv.out.push(v);
-  const choices = q.compare ? 2 : VOICES[iv.level].ids.length;
+  const choices = q.compare ? 2 : voiceIds().length;
   // one left to choose from, or two misses: the friend steps out, and calls again later in the round
   if (iv.out.length >= Math.min(2, choices - 1)) {
     iv.right = q.compare ? q.big : q.id; iv.shown = true;
     iv.msg = q.compare ? { text: `It was the ${q.big ? 'second' : 'first'} one, ${FRIENDS[answer].who}. Listen to both again.` } : { text: `It was ${FRIENDS[q.id].who}: ${ivThe(q.id)}. ${capital(FRIENDS[q.id].who)} will call again soon.` };
-    const later = iv.i + 3; if (!q.compare && later < IV_N && iv.list[later].id !== q.id) iv.list[later] = makeCall(q.id, q.dir, q.together);
+    const later = iv.i + 3; if (!q.compare && later < IV_N && iv.list[later].id !== q.id) iv.list[later] = { ...makeCall(q.id, q.dir, q.together), ids: q.ids };
     render();
     if (q.compare) { ivCalls.push(setTimeout(() => callNow(), 700)); } else ivCalls.push(setTimeout(() => iv?.phase === 'play' && playCall(q), 700));
     return;
@@ -338,11 +376,11 @@ function voiceGuess(v) {
   ivCalls.push(setTimeout(() => { if (iv?.phase !== 'play') return; if (q.together) { tone(midiOf(q.a), 0, 1.6, .5); tone(mine, 0, 1.6, .5); } else { tone(midiOf(q.a), 0, .7); tone(mine, .7, 1.1); } document.getElementById(`pick-${v}`)?.classList.add('sounding'); }, 600),
     setTimeout(() => { document.getElementById(`pick-${v}`)?.classList.remove('sounding'); callNow(); }, 3000));
 }
-const lvDirs = () => VOICES[iv.level].dirs.length > 1;
+const lvDirs = () => iv.review ? !iv.q.together : VOICES[iv.level].dirs.length > 1, voiceIds = () => iv.q.ids || VOICES[iv.level].ids;
 function voiceNext() {
   if (iv?.right == null) return;
   ivHush(); iv.i++; iv.out = []; iv.right = null; iv.shown = false; iv.msg = null;
-  if (iv.i >= IV_N) { ivFinish(); return; }
+  if (iv.i >= IV_N) { startStoneEnd(); return; }
   iv.q = iv.list[iv.i]; render(); ivCalls.push(setTimeout(callNow, 600));
 }
 const heldFire = `<path d="M-3 34 L2 -22" stroke-width="10"/><path d="M-3 34 L2 -22" stroke="#8a5a2b" stroke-width="6"/><path d="M-10 -20 H14 L9 -34 H-5 Z" fill="#6a5f66"/><path class="flame" d="M2 -32 C-18 -42 -12 -62 2 -84 C8 -68 20 -62 16 -46 C14 -36 8 -32 2 -32 Z" fill="#f58a2a"/><path class="flame" d="M2 -34 C-6 -42 -4 -54 3 -66 C8 -54 12 -44 2 -34 Z" fill="#f7d14a" stroke="none"/>`;
@@ -363,10 +401,10 @@ function voicesScene() {
     <g id="iv-dark"><rect width="1000" height="300" fill="url(#ivDark)"/></g>${doors}${sideBeast(236, 258, 1.02, { pose: open && !iv.shown ? 'up' : 'show', hold: heldFire })}</g></svg>`;
 }
 function renderVoices() {
-  const q = iv.q, lv = VOICES[iv.level], open = iv.right != null;
+  const q = iv.q, ids = q.compare ? [] : voiceIds(), open = iv.right != null;
   const mark = v => `${iv.out.includes(String(v)) ? 'no' : ''} ${open && String(iv.right) === String(v) ? 'ok' : ''}`;
   const cards = q.compare ? `<div class="iv-cards two">${['The first one', 'The second one'].map((t, k) => `<button class="iv-card ${mark(k)}" data-act="iv-guess" data-v="${k}" ${open || iv.out.includes(String(k)) ? 'disabled' : ''}><b class="door-no">${k + 1}</b><strong>${t}</strong></button>`).join('')}</div>`
-    : `<div class="iv-cards n${lv.ids.length}">${lv.ids.map(id => `<button id="pick-${id}" class="iv-card ${mark(id)}" data-act="iv-guess" data-v="${id}" ${open || iv.out.includes(id) ? 'disabled' : ''}>${friendCard(id)}<strong>${capital(ivName(id))}</strong><small>${esc(FRIENDS[id].who)}</small></button>`).join('')}</div>`;
+    : `<div class="iv-cards n${ids.length}">${ids.map(id => `<button id="pick-${id}" class="iv-card ${mark(id)}" data-act="iv-guess" data-v="${id}" ${open || iv.out.includes(id) ? 'disabled' : ''}>${friendCard(id)}<strong>${capital(ivName(id))}</strong><small>${esc(FRIENDS[id].who)}</small></button>`).join('')}</div>`;
   const c = q.compare ? q.calls[q.big] : q, staff = open && !q.compare ? `<div class="staff-wrap iv-mini">${staffSvg({ clef: 't', S: 13, width: 250, even: true, items: [c.a, c.b].map(p => ({ p, d: 'w', acc: parseP(p).acc || undefined })), extra: ({ x, Y, S, yTop, staffH }) => [c.a, c.b].map((p, k) => `<text class="map-l" x="${x[k]}" y="${Math.max(yTop + staffH, Y(stepOf(p))) + S * 2.1}" text-anchor="middle" font-size="${S * 1.3}">${prettySym(p)}</text>`).join('') })}</div>` : '';
   return `${ivTop()}${voicesScene()}${open ? '' : ivPromptRow()}
     <div class="feedback iv-say-line"><span class="${iv.msg?.good ? 'good big' : iv.shown ? 'how' : 'try'}">${iv.msg ? esc(iv.msg.text) : ''}</span></div>
@@ -400,42 +438,40 @@ function renderMeet() {
 /* ---------- the level menu, the end of a round, and the home screen ---------- */
 const stars3 = n => `<span class="stars3">${[1, 2, 3].map(k => starSvg(n >= k)).join('')}</span>`;
 function renderIvMenu() {
-  const g = iv.game, now = ivNow(g), s = ivState();
-  return `<header class="top"><h1>${IV_TITLE[g]}</h1><button class="ghost" data-act="home">Home</button></header>
+  const g = iv.game, now = ivNow(g), s = ivState(), rev = g === 'voices' && reviewReady();
+  return `<header class="top"><h1>${IV_TITLE[g]}</h1><div class="row-btns">${g === 'voices' ? `<button class="start iv-review" data-act="iv-review" ${rev ? '' : 'disabled'}>Review</button>` : ''}<button class="ghost" data-act="home">Home</button></div></header>
     <div class="iv-hero">${g === 'stones' ? `<svg class="voyage" viewBox="0 0 400 190">${stoneMenuPic()}</svg><p class="lesson">Note Beast wants to cross the sea. Place the right note, and a stone will rise for him to hop on!</p>` : `<svg class="voyage" viewBox="0 0 400 190">${voiceMenuPic()}</svg><p class="lesson">Note Beast’s friends are lost in the dark Labyrinth. Listen to their voices and find them all!</p>`}</div>
     ${g === 'stones' ? `<div class="row-btns"><span>Clef</span><div class="seg">${[['both', 'Take turns'], ['t', 'Treble'], ['b', 'Bass']].map(([v, t]) => `<button data-act="iv-clef" data-v="${v}" aria-pressed="${(s.clef || 'both') === v}">${t}</button>`).join('')}</div></div>` : ''}
     <div class="iv-levels">${IV_LEVELS[g].map((lv, L) => { const open = ivOpen(g, L); return `<button class="iv-level ${L === now && open ? 'now' : ''}" data-act="iv-level" data-l="${L}" ${open ? '' : 'disabled'}><b>${L + 1}</b><span>${esc(lv.name)}</span>${open ? stars3(ivStars(g, L)) : '<span class="locked">Locked</span>'}</button>`; }).join('')}</div>
-    <p class="note">Get ${IV_PASS} of ${IV_N} right on the first try to open the next level.</p>`;
+    <p class="note">Get ${IV_PASS} of ${IV_N} right on the first try to open the next level.${g === 'voices' ? (rev ? ' Review mixes the voices that were tricky with others you know.' : ' Review opens after you play level 2.') : ''}</p>`;
 }
 const stoneMenuPic = () => `<rect width="400" height="190" rx="10" fill="#bfe0f5"/><rect y="140" width="400" height="50" fill="#4f97c9"/>${[[70, 118, 'C4'], [180, 96, 'D4'], [290, 60, 'F4']].map(([x, y, p]) => stoneCol(x, y, p).replace(/330/g, '186')).join('')}<g>${sideBeast(180, 96, .42)}</g>`;
 const voiceMenuPic = () => `<rect width="400" height="190" rx="10" fill="#3a3046"/>${Array.from({ length: 18 }, (_, k) => `<rect x="${(k % 6) * 70 - (Math.floor(k / 6) % 2 ? 35 : 0)}" y="${Math.floor(k / 6) * 48}" width="70" height="48" fill="#4f445c" stroke="#3a3046" stroke-width="3"/>`).join('')}<path d="M230 166 V80 C230 24 350 24 350 80 V166 Z" fill="#150f1c" stroke="#8f8398" stroke-width="9"/><ellipse cx="276" cy="96" rx="9" ry="11" fill="#f7e27a"/><ellipse cx="306" cy="96" rx="9" ry="11" fill="#f7e27a"/><circle cx="273" cy="97" r="4" fill="#150f1c"/><circle cx="303" cy="97" r="4" fill="#150f1c"/><rect y="164" width="400" height="26" fill="#2c2438"/>${sideBeast(110, 170, .72, { pose: 'show', hold: heldFire })}`;
 function ivFinish() {
-  const right = iv.first.filter(Boolean).length, stars = right === IV_N ? 3 : right >= IV_PASS ? 2 : 1, s = ivState()[iv.game], was = s[iv.level] || 0;
-  iv.phase = 'done'; iv.right10 = right; iv.stars = stars; iv.opened = stars >= 2 && was < 2 && iv.level + 1 < IV_LEVELS[iv.game].length && !ivState().openAll;
-  s[iv.level] = Math.max(was, stars); state.total = (state.total || 0) + IV_N; save(); render(); window.scrollTo?.({ top: 0 });
+  const right = iv.first.filter(Boolean).length, stars = right === IV_N ? 3 : right >= IV_PASS ? 2 : 1, s = ivState()[iv.game], was = iv.review ? 3 : s[iv.level] || 0;
+  iv.phase = 'done'; iv.scored = true; iv.right10 = right; iv.stars = stars; iv.opened = stars >= 2 && was < 2 && iv.level + 1 < IV_LEVELS[iv.game].length && !ivState().openAll;
+  if (!iv.review) s[iv.level] = Math.max(was, stars);
+  state.total = (state.total || 0) + IV_N; save(); render(); window.scrollTo?.({ top: 0 });
   if (stars >= 2) setTimeout(() => iv?.phase === 'done' && confetti(), 100);
   if (iv.game === 'voices') grunt('happy', .2);
 }
-// Out of the Labyrinth and into the sunshine, with everyone he found
-function partyScene() {
-  const f = iv.found, n = f.length, rows = n > 6 ? 2 : 1, per = Math.ceil(n / rows), w = Math.min(170, 730 / Math.max(1, per) - 6);  // a big crowd stands in two rows
-  return `<svg class="voyage iv-scene" viewBox="0 0 1000 300" role="img" aria-label="Note Beast and the friends he found, outside in the sunshine"><defs><clipPath id="ivClip3"><rect width="1000" height="300" rx="10"/></clipPath></defs><g clip-path="url(#ivClip3)"><rect width="1000" height="300" fill="#a9d9f5"/><circle cx="900" cy="54" r="32" fill="#f7d14a" stroke="#d9a43a" stroke-width="3"/>${jcloud(420, 16, 1.1)}${jcloud(700, 34, .8)}<path d="M0 236 C200 206 400 226 600 212 C760 202 900 222 1000 210 V300 H0 Z" fill="#8fbf62" stroke="${BEAST_INK}" stroke-width="3"/>
-    <path d="M-10 262 V70 H130 V262 Z" fill="#8f8398" stroke="${BEAST_INK}" stroke-width="3"/><path d="M14 262 V130 C14 84 106 84 106 130 V262 Z" fill="#241a2e" stroke="${BEAST_INK}" stroke-width="3"/><path d="M-10 70 l20 -26 h24 l10 14 h26 l12 -18 h24 l24 30 Z" fill="#9f93a8" stroke="${BEAST_INK}" stroke-width="3"/>
-    ${sideBeast(190, 272, .9, { pose: 'up' })}${f.map((id, k) => `<g class="iv-party" style="animation-delay:-${k * .23}s">${rows === 1 ? friendIn(id, 256 + k * (730 / n), 110, w, 158) : friendIn(id, 250 + (k % per) * (720 / per) + (k < per ? 34 : -10), k < per ? 122 : 186, w * .94, 104)}</g>`).join('')}</g></svg>`;
+// After a review: which friends to listen for next time
+function reviewNews() {
+  const who = [...new Set(iv.list.filter((q, k) => !iv.first[k]).map(q => FRIENDS[q.id].who))];
+  return who.length ? `Still a little tricky: ${who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who.at(-1)}` : who[0]}. Listen for ${who.length > 1 ? 'them' : 'that voice'} in your next Review!` : 'You knew every single voice!';
 }
 function renderIvDone() {
   const g = iv.game, last = iv.level + 1 >= IV_LEVELS[g].length, pass = iv.stars >= 2;
-  return `<header class="top"><h1>${IV_TITLE[g]}</h1><button class="ghost" data-act="iv-menu">All levels</button></header><div id="confetti" class="confetti" aria-hidden="true"></div><span class="iv-done" hidden></span>
-    ${g === 'voices' ? partyScene() : `${shoreScene()}<div class="iv-tune"><div class="prompt-row"><span class="prompt">You made a tune!</span><button class="ghost" data-act="iv-tune">Hear your tune</button></div>${tuneStaff()}</div>`}
+  return `<header class="top"><h1>${iv.review ? 'Review' : IV_TITLE[g]}</h1><button class="ghost" data-act="iv-menu">All levels</button></header><div id="confetti" class="confetti" aria-hidden="true"></div><span class="iv-done" hidden></span>
+    ${g === 'voices' ? `${stoneEndSvg(iv.end, true)}<div class="next-row"><button class="ghost" data-act="se-again">Watch the story again</button></div>` : `${stoneEndSvg(iv.end, true)}<div class="iv-tune"><div class="prompt-row"><span class="prompt">You made a tune!</span><button class="ghost" data-act="iv-tune">Hear your tune</button><button class="ghost" data-act="se-again">Watch the story again</button></div>${tuneStaff()}</div>`}
     <div class="iv-result"><div class="stars3 big">${[1, 2, 3].map(k => starSvg(iv.stars >= k)).join('')}</div><p class="prompt">${iv.right10} of ${IV_N} right on the first try!</p>
-    <p class="lesson">${g === 'voices' && iv.found.length ? 'Everyone is out in the sunshine again. ' : ''}${iv.opened ? `You opened level ${iv.level + 2}: ${esc(IV_LEVELS[g][iv.level + 1].name)}!` : pass ? '' : `Get ${IV_PASS} right on the first try to open the next level.`}</p>
-    <div class="next-row">${pass && !last ? `<button class="start" data-act="iv-level" data-l="${iv.level + 1}">Next level</button><button class="ghost" data-act="iv-play" data-l="${iv.level}">Play this one again</button>` : `<button class="start" data-act="iv-play" data-l="${iv.level}">Play again</button>`}</div></div>`;
+    <p class="lesson">${g === 'voices' && iv.found.length ? 'Everyone is out of the Labyrinth! ' : ''}${iv.review ? esc(reviewNews()) : iv.opened ? `You opened level ${iv.level + 2}: ${esc(IV_LEVELS[g][iv.level + 1].name)}!` : pass ? '' : `Get ${IV_PASS} right on the first try to open the next level.`}</p>
+    <div class="next-row">${iv.review ? '<button class="start" data-act="iv-review">Review again</button>' : pass && !last ? `<button class="start" data-act="iv-level" data-l="${iv.level + 1}">Next level</button><button class="ghost" data-act="iv-play" data-l="${iv.level}">Play this one again</button>` : `<button class="start" data-act="iv-play" data-l="${iv.level}">Play again</button>`}</div></div>`;
 }
-const shoreScene = () => { iv.hop = 'land'; iv.msg = null; const s = stonesScene(); iv.hop = false; iv.anim = null; return s; };
 const tuneStaff = () => `<div class="staff-wrap iv-tune-staff">${staffSvg({ clef: iv.clef, S: 15, width: 760, even: true, items: iv.line.map((p, k) => ({ p, d: 'w', acc: shownAcc(iv.line, k) || undefined, cls: `tune-${k}` })) })}</div>`;
 function playTune() { playSeq(iv.line.map((p, k) => ({ midi: midiOf(p), beats: k === IV_N ? 2 : 1 })), 130, k => { document.querySelectorAll('.iv-tune-staff .n-head').forEach(e => e.classList.toggle('now', e.classList.contains(`tune-${k}`))); }); }
 
-const renderIv = () => iv.phase === 'menu' ? renderIvMenu() : iv.phase === 'meet' ? renderMeet() : iv.phase === 'done' ? renderIvDone() : iv.game === 'stones' ? renderStones() : renderVoices();
+const renderIv = () => iv.phase === 'menu' ? renderIvMenu() : iv.phase === 'meet' ? renderMeet() : iv.phase === 'ending' ? renderStoneEnd() : iv.phase === 'done' ? renderIvDone() : iv.game === 'stones' ? renderStones() : renderVoices();
 // After the page is drawn: the hop itself
 function ivAfter() {
   const a = iv?.anim, el = document.getElementById('iv-hopper'), world = document.getElementById('iv-world');
@@ -445,8 +481,8 @@ function ivAfter() {
   el.animate([{ transform: t(x0, y0) }, { transform: t(x0, y0), offset: .4, easing: 'cubic-bezier(.2,.6,.6,1)' }, { transform: t((x0 + x1) / 2, Math.max(98, top)), offset: .7, easing: 'cubic-bezier(.4,0,.8,.4)' }, { transform: t(x1, y1) }], { duration: 1150, fill: 'backwards' });
   if (a.cam !== a.camWas) world.animate([{ transform: `translateX(${-a.camWas}px)` }, { transform: `translateX(${-a.camWas}px)`, offset: .4 }, { transform: `translateX(${-a.cam}px)` }], { duration: 1250, easing: 'ease-in-out', fill: 'backwards' });
 }
-function ivLeave() { clearTimeout(ivTimer); ivHush(); iv = null; }
-function openIv(game) { clearTimeout(ivTimer); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
+function ivLeave() { clearTimeout(ivTimer); seStop(); ivHush(); iv = null; }
+function openIv(game) { clearTimeout(ivTimer); seStop(); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
 const ivHomeCards = () => [['stones', 'Place the next note: a 2nd up, a 3rd down, and farther. Each right note raises a stone for Note Beast to hop on.'], ['voices', 'Note Beast’s friends are lost in the dark. Listen to the two notes each one sings, and name the interval to find them.']].map(([g, t]) => { const L = ivNow(g); return `<section class="challenge-card"><div><h2>${IV_TITLE[g]}</h2><p class="note">${t} Level ${L + 1}: ${esc(IV_LEVELS[g][L].name)}.</p></div><button class="start" data-act="iv-open" data-v="${g}">Go</button></section>`; }).join('');
 // The grown-ups page: which intervals are solid, and a switch that opens every level
 function ivParentHtml() {
@@ -463,6 +499,7 @@ window.addEventListener('DOMContentLoaded', () => Object.assign(ACTIONS, {
   'iv-play'(d) { ivHush(); (iv.game === 'stones' ? startStones : startVoices)(+d.l); window.scrollTo?.({ top: 0 }); },
   'iv-clef'(d) { ivState().clef = d.v; save(); render(); },
   'iv-openall'(d) { ivState().openAll = d.v === '1'; save(); render(); },
+  'iv-review'() { startReview(); },
   'iv-check'() { stoneCheck(); },
   'iv-help'() { iv.help = true; render(); },
   'iv-acc'(d) { if (iv.sel == null || iv.busy) return; iv.acc = d.v; document.getElementById('placed').innerHTML = placedStone(); tone(midiOf(selPitch()), 0, .5, .5); ivAccButtons(); },

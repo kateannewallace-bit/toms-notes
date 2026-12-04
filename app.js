@@ -2010,7 +2010,7 @@ function render(shake) {
   document.body.classList.toggle('song-mode', screen === 'song');
   document.body.classList.toggle('game-mode', screen === 'challenge');
   document.body.classList.toggle('flash-mode', screen === 'flash');
-  document.body.classList.toggle('iv-mode', screen === 'iv' && (iv.phase === 'play' || iv.phase === 'done'));
+  document.body.classList.toggle('iv-mode', screen === 'iv' && ['play', 'ending', 'done'].includes(iv.phase));
   app.classList.toggle('home-screen', !['play','done','parent','song','map','challenge','who','stories','story','walk','flashmenu','flash','speed','iv'].includes(screen));  // the Greek key border (Katie, 2026-11-28)
   app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : screen === 'iv' ? renderIv() : renderHome();
   if (screen === 'iv') ivAfter(); else if (iv) ivLeave();
