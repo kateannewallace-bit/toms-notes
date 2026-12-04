@@ -171,34 +171,7 @@ const dragon = (x, y) => jg(x, y, .78, `
     <ellipse cx="-30" cy="-8" rx="7" ry="5" fill="#f3c94a"/><path d="M-30 -12 V-4" stroke-width="2.5"/>
     <path d="M-42 -14 L-20 -18" stroke-width="3.5"/><circle cx="-88" cy="-6" r="1.6" fill="${BEAST_INK}" stroke="none"/></g>`, 'dragon');
 const pythia = (x, y) => `${tripod(x, y, 1.2)}${person(x, y - 52, { robe: '#efe0f5', hair: '#3b2a1d', longHair: true, hat: wreath(), arms: 'up', s: .9, hold: `<path d="M0 0 L8 -22" stroke="#4f8a3a" stroke-width="3"/><path d="M4 -10 l6 -2 M6 -16 l6 -2" stroke="#4f8a3a" stroke-width="3"/>` })}`;
-JOURNEYS.delphi = {
-  intro: 'Note Beast must climb Mount Parnassus, past Python the dragon, to visit the oracle at Delphi.',
-  title: 'Note Beast Climbs Mount Parnassus', aria: 'Note Beast climbing Mount Parnassus to the oracle at Delphi',
-  sky: ['#9fd0f2', '#f6efd9'], sight: 'Delphi is in sight!', done: 'Note Beast reached the oracle at Delphi!', walker: true, rise: DELPHI_RISE,
-  // the sun (Apollo's) and the twin peaks of Parnassus far away, staying put while the path climbs
-  back: () => `<g class="sun"><circle cx="880" cy="56" r="30" fill="#f7d14a" stroke="#e0a82a" stroke-width="3"/>${Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<path d="M${880 + Math.cos(a) * 38} ${56 + Math.sin(a) * 38} L${880 + Math.cos(a) * 50} ${56 + Math.sin(a) * 50}" stroke="#e0a82a" stroke-width="4" stroke-linecap="round"/>`; }).join('')}</g>
-    <path d="M380 300 L560 70 L620 120 L700 50 L900 300 Z" fill="#b9c4d8" stroke="#8e9ab0" stroke-width="3"/><path d="M540 96 L560 70 L580 94 Z M684 70 L700 50 L716 72 Z" fill="#fff"/>`,
-  world: () => {
-    const R = DELPHI_RISE, at = (x, dy = 0) => on(R, x, dy);
-    return `${jcloud(300, 40)}${jcloud(1500, 20 - R * .35, .8)}${jcloud(2600, 30 - R * .7)}${jcloud(3500, 10 - R)}
-      ${groundSvg(R, '#c7b38a', '#8c7a55')}
-      ${olive(120, at(120))}${olive(560, at(560), .9)}${sheep(700, at(700))}${cypress(840, at(840))}
-      ${person(1000, at(1000), { robe: '#fff', hat: wreath(), arms: 'up', hold: '' })}${person(1060, at(1060), { robe: '#f6e7c8', longHair: true, hat: wreath(), arms: 'offer', hold: lyre(0, 0, .5) })}
-      ${laurelBush(1220, at(1220))}${rock(1330, at(1330))}
-      ${rock(1600, at(1600), 2.4, '#8f877a')}${dragon(1620, at(1620, -4))}${tag(1600, at(1600, 24), 'Python the dragon')}
-      ${cypress(1820, at(1820), 90)}${templePic(2060, at(2060), .55, '#e9d6b0')}<text x="2060" y="${at(2060, 24)}" text-anchor="middle" class="place-name small">Castalian Spring</text>
-      <path d="M2000 ${at(2000, -6)} q30 -6 60 0 q30 6 60 0" fill="none" stroke="#5aa0e0" stroke-width="5"/>
-      ${person(2300, at(2300), { robe: '#fff', beard: '#8a8a8a', hat: wreath(), arms: 'side', hold: staffOf('', 60) })}${laurelBush(2420, at(2420), .9)}
-      ${vapor(2560, at(2560))}${tripod(2700, at(2700))}${vapor(2840, at(2840), .8)}${columnPic(2960, at(2960))}${columnPic(3010, at(3010), 70, true)}
-      ${person(3120, at(3120), { robe: '#efe0f5', longHair: true, hat: wreath(), arms: 'up' })}${laurelBush(3240, at(3240))}
-      <g transform="translate(3850 ${at(3850)})">${templePic(0, 0, 1.6, '#f3ecd9')}<text x="0" y="-148" text-anchor="middle" class="place-name">Delphi</text></g>`;
-  },
-  traveler: () => walkerSvg(),
-  arrival: () => `${vapor(850, GROUND)}${pythia(850, GROUND)}${tag(850, GROUND + 20, 'The Pythia, the oracle')}
-    ${person(700, GROUND, { robe: '#fff', hat: wreath(), arms: 'up' })}${person(760, GROUND, { robe: '#fff', beard: '#8a8a8a', hat: wreath(), arms: 'up' })}${person(950, GROUND, { robe: '#f6e7c8', longHair: true, hat: wreath(), arms: 'up' })}
-    ${petalsSvg(['#4f8a3a', '#f3c94a', '#8fae55'])}${bubbleSvg('You know your notes!', 810, 250)}`,
-  step: () => footsteps(),
-};
+JOURNEYS.delphi = {};  // its place in the list; the journey is in journeys4.js
 
 /* ========== Mount Olympus: welcomed by the gods ========== */
 const OLY_RISE = 430;
@@ -353,7 +326,7 @@ function throwBoulder() {
 }
 
 /* ========== Pegasus: flying to a party with the Chimera ========== */
-function pegasusSvg() {
+function pegasusSvg(rider = true) {
   const ink = BEAST_INK, white = '#f7f5ef', fur = BEAST_FUR, dark = BEAST_DARK;
   return `<g stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <g class="wing far-wing"><path d="M300 150 C270 90 230 60 180 50 C200 74 196 86 214 96 C196 100 204 114 222 118 C210 126 226 140 250 146 Z" fill="#e9e6dc"/></g>
@@ -365,7 +338,7 @@ function pegasusSvg() {
     <path d="M404 100 C410 86 430 84 444 98 L460 118 C464 128 454 134 446 130 L428 122 Z" fill="${white}"/>
     <path d="M414 92 L416 76 L426 90 Z" fill="${white}"/><circle cx="432" cy="104" r="3" fill="${ink}"/>
     <path d="M404 100 C392 110 382 130 372 150 C378 132 380 118 396 98 Z" fill="#e6d7a8"/>
-    ${riderBeast(318, 160, .92)}
+    ${rider ? riderBeast(318, 160, .92) : ""}
     <g class="wing near-wing"><path d="M310 158 C300 96 270 56 220 36 C236 64 230 76 248 90 C228 92 236 108 254 112 C240 118 254 134 278 140 Z" fill="#fff"/><path d="M262 80 L290 120 M248 100 L284 136" fill="none" stroke="#c9c4b4" stroke-width="2"/></g>
   </g>`;
 }
@@ -466,40 +439,7 @@ const shellThrone = (x, y, s = 1) => jg(x, y, s, `<path d="M-30 0 L-26 -46 L26 -
   ${[-36, -24, -12, 0, 12, 24, 36].map(k => `<path d="M0 -52 L${k} -140" stroke="#d9b48a" stroke-width="3"/>`).join('')}
   <path d="M-46 -48 C-58 -110 -20 -150 0 -150 C20 -150 58 -110 46 -48" fill="none" stroke-width="3"/><circle cx="0" cy="-150" r="6" fill="#fff"/>
   <rect x="-40" y="-52" width="80" height="10" rx="4" fill="#7fc4c8"/>`);
-JOURNEYS.poseidon = {
-  intro: 'Note Beast must walk down to the bottom of the sea to visit Poseidon’s palace.',
-  title: 'Note Beast Dives Down to Poseidon', aria: 'Note Beast walking down the sea floor to Poseidon’s palace',
-  sky: ['#4fa6d4', '#123e66'], sight: 'Poseidon’s palace is in sight!', done: 'Note Beast visited Poseidon’s palace!', walker: true, rise: SEA_DROP,
-  back: () => `<g class="rays">${[120, 330, 560, 780].map(x => `<path d="M${x} 0 L${x + 60} 0 L${x + 160} 300 L${x + 80} 300 Z" fill="#fff" fill-opacity=".08"/>`).join('')}</g>`,
-  world: () => {
-    const R = SEA_DROP, at = (x, dy = 0) => on(R, x, dy);
-    return `<rect x="-300" y="-60" width="${WORLD_W + 600}" height="40" fill="#bfe3f3" fill-opacity=".6"/>
-      ${groundSvg(R, '#e3cf9c', '#b39e6a')}
-      ${seaweed(100, at(100))}${seaweed(140, at(140), 50, '#5aa05a')}${fish(260, 120)}${fish(300, 140, .8, '#f3c94a')}${fish(330, 110, .7)}
-      ${crab(520, at(520))}${coral(680, at(680))}${seaweed(760, at(760), 90)}${jelly(860, 90)}
-      ${merfolk(1000, at(1000, -100), { long: true, hair: '#7a4a2a', tail: '#5aa0e0', top: '#f2d2b0' })}${merfolk(1080, at(1080, -70), { long: true, hair: '#e0b34a', tail: '#9b6bd1', top: '#f2d2b0' })}
-      ${seahorse(1240, at(1240, -40))}${coral(1340, at(1340), '#f3a33a')}${seaweed(1420, at(1420))}${turtle(1560, at(1560, -130))}
-      ${fish(1700, at(1700, -150), 1, '#5aa0e0', true)}${fish(1740, at(1740, -160), .8, '#5aa0e0', true)}${fish(1730, at(1730, -130), .9, '#5aa0e0', true)}
-      ${octopus(1900, at(1900))}${coral(2040, at(2040))}${seaweed(2120, at(2120), 80)}
-      ${merfolk(2300, at(2300, -80), { s: 1.3, hair: '#4a6a7a', beard: true, tail: '#2f7a6a', hold: conchShell, cls: 'bob-slow triton' })}<text x="2300" y="${at(2300, 6)}" text-anchor="middle" class="place-name small light">Triton</text>
-      ${jelly(2500, at(2500, -170))}${crab(2620, at(2620))}${seahorse(2740, at(2740, -50))}${coral(2850, at(2850), '#e0607a')}
-      ${merfolk(3000, at(3000, -90), { long: true, hair: '#3b2a1d', tail: '#e0607a', top: '#f2d2b0' })}${seaweed(3100, at(3100))}${fish(3200, at(3200, -140), 1, '#f3c94a')}
-      <g transform="translate(3840 ${at(3840)})" stroke="${BEAST_INK}" stroke-width="2.5"><path d="M-150 0 L-150 -100 C-100 -170 100 -170 150 -100 L150 0 Z" fill="#cfe9ec"/>${[-110, -60, 60, 110].map(x => `<path d="M${x} 0 V-96" stroke="#e7a0a8" stroke-width="12"/>`).join('')}<path d="M-30 0 L-30 -60 C-30 -86 30 -86 30 -60 L30 0 Z" fill="#2a5a7a"/><path d="M0 -150 C-20 -150 -26 -176 0 -186 C26 -176 20 -150 0 -150 Z" fill="#f2d2b0"/>
-        </g>${shellThrone(3770, at(3770), 1.35)}${shellThrone(3900, at(3900), 1.25)}${seahorse(3690, at(3690, -60))}${seahorse(3990, at(3990, -70))}`;
-  },
-  traveler: () => walkerSvg(),
-  front: () => `<g class="bubbles">${[0, 1, 2, 3, 4].map(k => `<circle cx="${388 + (k % 2) * 8}" cy="${100 - k * 4}" r="${3 + k % 3}" fill="none" stroke="#e8f6fb" stroke-width="2" style="animation-delay:${k * .5}s"/>`).join('')}</g>`,
-  // the court of Poseidon (Katie, 2026-11-28: as grand as the court of Hades): Poseidon and Amphitrite on great scallop-shell thrones,
-  // Triton blowing his conch, seahorses and fish all around
-  arrival: () => `${seated(770, GROUND, { s: 1.35, robe: '#2f7a6a', trim: '#f3c94a', hair: '#e6e6e6', beard: '#e6e6e6', hat: crown('#f3c94a'), hold: staffOf(tridentTop(), 64, '#c9a14a') })}
-    ${seated(900, GROUND, { s: 1.25, robe: '#9fd6c6', trim: '#f2d2b0', hair: '#e0b34a', longHair: true, hat: crown('#f2d2b0') + '<circle cx="0" cy="-86" r="3.5" fill="#fff"/>', hold: '<path d="M0 -10 L3 -3 L10 -3 L4 2 L6 9 L0 5 L-6 9 L-4 2 L-10 -3 L-3 -3 Z" fill="#f08a3c"/>' })}
-    ${merfolk(650, GROUND - 70, { s: 1.4, hair: '#4a6a7a', beard: true, tail: '#2f7a6a', hold: conchShell, cls: 'athenian' })}
-    ${tag(650, GROUND + 20, 'Triton', true)}${tag(770, GROUND + 20, 'Poseidon', true)}${tag(900, GROUND + 20, 'Amphitrite', true)}
-    ${fish(700, 90, 1.2, '#f3c94a')}${fish(990, 120, 1, '#f3a33a', true)}${fish(960, 150, .8, '#5aa0e0', true)}
-    ${petalsSvg(['#e8f6fb', '#bfe3f3', '#fff'])}${bubbleSvg('Welcome to my palace!', 800, 270)}`,
-  arrive: () => { if (!hearing()) conch(.2); },
-  step: () => blub(),
-};
+JOURNEYS.poseidon = {};  // its place in the list; the journey is in journeys4.js
 
 /* ========== Into the Underworld, to free Pirithous ========== */
 const UNDER_DROP = -300, STYX_A = 1250, STYX_B = 1800, PHLEG_A = 2700, PHLEG_B = 2840;  // the Styx, and the fiery Phlegethon he hops over
@@ -562,7 +502,7 @@ function phlegethon(at) {
     <g class="lava-glow">${flames}</g>
     ${tag((PHLEG_A + PHLEG_B) / 2, at((PHLEG_A + PHLEG_B) / 2, 70), 'Phlegethon, the river of fire', true)}`;
 }
-function ferrySvg() {
+function ferrySvg(rider = true) {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK;
   return `<g transform="translate(0 46)" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     ${boatBack('#3a3340', '#1d1822')}<path d="M232 52 L214 250" stroke="#5b3922" stroke-width="5"/>
@@ -572,7 +512,7 @@ function ferrySvg() {
     <circle cx="256" cy="80" r="12" fill="#cfc6b8"/><path d="M246 84 C246 100 266 100 266 84 C262 90 250 90 246 84 Z" fill="#eee"/>
     <circle cx="252" cy="78" r="1.8" fill="${ink}" stroke="none"/><circle cx="261" cy="78" r="1.8" fill="${ink}" stroke="none"/>
     <path d="M262 116 L298 120" stroke="#cfc6b8" stroke-width="6"/><circle cx="302" cy="120" r="6" fill="#f3c94a"/>
-    <g transform="translate(22 0)">${boatBeast(`${elimb('M316 116 L326 142 L350 134', 11, fur)}<circle cx="352" cy="134" r="8" fill="${fur}"/>`)}</g>
+    ${rider ? `<g transform="translate(22 0)">${boatBeast(`${elimb('M316 116 L326 142 L350 134', 11, fur)}<circle cx="352" cy="134" r="8" fill="${fur}"/>`)}</g>` : ''}
     ${boatFront('#3a3340', '#6a6478')}
     <text x="250" y="214" text-anchor="middle" class="place-name small light">Charon</text>
   </g>`;

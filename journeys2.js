@@ -17,8 +17,8 @@ function brute(x, y, o = {}) {
   const hand = d => d.match(/-?[\d.]+/g).slice(-2).map(Number);
   const arm = k => { const [hx, hy] = hand(arms[k]); return `<g class="b-arm${k}">${o.hold?.[k] ? `<g transform="translate(${hx} ${hy})">${o.hold[k]}</g>` : ''}${elimb(arms[k], 12, skin)}<circle cx="${hx}" cy="${hy}" r="8" fill="${skin}"/></g>`; };
   return jg(x, y, s, `${o.back || ''}
-    ${elimb('M-12 -66 L-16 -36 L-14 -8', 14, skin)}${elimb('M12 -66 L17 -36 L15 -8', 14, skin)}
-    <path d="M-27 1 C-28 -10 -5 -10 -5 1 Z M5 1 C5 -10 28 -10 27 1 Z" fill="#7a4a2a"/><path d="M-21 -18 l14 5 M-21 -13 l14 -5 M8 -18 l14 5 M8 -13 l14 -5" stroke="#7a4a2a" stroke-width="2.5"/>
+    ${o.legs ?? `${elimb('M-12 -66 L-16 -36 L-14 -8', 14, skin)}${elimb('M12 -66 L17 -36 L15 -8', 14, skin)}
+    <path d="M-27 1 C-28 -10 -5 -10 -5 1 Z M5 1 C5 -10 28 -10 27 1 Z" fill="#7a4a2a"/><path d="M-21 -18 l14 5 M-21 -13 l14 -5 M8 -18 l14 5 M8 -13 l14 -5" stroke="#7a4a2a" stroke-width="2.5"/>`}
     <path d="M-28 -123 C-31 -100 -21 -84 -20 -68 L20 -68 C21 -84 31 -100 28 -123 C14 -133 -14 -133 -28 -123 Z" fill="${skin}"/>
     <path d="M2 -108 C10 -104 18 -106 23 -112 M4 -96 V-88" fill="none" stroke="#a8714a" stroke-width="2.5"/>
     <path d="M-28 -123 C-22 -129 -15 -131 -8 -131 L22 -90 L21 -72 L28 -44 L-28 -44 L-21 -72 C-22 -90 -30 -102 -28 -123 Z" fill="${tunic}"/>
@@ -150,7 +150,7 @@ function cowPic(x, y, s = 1, o = {}) {
 const flies = (x, y, n = 5) => Array.from({ length: n }, (_, k) => `<g class="fly" style="animation-delay:-${(k * .37).toFixed(2)}s" transform="translate(${x + (k * 29) % 70 - 34} ${y - (k * 17) % 40})"><ellipse cx="0" cy="0" rx="3" ry="2.2" fill="${BEAST_INK}"/><path d="M0 -1 l-4 -4 M0 -1 l4 -4" stroke="#8a8a96" stroke-width="2"/></g>`).join('');
 const stink = (x, y) => `<g class="vapor">${[-18, 0, 18].map((k, i) => `<path d="M${x + k} ${y} C${x + k - 10} ${y - 14} ${x + k + 10} ${y - 24} ${x + k} ${y - 40 - i * 4}" fill="none" stroke="#8fa83a" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>`;
 const muckHeap = (x, y, s = 1) => `${jg(x, y, s, `<path d="M-60 0 C-58 -16 -44 -14 -38 -28 C-30 -42 -16 -34 -8 -48 C4 -60 16 -44 22 -34 C34 -36 36 -20 46 -18 C58 -14 60 -4 60 0 Z" fill="#6b4a26"/><path d="M-40 -14 q8 -8 16 0 M-8 -32 q8 -8 16 0 M16 -16 q8 -8 16 0 M-18 -8 q6 -5 12 0" fill="none" stroke="#4a3218" stroke-width="3"/><path d="M-30 -24 l-8 -10 M4 -50 l6 -12 M32 -28 l10 -8" stroke="#d9b44a" stroke-width="2.5"/>`)}${stink(x, y - 48 * s)}${flies(x, y - 44 * s)}`;
-const spark = (x, y, s = 1, d = 0) => `<path class="sparkle" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${s})" d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z" fill="#fff8c8" stroke="#e0b34a" stroke-width="1.8"/>`;
+const spark = (x, y, s = 1, d = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="sparkle" style="animation-delay:${d}s" d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4 Z" fill="#fff8c8" stroke="#e0b34a" stroke-width="1.8"/></g>`;
 const shovelPic = '<path d="M-14 -46 L12 40" stroke="#2a1a10" stroke-width="9"/><path d="M-14 -46 L12 40" stroke="#a87b4a" stroke-width="5"/><path d="M2 36 L22 30 L30 58 C28 68 14 72 8 64 Z" fill="#9aa4ae"/>';
 // King Augeas's stables: marble columns, a tiled roof and three stalls. The muck is drawn on top, so the river can wash it away.
 const stablesSvg = (x, y) => `<g stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M${x - 10} ${y} V${y - 120} H${x + 490} V${y} Z" fill="#efe2c4"/>${[0, 160, 320].map(k => `<path d="M${x + k + 22} ${y} V${y - 104} H${x + k + 150} V${y} Z" fill="#8a6a48"/><path d="M${x + k + 22} ${y - 40} H${x + k + 150} M${x + k + 22} ${y - 18} H${x + k + 150}" stroke="#c99a62" stroke-width="7"/><path d="M${x + k + 22} ${y - 40} H${x + k + 150}" stroke-width="0"/>`).join('')}

@@ -1613,6 +1613,7 @@ function renderHome() {
     <div><h2>Speed Notes</h2><p class="note">Name 20 notes against the clock and beat your best time.${state.speedRuns?.length ? ` Best: ${secs(Math.min(...state.speedRuns.map(r => r.ms)))}.` : ''}</p></div>
     <button class="start" data-act="speed">Go</button>
   </section>
+  ${ivHomeCards()}
   <section class="challenge-card">
     <div><h2>Note Stories</h2><p class="note">Learn the sayings that help you remember the notes: Every Good Boy Does Fine, FACE, and more.</p></div>
     <button class="start" data-act="stories">Open</button>
@@ -1951,6 +1952,7 @@ function renderParent() {
   </details>
   <details class="group" ${openGroups.has('progress') ? 'open' : ''} data-group="progress"><summary>Progress: slowest and tricky notes</summary>
   ${slowNotesHtml()}
+  ${ivParentHtml()}
   <section>
     <h2>Coming back for review</h2>
     <p class="note">A missed note comes back tomorrow, then after 3, 7, 14 and 30 days while it keeps being right. ${state.cleared ? `${state.cleared} learned for good so far.` : ''}</p>
@@ -2008,8 +2010,10 @@ function render(shake) {
   document.body.classList.toggle('song-mode', screen === 'song');
   document.body.classList.toggle('game-mode', screen === 'challenge');
   document.body.classList.toggle('flash-mode', screen === 'flash');
-  app.classList.toggle('home-screen', !['play','done','parent','song','map','challenge','who','stories','story','walk','flashmenu','flash','speed'].includes(screen));  // the Greek key border (Katie, 2026-11-28)
-  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : renderHome();
+  document.body.classList.toggle('iv-mode', screen === 'iv' && (iv.phase === 'play' || iv.phase === 'done'));
+  app.classList.toggle('home-screen', !['play','done','parent','song','map','challenge','who','stories','story','walk','flashmenu','flash','speed','iv'].includes(screen));  // the Greek key border (Katie, 2026-11-28)
+  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : screen === 'iv' ? renderIv() : renderHome();
+  if (screen === 'iv') ivAfter(); else if (iv) ivLeave();
   if (shake) { const el = document.querySelector('.choices, .key-wrap, .staff-wrap, .song-keys'); el && el.classList.add('shake'); }
   if (screen === 'song') followSong(wasAt);
   if (screen === 'walk' && walk?.phase !== 'done') drawWalk();
@@ -2163,6 +2167,7 @@ app.addEventListener('click', e => {
     if (screen === 'challenge') { challengeKey(+key.dataset.midi); return; }
     if (screen === 'walk') { walkKey(+key.dataset.midi); return; }
     if (screen === 'flash') { flashKey(+key.dataset.midi); return; }
+    if (screen === 'iv') { tone(+key.dataset.midi, 0, .9); return; }
     if (screen === 'play' && key.closest('.key-wrap.live')) tapKey(+key.dataset.midi);
     return;
   }
@@ -2186,6 +2191,7 @@ app.addEventListener('click', e => {
 function placeAt(e) {
   const svg = e.target.closest?.('svg[data-live]');
   if (!svg) return;
+  if (screen === 'iv') { ivPlace(e, e.type === 'pointerdown'); return; }
   const p = sess?.probs[sess.i];
   if (!p || p.done) return;
   const s = liveStepAt(svg, e.clientY);

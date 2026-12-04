@@ -552,7 +552,7 @@ body.game-mode .board > * { flex: none; }
 .voyage .cheer-arm { transform-box: fill-box; transform-origin: 0% 100%; animation: cheer-wave .4s ease-in-out infinite alternate; }
 .voyage .cheer-arm.r { transform-origin: 100% 100%; animation-delay: .2s; }
 @keyframes cheer-wave { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
-.voyage .athenian { animation: hop .5s ease-in-out infinite alternate; transform-box: fill-box; }
+.voyage .athenian { animation: hop .5s ease-in-out infinite alternate; }
 .voyage .a1 { animation: none; }
 .voyage .a2 { animation-delay: .15s; } .voyage .a3 { animation-delay: .3s; } .voyage .a4 { animation-delay: .1s; } .voyage .a5 { animation-delay: .25s; }
 @keyframes hop { from { translate: 0 0; } to { translate: 0 -6px; } }
@@ -1015,3 +1015,111 @@ details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6p
 .ending .len text { font: 800 22px Georgia, serif; stroke: #fff; stroke-width: 5px; paint-order: stroke; } .ending .py-staff text { font: 900 26px Georgia, serif; } .ending .py-staff .n1 { fill: #1f5f9a; } .ending .py-staff .n2 { fill: #b3261e; } .ending-pythagoras .staff g, .ending-pythagoras .staff { opacity: 1; }
 .ending-pythagoras .own-beast { animation: none; } .ending-pythagoras.joy .py-cheer, .ending-pythagoras.joy .py-jump { opacity: 1; } .ending-pythagoras.joy .py-show, .ending-pythagoras.joy .pluck { opacity: 0; } .ending-pythagoras.joy .own-beast, .ending-pythagoras.joy .py-cheer { animation: amazon-cheer .4s ease-in-out infinite alternate; }
 .ending-pythagoras.one:not(.slide) .pluck, .ending-pythagoras.half:not(.both) .pluck { animation: pluck .4s ease-out 1; } @keyframes pluck { 40% { translate: -14px -8px; } }
+/* ---------- the Labors of journeys3.js ---------- */
+.voyage.hit7 .foe7 .before, .voyage.hit8 .foe8 .before { opacity: 0; } .voyage.hit7 .foe7 .after, .voyage.hit8 .foe8 .after { opacity: 1; } .voyage.hit4 .foe4 .pow, .voyage.hit7 .foe7 .pow, .voyage.hit8 .foe8 .pow { animation: crash-once 1.6s .1s linear 1 both; }
+/* Odysseus: the crew, the pigs, the whirlpool and the dog */
+.voyage .as-pig { opacity: 0; } .voyage .as-pig, .voyage .as-man { transition: opacity .2s .35s; } .voyage.hit2 .as-pig, .voyage.hit3 .as-man { opacity: 1; } .voyage.hit2 .as-man, .voyage.hit3 .as-pig { opacity: 0; } .voyage.hit3 .as-man { opacity: 1; }
+.voyage.hit2:not(.hit3) .pigs { animation: hop .3s ease-in-out infinite alternate; }
+.voyage .whirl { animation: whirl 1.6s linear infinite; } @keyframes whirl { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 420; } }
+.voyage .happy-tail { transform-box: fill-box; transform-origin: 0% 100%; animation: wag .2s ease-in-out infinite alternate; }
+.voyage .winds { animation: buzz .3s ease-in-out infinite alternate; }
+/* Perseus */
+.voyage .lend { transition: opacity .3s; } .voyage.ps2 .lend { opacity: 0; } .voyage .ket-bob { animation: bob-slow 1.4s ease-in-out infinite alternate; }
+/* the Hesperides */
+.voyage .ner-done, .voyage .at-gone { opacity: 0; } .voyage.he1 .ner-sleep { opacity: 0; } .voyage.he5 .ner-done { opacity: 1; } .voyage .at-hold, .voyage .at-gone { transition: opacity .25s .3s; } .voyage.he10:not(.he11) .at-hold { opacity: 0; } .voyage.he10:not(.he11) .at-gone { opacity: 1; }
+/* the Wonders: evening, night, and the light */
+.voyage .dusk-sky, .voyage .night-sky, .voyage .night-dim, .voyage .beams, .voyage .fire-lit, .voyage .pharos-far { opacity: 0; transition: opacity 2s; } .voyage.dusk .dusk-sky, .voyage.night .night-sky { opacity: 1; } .voyage.dusk .sun-set { translate: 0 130px; opacity: 0; } .voyage .sun-set { transition: translate 3s, opacity 2.6s; } .voyage.wo5 .pharos-far { opacity: 1; } .voyage.ge-land .pharos-far { opacity: 0; }
+.voyage.dusk .night-dim { opacity: .14; } .voyage.night .night-dim { opacity: .36; } .voyage.lit .night-dim { opacity: .04; } .voyage.lit .fire-lit { opacity: 1; transition: opacity .3s .4s; } .voyage.lit .beams { animation: beams 1.6s ease-in-out infinite alternate; transition: none; } @keyframes beams { from { opacity: .45; } to { opacity: .95; } }
+/* Aeneas */
+.voyage .troy-glow { transition: opacity 2s; } .voyage.ae2 .troy-glow { opacity: 0; } .voyage .pigling { animation: hop .4s ease-in-out infinite alternate; } .voyage .pigling.p1 { animation-delay: .15s; } .voyage .pigling.p2 { animation-delay: .28s; } .voyage .rome-dream { animation: none; }
+@media (prefers-reduced-motion: reduce) { .voyage .whirl, .voyage .happy-tail, .voyage .winds, .voyage .pigling, .voyage .ket-bob, .voyage.lit .beams { animation: none; } .voyage.lit .beams { opacity: .8; } }
+/* ---------- Parnassus and Poseidon, made again (journeys4.js) ---------- */
+.voyage .lend-lyre { transition: opacity .3s; } .voyage.de2 .lend-lyre { opacity: 0; }
+.voyage .rolling-rock { translate: 420px -110px; } .voyage.de3 .rolling-rock { translate: 0 0; transition: translate 2.4s ease-in; } .voyage .spin-rock { transform-box: fill-box; transform-origin: 50% 50%; } .voyage.de3:not(.hit1) .spin-rock { animation: spin-rock 1.2s linear infinite; } @keyframes spin-rock { to { transform: rotate(-360deg); } }
+.voyage .song-now text, .voyage .song-now { font-size: 30px; fill: #7a2a9a; } .voyage .song-now text { animation: bob-slow .7s ease-in-out infinite alternate; }
+.voyage .drip { animation: bob-slow .5s ease-in infinite alternate; } .voyage .pigs-dance { animation: hop .35s ease-in-out infinite alternate; }
+.voyage .squeezed { animation: buzz .3s ease-in-out infinite alternate; } .voyage .ride-bob { animation: bob-slow .8s ease-in-out infinite alternate; }
+.voyage .shark-in { translate: 240px -60px; opacity: 0; } .voyage.po8 .shark-in { translate: 0 0; opacity: 1; transition: translate 2s ease-out, opacity .8s; } .voyage.hit3 .shark-out { translate: 1300px -120px; transition: translate 4s .6s ease-in; }
+@media (prefers-reduced-motion: reduce) { .voyage .spin-rock, .voyage .song-now text, .voyage .drip, .voyage .pigs-dance, .voyage .squeezed, .voyage .ride-bob { animation: none !important; } }
+.voyage .twi, .voyage .atl-high { opacity: 0; transition: opacity 2s; } .voyage.ps6 .twi { opacity: 1; } .voyage.ps6 .twi-dim { opacity: .2; } .voyage.ps10 .twi { opacity: 0; }
+.voyage .atl-low { transition: opacity 1.6s; } .voyage.he8c .atl-high { opacity: 1; } .voyage.he8c .atl-low { opacity: 0; }
+.voyage .twi-day { transition: opacity 2s; } .voyage.ps6:not(.ps10) .twi-day { opacity: 0; }
+
+/* ---------- intervals: Stepping Stones and Voices in the Labyrinth ---------- */
+body.iv-mode .wrap { max-width: 1120px; }
+body.iv-mode .board { gap: 12px; padding: 16px clamp(12px, 3vw, 28px); min-height: 0; position: relative; }
+body.iv-mode .top h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
+.voyage.iv-scene { border-radius: 12px; border: 2px solid var(--chalk); box-sizing: border-box; max-height: none; width: min(100%, 120vh); margin-inline: auto; }
+.iv-scene text, .iv-hero text { font-family: var(--font); font-weight: 900; }
+.stone-tag text { font-size: 25px; fill: #111; }
+.iv-work { display: flex; flex-direction: column; gap: 10px; }
+.iv-left { display: flex; flex-direction: column; gap: 8px; }
+.iv-right { display: flex; flex-direction: column; gap: 10px; }
+.iv-word { color: var(--blue); }
+.iv-staff { max-width: 640px; }
+.iv-staff svg { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; max-height: 40vh; }
+.iv-slot { fill: rgba(23,81,156,.07); stroke: var(--blue); stroke-width: 2; stroke-dasharray: 7 6; }
+.iv-work .feedback { min-height: 2.8em; justify-content: center; text-wrap: balance; }
+.iv-accs { display: flex; justify-content: center; gap: 10px; }
+.iv-accs button { display: flex; flex-direction: column; align-items: center; min-width: 78px; padding: 4px 10px 6px; background: #fff; border: 2px solid rgba(17,17,17,.4); border-radius: 10px; line-height: 1.1; }
+.iv-accs b { font-size: 1.7rem; } .iv-accs small { font-size: .8rem; }
+.iv-accs button[aria-pressed="true"]:not(:disabled) { border-color: var(--blue); background: rgba(23,81,156,.12); color: var(--blue); }
+.iv-accs button:disabled { opacity: .4; cursor: default; }
+.iv-piano { text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.iv-piano svg { width: 100%; max-width: 430px; height: auto; max-height: 24vh; display: block; }
+.pk-w.iv-from { fill: #a9c8ee; } .pk-b.iv-from { fill: #3f7fc9; } .pk-w.iv-to { fill: #f7d98a; } .pk-b.iv-to { fill: #c9962a; }
+.iv-mini { max-width: 300px; } .iv-mini svg { display: block; width: 100%; height: auto; }
+@media (min-width: 900px) and (max-height: 900px) {
+  .iv-work { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+  .iv-work .iv-right { padding-top: 4px; }
+}
+.stone.rise { animation: stone-rise .45s ease-out backwards; }
+@keyframes stone-rise { from { transform: translateY(240px); } }
+.stone.sink { animation: stone-sink 1.9s ease-in forwards; }
+@keyframes stone-sink { 0% { transform: translateY(220px); } 25%, 45% { transform: translateY(0); } 50% { transform: translate(5px, 0); } 55% { transform: translate(-5px, 0); } 60% { transform: translate(4px, 4px); } 100% { transform: translateY(260px); } }
+#iv-hopper.no-no .side-beast { animation: iv-wait .5s ease-in-out .6s 2; }
+@keyframes iv-wait { 50% { translate: -5px 0; } }
+
+.door-num { font-size: 24px; fill: #111; }
+.dark-eyes { animation: eyes-blink 4.2s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes eyes-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+.call-waves { opacity: 0; }
+.door.calling .call-waves { animation: call-waves .5s ease-in-out infinite alternate; }
+@keyframes call-waves { from { opacity: .25; } to { opacity: 1; } }
+#iv-dark { transition: opacity .6s; } .labyrinth.found #iv-dark { opacity: .35; }
+.step-out { animation: step-out .6s ease-out backwards; }
+@keyframes step-out { from { opacity: 0; transform: translateY(16px); } }
+.iv-cards { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); }
+.iv-cards.two, .iv-cards.n2 { grid-template-columns: 1fr 1fr; max-width: 620px; width: 100%; margin-inline: auto; }
+.iv-cards.n3 { grid-template-columns: repeat(3, 1fr); max-width: 820px; width: 100%; margin-inline: auto; }
+.iv-cards.n1 { grid-template-columns: minmax(0, 300px); justify-content: center; }
+.iv-cards.n12 { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.iv-card { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; background: #fff; border: 3px solid rgba(17,17,17,.55); border-radius: 12px; padding: 10px 6px 8px; line-height: 1.15; min-height: 84px; }
+.iv-card .friend-pic { width: 100%; height: clamp(64px, 13vh, 130px); overflow: hidden; }
+.iv-card strong { font-size: clamp(.95rem, 2.2vw, 1.25rem); } .iv-card small { color: var(--chalk-dim); font-size: .9rem; }
+.iv-cards.n12 .friend-pic { height: clamp(44px, 8vh, 80px); } .iv-cards.n12 strong { font-size: clamp(.8rem, 1.6vw, 1rem); }
+.iv-card .door-no { font-size: 2.4rem; line-height: 1; }
+.iv-card.no { opacity: .35; border-color: var(--pink); } .iv-card.ok { border-color: var(--green); background: rgba(23,118,58,.14); opacity: 1; }
+.iv-card.sounding { border-color: var(--blue); opacity: 1; box-shadow: 0 0 0 4px rgba(23,81,156,.25); }
+.iv-say-line { min-height: 1.7em; } .iv-say-line:has(span:empty) { min-height: 0; }
+.iv-hear { display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; } .iv-hear svg { width: 24px; height: 24px; }
+.iv-reveal { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.iv-meet { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; } .iv-meet .note { font-size: 1rem; }
+.start.big { font-size: 1.5rem; }
+.iv-lessons { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.iv-lesson { border: 2px solid rgba(17,17,17,.25); border-radius: 12px; padding: 12px; align-items: center; text-align: center; gap: 8px; } .iv-lesson h3, .iv-lesson p { margin: 0; } .iv-lesson h3 { font-size: 1.3rem; color: var(--blue); }
+.iv-hero { display: flex; gap: 18px; align-items: center; } .iv-hero svg { flex: 0 1 400px; min-width: 0; border-radius: 10px; border: 2px solid var(--chalk); max-height: none; } .iv-hero .lesson { flex: 1 1 200px; }
+@media (max-width: 620px) { .iv-hero { flex-direction: column; } .iv-hero svg { flex: none; width: 100%; } .iv-cards, .iv-cards.n4 { grid-template-columns: 1fr 1fr; } .iv-cards.n3 { grid-template-columns: repeat(3, 1fr); } .iv-cards.n12 { grid-template-columns: repeat(3, 1fr); } .iv-cards.meet.n1 { grid-template-columns: 1fr; } }
+.iv-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+@media (max-width: 420px) { .iv-levels { grid-template-columns: 1fr; } }
+.iv-level { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; text-align: left; background: #fff; border: 2px solid rgba(17,17,17,.4); border-radius: 12px; padding: 10px 14px; min-height: 62px; line-height: 1.2; }
+.iv-level b { font-size: 1.5rem; text-align: center; } .iv-level:disabled { opacity: .5; cursor: default; } .iv-level .locked { font-size: .85rem; color: var(--chalk-dim); }
+.iv-level.now { border: 3px solid var(--blue); background: rgba(23,81,156,.06); }
+.stars3 { display: inline-flex; gap: 2px; } .stars3 svg { width: 22px; height: 22px; } .stars3.big { justify-content: center; gap: 8px; } .stars3.big svg { width: 58px; height: 58px; }
+.iv-result { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.iv-tune-staff { max-width: 860px; } .iv-tune-staff svg { display: block; width: 100%; height: auto; }
+.iv-party { animation: party-hop .45s ease-in-out infinite alternate; } @keyframes party-hop { to { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .iv-party, .dark-eyes, .step-out, .stone.rise, #iv-hopper.no-no .side-beast { animation: none; } .stone.sink { animation: none; opacity: .4; } }
+.gl.placing { fill: var(--blue); }
+@media (max-height: 900px) and (min-width: 900px) { .iv-done ~ .voyage.iv-scene { width: min(100%, 84vh); } .iv-done ~ .iv-result { gap: 8px; } .iv-done ~ .iv-result .stars3.big svg { width: 44px; height: 44px; } .iv-done ~ .iv-tune .iv-tune-staff { max-width: 640px; } .iv-done ~ .iv-result .lesson:empty { display: none; } }
+@media (max-width: 620px) { .iv-hero .lesson { flex: none; } }
