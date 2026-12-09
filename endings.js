@@ -133,11 +133,11 @@ const smallPerson = (o) => eg(0, 0, 1, `
   <path d="M-13 -32 C-12 -48 12 -48 13 -32 C7 -38 -7 -38 -13 -32 Z" fill="${o.hair}"/>${o.beard ? `<path d="M-10 -26 C-9 -12 9 -12 10 -26 C5 -21 -5 -21 -10 -26 Z" fill="${o.hair}"/>` : ''}
   <circle cx="-4.5" cy="-31" r="1.8" fill="${BEAST_INK}" stroke="none"/><circle cx="4.5" cy="-31" r="1.8" fill="${BEAST_INK}" stroke="none"/>${o.beard ? '' : '<path d="M-4 -24 Q0 -21 4 -24" fill="none" stroke-width="1.8"/>'}`);
 // the whole Note Beast (arms up, as if flapping), centered on (0, 0), for flying with wings
-const flyingBeast = () => `<svg x="-80" y="-92" width="160" height="194" viewBox="-60 0 360 436" preserveAspectRatio="xMidYMid meet">${beastFigure('happy', 'cheer', '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
+const flyingBeast = () => `<svg x="-80" y="-99" width="160" height="208" viewBox="-60 0 360 468" preserveAspectRatio="xMidYMid meet">${beastFigure('happy', 'cheer', '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
 
 /* ---------- five more casts (Katie, 2026-12-03) ---------- */
 // The whole Note Beast, arms up, standing with his feet at (x, y): for endings where he moves with the others
-const wholeBeast = (x, y, h = 370, pose = 'cheer') => `<svg x="${x - h * .413}" y="${y - h}" width="${h * .826}" height="${h}" viewBox="-60 0 360 436" preserveAspectRatio="xMidYMax meet">${beastFigure('happy', pose, '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
+const wholeBeast = (x, y, h = 370, pose = 'cheer') => `<svg x="${x - h * .385}" y="${y - h}" width="${h * .769}" height="${h}" viewBox="-60 0 360 468" preserveAspectRatio="xMidYMax meet">${beastFigure('happy', pose, '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
 // Note Beast from the side, sitting astride: his seat is at (0, 0); his arm reaches forward to hold on
 const riderBeast = (x, y, s = 1, legs = true) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-318 -176)" stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M290 160 C274 164 262 178 266 196" fill="none" stroke-width="8"/><path d="M290 160 C274 164 262 178 266 196" fill="none" stroke="${BEAST_FUR}" stroke-width="4"/><circle cx="266" cy="199" r="6" fill="${BEAST_DARK}"/>
   <path d="M284 150 C276 120 300 104 322 112 C344 118 350 144 346 178 L290 178 Z" fill="${BEAST_FUR}"/><path d="M288 128 C280 148 284 164 288 180 L348 180 C354 152 350 130 340 120 L322 138 L306 116 Z" fill="#e3d3ad"/><path d="M306 116 L322 138 L340 120" fill="none" stroke="#b8322a" stroke-width="4"/><path d="M288 176 H348" stroke="#8a5a2b" stroke-width="6"/>

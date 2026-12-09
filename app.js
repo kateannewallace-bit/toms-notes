@@ -2228,7 +2228,7 @@ window.addEventListener('pointerup', () => { dragging = false; });
 // the Challenge speed slider: saves as it moves, without redrawing the page
 // the Walking Up and Down range: the lowest note must stay below the highest
 app.addEventListener('change', e => {
-  if (e.target.id === 'ckey') { const v = e.target.value; state.challengeKey = v.startsWith('mix') ? v : +v; save(); document.querySelector('.ckey-show').innerHTML = keyPreview(); return; }
+  if (e.target.id === 'ckey') { const v = e.target.value; state.challengeKey = v === 'acc' || v.startsWith('mix') ? v : +v; save(); document.querySelector('.ckey-show').innerHTML = keyPreview(); return; }
   if (e.target.id !== 'walk-lo' && e.target.id !== 'walk-hi') return;
   const v = e.target.value;
   if (e.target.id === 'walk-lo') { state.walkLo = v; if (stepOf(v) >= stepOf(state.walkHi || 'C6')) state.walkHi = pitchOf(Math.min(stepOf('C6'), stepOf(v) + 1)); }

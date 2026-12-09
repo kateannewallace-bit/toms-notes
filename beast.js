@@ -94,7 +94,8 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
   const ink = BEAST_INK, fur = BEAST_FUR, dark = BEAST_DARK, tan = BEAST_TAN;
   const arm = (...pts) => { const d = 'M' + pts.join(' L'); return `<path d="${d}" fill="none" stroke="${ink}" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fur}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`; };
   const fist = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="${fur}" stroke="${ink}" stroke-width="3.5"/>`;
-  const leg = (x, angle) => `<g transform="translate(0 42) rotate(${angle} ${x + 13} 338)"><rect x="${x}" y="334" width="26" height="44" rx="10" fill="${fur}" stroke="${ink}" stroke-width="3.5"/><rect x="${x - 3}" y="372" width="32" height="14" rx="5" fill="${ink}"/></g>`;
+  // a whole leg: thigh from the hip (under the tunic), a knee, the shin and a hoof-shoe, swinging from the hip
+  const leg = (x, angle) => `<g transform="rotate(${angle} ${x + 15} 318)"><path d="M${x - 2} 312 H${x + 32} L${x + 29} 398 C${x + 28} 410 ${x + 27} 430 ${x + 26} 452 H${x + 4} C${x + 3} 430 ${x + 2} 410 ${x + 1} 398 Z" fill="${fur}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M${x + 8} 398 Q${x + 15} 404 ${x + 22} 398" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/><rect x="${x - 2}" y="448" width="34" height="16" rx="5" fill="${ink}"/></g>`;
   // sitting: a thigh resting on the column, then the shin hanging down to a hoof
   const sitLeg = x => `<rect x="${x}" y="330" width="30" height="40" rx="12" fill="${fur}" stroke="${ink}" stroke-width="3.5"/><rect x="${x + 2}" y="360" width="26" height="58" rx="10" fill="${fur}" stroke="${ink}" stroke-width="3.5"/><rect x="${x - 1}" y="412" width="32" height="14" rx="5" fill="${ink}"/>`;
   // a big sign, much wider than he is, so the note on it is very easy to read
@@ -110,14 +111,14 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
     arms = arm('52 228', '-14 250', '-42 290') + arm('188 228', '254 250', '282 290');
     front = sign + fist(-44, 292) + fist(284, 292);
   }
-  return `<svg class="beast-figure" viewBox="-60 0 360 436" role="img" aria-label="The Note Beast${placard ? ', holding up a note' : ''}">
+  return `<svg class="beast-figure" viewBox="-60 0 360 468" role="img" aria-label="The Note Beast${placard ? ', holding up a note' : ''}">
   ${pose === 'sit' || placard ? '' : `<path d="M172 300 C214 318 236 300 226 268" fill="none" stroke="${ink}" stroke-width="13"/><path d="M172 300 C214 318 236 300 226 268" fill="none" stroke="${fur}" stroke-width="7"/><path d="M227 274 C210 262 212 240 226 232 C240 242 244 262 227 274 Z" fill="${dark}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>`}
   ${pose === 'sit'
     ? `${beastColumn()}${sitLeg(82)}${sitLeg(132)}`
     : pose === 'ride' ? ''
     : pose === 'cheer'
-    ? `<g transform="translate(0 -24)">${leg(80, -8)}${leg(134, 8)}</g>`
-    : `<g class="legs legs-a">${leg(80, -16)}${leg(134, 16)}</g><g class="legs legs-b">${leg(80, 16)}${leg(134, -16)}</g>`}
+    ? `${leg(80, -6)}${leg(134, 6)}`
+    : `<g class="legs legs-stand">${leg(80, -5)}${leg(134, 5)}</g><g class="legs legs-a">${leg(80, -16)}${leg(134, 16)}</g><g class="legs legs-b">${leg(80, 16)}${leg(134, -16)}</g>`}
   <g stroke="${ink}" stroke-width="3.5" stroke-linejoin="round">
     <path d="M40 232 C40 206 80 194 120 194 C160 194 200 206 200 232 L186 300 C182 322 160 336 120 336 C80 336 58 322 54 300 Z" fill="${fur}"/>
     <path d="M86 214 C96 236 144 236 154 214 C150 252 136 270 120 272 C104 270 90 252 86 214 Z" fill="${tan}"/>

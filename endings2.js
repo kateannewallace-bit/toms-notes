@@ -5,7 +5,7 @@
 
 const HG = 366;  // where feet stand in these scenes; name tags go underneath
 // his hooves really on the ground (his picture has some room under them)
-const hBeast = (x, y, h, pose) => wholeBeast(x, y + h * .073, h, pose);
+const hBeast = (x, y, h, pose) => wholeBeast(x, y + h * .009, h, pose);
 const htag = (x, t, y = 394) => etag(x, y, t);
 // a painted sky with ground in front of it, wide enough for any screen shape; fades in
 const backdrop = (id, [a, b], body, cls = '') => `<g class="backdrop ${cls}"><defs><linearGradient id="bd-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="-900" y="-1400" width="2800" height="1342" fill="${a}"/><rect x="-900" y="-60" width="2800" height="420" fill="url(#bd-${id})"/>${body}</g>`;

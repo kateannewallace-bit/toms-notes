@@ -97,7 +97,7 @@ Object.assign(ENDINGS, {
   },
   eratosthenes: {
     vb: '0 -76 1000 476', ms: 16600, theseus: true, standard: true, ownBeast: true,
-    back: () => backdrop('erat', ['#86c8f0', '#fdecc6'], `<rect x="-900" y="214" width="2800" height="100" fill="#5fa4d4"/><path d="M-900 222 H1900" stroke="#bfe0f4" stroke-width="3"/>${pharosFar(478, 226, .66)}<text x="478" y="252" text-anchor="middle" class="etag">The Lighthouse</text>${hground(300, '#ead9ae', '#c9b48a')}${palm(-10, 312, 140, 1)}${palm(230, 316, 110, .9)}<g transform="translate(110 316) scale(.7)">${doric(0, 0, 1, { frieze: '#3f6fa8' })}</g><text x="110" y="226" text-anchor="middle" class="etag">The Library</text>`),
+    back: () => backdrop('erat', ['#86c8f0', '#fdecc6'], `<rect x="-900" y="214" width="2800" height="100" fill="#5fa4d4"/><path d="M-900 222 H1900" stroke="#bfe0f4" stroke-width="3"/>${pharosFar(478, 226, .66)}<text x="478" y="56" text-anchor="middle" class="etag">The Lighthouse</text>${hground(300, '#ead9ae', '#c9b48a')}${palm(-10, 312, 140, 1)}${palm(230, 316, 110, .9)}<g transform="translate(110 316) scale(.7)">${doric(0, 0, 1, { frieze: '#3f6fa8' })}</g><text x="110" y="340" text-anchor="middle" class="etag">The Library</text>`),
     scene() { return `${this.back()}${sunAt(250, -30, 34, 'er-sun')}
       <g class="er-shadow"><path d="M${ER.stick - 6} ${ER.foot} L${ER.stick + 6} ${ER.foot} L${ER.stick + 6 + ER.shadow * 2} ${ER.foot + 10} L${ER.stick + ER.shadow * 2 - 6} ${ER.foot + 10} Z" fill="#5b4a3a" fill-opacity=".55"/></g>
       ${eg(ER.stick, ER.foot, 1, `<path d="M0 0 V-${ER.foot - ER.top}" stroke-width="12"/><path d="M0 0 V-${ER.foot - ER.top}" stroke="#a87b4a" stroke-width="7"/><path d="M-10 2 H10" stroke-width="6"/>`)}
@@ -147,7 +147,7 @@ Object.assign(ENDINGS, {
   },
   hippocrates: {
     vb: '0 -76 1000 476', ms: 16400, theseus: true, standard: true, ownBeast: true,
-    back: () => backdrop('hipp', ['#80c4ee', '#fdf0d0'], `<rect x="-900" y="200" width="2800" height="80" fill="#5fa4d4"/><path d="M-900 210 H1900" stroke="#bfe0f4" stroke-width="3"/><path d="M620 210 C680 120 760 90 860 90 C940 96 1000 140 1060 210 Z" fill="#bcc79a" stroke="#97a070" stroke-width="3"/>${[[860, 150, .8], [800, 112, .7], [900, 96, .6]].map(([x, y, s]) => templePic(x, y, s)).join('')}<path d="M760 152 H960 M790 114 H930" stroke="#a8925f" stroke-width="3"/><text x="860" y="64" text-anchor="middle" class="etag">The Temple of Asclepius</text>${hground(276, '#c9d68a', '#9aaa5a')}${cypress(560, 290, 110)}${cypress(990, 296, 120)}`),
+    back: () => backdrop('hipp', ['#80c4ee', '#fdf0d0'], `<rect x="-900" y="200" width="2800" height="80" fill="#5fa4d4"/><path d="M-900 210 H1900" stroke="#bfe0f4" stroke-width="3"/><path d="M620 210 C680 120 760 90 860 90 C940 96 1000 140 1060 210 Z" fill="#bcc79a" stroke="#97a070" stroke-width="3"/>${[[860, 150, .8], [800, 112, .7], [900, 96, .6]].map(([x, y, s]) => templePic(x, y, s)).join('')}<path d="M760 152 H960 M790 114 H930" stroke="#a8925f" stroke-width="3"/><text x="845" y="44" text-anchor="middle" class="etag">The Temple of Asclepius</text>${hground(276, '#c9d68a', '#9aaa5a')}${cypress(560, 290, 110)}${cypress(990, 296, 120)}`),
     scene() { return `${this.back()}<g class="hi-beams"><path d="M100 -76 L-60 366 H120 Z M240 -76 L180 366 H320 Z M380 -76 L420 366 H520 Z" fill="#fff6c4" fill-opacity=".45"/></g>${planeTree(150, HG)}${snakeRod(506, HG)}${honeyPot(900, HG)}${bee(880, 150, 0)}${bee(930, 190, 1)}${bee(960, 140, 2)}
       <g class="own-beast">${hBeast(330, HG, 330, 'thumbs')}</g>
       <g class="hi-a">${hippocrates(['M-18 -128 L-36 -104 L-30 -84', 'M18 -128 L40 -136 L66 -140'])}</g>
@@ -155,7 +155,7 @@ Object.assign(ENDINGS, {
       <g class="hi-c">${hippocrates(['M-18 -128 L-42 -156 L-40 -198', 'M18 -128 L42 -156 L40 -198'], [null, `<g transform="translate(0 -6)">${kylixHeld}</g>`])}</g>
       <g class="hi-heart"><path transform="translate(330 140) scale(1.4)" d="M0 12 C-24 -6 -18 -26 -6 -26 C0 -26 0 -20 0 -18 C0 -20 0 -26 6 -26 C18 -26 24 -6 0 12 Z" fill="#e0404a" stroke="${BEAST_INK}" stroke-width="3"/></g>
       ${burst(470, 60, 'THUMP-THUMP!', 'b-thump', '#ffd0d8', 1.1)}${burst(330, -10, 'TAP TAP!', 'b-tap', '#fff6b0', 1)}${burst(560, 40, 'HEALTHY!', 'b-well', '#d6f5c0', 1.3)}
-      ${htag(650, 'Hippocrates the doctor')}${htag(150, 'The plane tree of Kos')}${htag(920, 'Honey and bees')}`; },
+      ${htag(650, 'Hippocrates the doctor')}${htag(150, 'The plane tree of Kos')}${htag(900, 'Honey and bees')}`; },
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('The island of Kos. What a big shady tree!');

@@ -65,7 +65,11 @@ const knossosPal = (x, y) => jg(x, y, 1, `<path d="M-260 0 V-150 H260 V0 Z" fill
   <path d="M-250 -146 H250 V-122 H-250 Z" fill="#3f8fbf"/><path d="M-250 -134 ${Array.from({ length: 25 }, () => 'q10 -10 20 0').join(' ')}" fill="none" stroke="#f3e2c0" stroke-width="3"/>
   <g transform="translate(40 -196)"><path d="M-60 -20 C-40 -34 20 -34 40 -22 C54 -22 62 -14 60 -6 L44 -2 L40 14 H30 L28 2 L-30 2 L-34 14 H-44 L-46 0 C-58 -4 -64 -12 -60 -20 Z" fill="#b8322a" stroke-width="2"/><path d="M48 -24 C56 -34 66 -34 70 -28 M52 -22 C60 -28 66 -26 68 -22" fill="none" stroke="#f3e2c0" stroke-width="2.5"/><path d="M-30 -36 C-24 -52 -10 -54 -4 -40" fill="none" stroke="#e8b98c" stroke-width="4"/></g>
   ${[-240, -170, -100, -30, 40, 110, 180, 250].map(a => `<path d="M${a - 14} -164 V-180 C${a - 8} -176 ${a - 4} -172 ${a} -172 C${a + 4} -172 ${a + 8} -176 ${a + 14} -180 V-164 Z" fill="#f3ecd9"/>`).join('')}`);
-const pirates = (cls) => trireme(0, 0, 1, { hull: '#2b2b2f', dark: '#151515', trim: '#b8322a', eye: '#b3261e', crew: [-140, -70, 0, 70, 130].map((k, i) => person(k, -66, { s: 1.5, robe: ['#5a2a2a', '#2a3a5a', '#4a4a2a', '#5a2a4a', '#2a2a2a'][i], hair: '#1d1712', beard: '#1d1712', arms: i % 2 ? 'up' : 'offer', hold: i % 2 ? '' : '<path d="M0 0 L16 -26" stroke-width="4"/><path d="M0 0 L16 -26" stroke="#dfe4ea" stroke-width="2"/>' })).join(''), cls });
+// pirates: three whole, properly drawn sailors with headscarves (no crowd of tiny people), shaking fists, in a dark ship
+const pirateMan = (x, k) => worker(x, -60, .66, { tunic: ['#5a2a2a', '#2a3a5a', '#4a4a2a'][k], trim: '#f3c94a', belt: '#1d1712', skin: ['#c98a5a', '#e0a882', '#b8704a'][k], hair: '#1d1712', beard: k === 1 ? '' : '#1d1712',
+  hat: `<path d="M-21 -166 C-22 -188 22 -188 21 -166 Z" fill="${['#b8322a', '#1d1712', '#3f6fa8'][k]}"/><path d="M20 -172 L34 -160 L26 -156 Z" fill="${['#b8322a', '#1d1712', '#3f6fa8'][k]}"/>`,
+  arms: k === 1 ? ['M-18 -126 L-36 -150 L-30 -178', 'M18 -126 L36 -150 L30 -178'] : ['M-18 -126 L-36 -104 L-30 -84', 'M18 -126 L38 -150 L34 -180'] });
+const pirates = (cls) => trireme(0, 0, 1, { hull: '#2b2b2f', dark: '#151515', trim: '#b8322a', eye: '#b3261e', crew: [-110, 0, 110].map((k, i) => pirateMan(k, i)).join(''), cls });
 const tinRow = (n, x0, y, f) => Array.from({ length: n }, (_, k) => f(x0 + k * 34, y)).join('');
 
 JOURNEYS.copper = {
@@ -73,11 +77,11 @@ JOURNEYS.copper = {
   title: 'Copper from Cyprus', aria: 'Note Beast visiting a copper mine and furnace on Cyprus, then sailing through a storm and past pirates to the palace of Knossos on Crete',
   sky: ['#7cc4ee', '#fdeecb'], sight: 'Crete is in sight!', done: 'Note Beast brought the copper to Crete!', mood: 'happy', pace: lingerAtEnd(.84, .9),
   walkerAt: p => { const x = travelerX(p); return x < CU.sail || x >= CU.land; },
-  travelerKey: p => { const x = travelerX(p); return p >= 1 ? 'home' : x < CU.sail ? 'walk' : x >= CU.land ? 'land' : x >= 2380 && x < 2620 ? 'pirates' : x >= 2620 && x < 2860 ? 'phew' : 'sail'; },
+  travelerKey: p => { const x = travelerX(p); return p >= 1 ? 'home' : x < CU.sail ? 'walk' : x >= CU.land ? 'land' : 'sail'; },
   traveler: p => { const k = JOURNEYS.copper.travelerKey(p);
     if (k === 'walk' || k === 'land') return walkerSvg();
     if (k === 'home') return walkerSvg('', { pose: 'up' });
-    return (k === 'pirates' ? `<g class="chaser" transform="translate(40 236) scale(.42)">${pirates('')}</g>${tag(60, 150, 'Pirates!')}` : k === 'phew' ? `<g transform="translate(40 200) scale(-.24 .24)">${pirates('')}</g>` : '') + deckShip({ sail: '#fbf3dc', stripe: true, aboard: `${tinRow(5, 150, 196, (a, b) => oxhide(a, b, .8))}${tinRow(4, 166, 188, (a, b) => oxhide(a, b, .8))}${sailorMan(190, 203, .64, { tunic: '#d9a15a', hair: '#1d1712', arms: ['M-18 -126 L-36 -104 L-26 -76', 'M18 -126 L36 -146 L46 -170'] })}${sailorMan(400, 203, .64, { arms: ['M-18 -126 L-40 -100 L-52 -74', 'M18 -126 L34 -104 L20 -80'] })}${onDeck(walkerSvg('', { pose: 'reach' }))}` }); },
+    return deckShip({ sail: '#fbf3dc', stripe: true, aboard: `${tinRow(5, 150, 196, (a, b) => oxhide(a, b, .8))}${tinRow(4, 166, 188, (a, b) => oxhide(a, b, .8))}${sailorMan(190, 203, .64, { tunic: '#d9a15a', hair: '#1d1712', arms: ['M-18 -126 L-36 -104 L-26 -76', 'M18 -126 L36 -146 L46 -170'] })}${sailorMan(400, 203, .64, { arms: ['M-18 -126 L-40 -100 L-52 -74', 'M18 -126 L34 -104 L20 -80'] })}${onDeck(walkerSvg('', { pose: 'reach' }))}` }); },
   beats: [[400, 'cu1', 'Cyprus! Miners dig green rocks out of the hill. There’s copper inside!', () => [0, .35, .7].forEach(t => eTone(1500, t, .06, .2, 'square'))],
     [600, 'cu2', 'Into the hot furnace! The rocks melt into shiny copper.', () => { const a = audioReady(); if (a) noiseBurst(a.currentTime, 1.2, 300, 900, .3, .6); }],
     [720, 'hit1', 'Pour it into a mold… an ingot shaped like an ox hide!', () => { const a = audioReady(); if (a) noiseBurst(a.currentTime, .6, 2000, 600, .3, .7); }],
@@ -97,7 +101,7 @@ JOURNEYS.copper = {
       ${oxStack(860, GROUND)}${worker(940, GROUND, .82, { tunic: '#8fb3cf', hair: '#3b2a1d', arms: ['M-18 -126 L-36 -150 L-24 -176', 'M18 -126 L36 -150 L24 -176'], hold: [`<g transform="translate(12 -10) rotate(-6)">${oxhide(0, 0, .9)}</g>`, null] })}${tag(880, GROUND + 50, 'Copper ingots, shaped like ox hides')}
       ${pier(CU.sail - 400)}<g class="moored-start" transform="translate(${CU.sail - 350} 0)">${deckShip({ stripe: true, aboard: tinRow(5, 150, 196, (a, b) => oxhide(a, b, .8)) })}</g>
       ${dolLeap(1560, 190, .7)}${dolLeap(1650, 210, .6, -10)}${at(1740, 220, .6, dolphinPic)}
-      ${isle(1900, 300, 70, '#c9b98a')}${isle(2300, 180, 50, '#b8c48a')}
+      ${isle(1900, 300, 70, '#c9b98a')}${isle(2300, 180, 50, '#b8c48a')}<g transform="translate(2900 228)">${foe(2, `<g class="chaser" transform="scale(-.8 .8)">${pirates('')}</g>${tag(0, -150, 'Pirates!')}`, `<g transform="translate(60 -28) scale(.3)">${pirates('')}</g>${tag(60, -92, 'Bye-bye, pirates!')}`, POW(60, -170, 'PHEW!', '#d6f5c0'))}</g>
       
       ${landFrom(CU.land, '#b8c47a', '#8a9a52')}<g class="moored-end" transform="translate(${CU.land - 600} 0)">${deckShip({ stripe: true })}</g>
       ${olive(3160, GROUND, 1.1)}${cypress(3260, GROUND, 110)}${knossosPal(3700, GROUND)}${tag(3700, GROUND + 28, 'The palace of Knossos')}${olive(4050, GROUND, 1.2)}`; },

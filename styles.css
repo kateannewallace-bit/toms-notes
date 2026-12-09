@@ -366,7 +366,9 @@ body.game-mode .board > * { flex: none; }
 .placard.dropped { transform: translateY(80%) rotate(-30deg); opacity: 0; }
 .placard svg.staff { max-height: none; }
 .beast-figure { width: 100%; height: 100%; min-height: 0; }
-.runner .legs-b { visibility: hidden; }
+/* standing legs by default; the two stride frames only take turns while he runs */
+.legs-a, .legs-b { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .runner.running .legs-stand { visibility: hidden; } }
 .runner.running .legs-a { animation: legs-a .28s steps(1) infinite; }
 .runner.running .legs-b { animation: legs-b .28s steps(1) infinite; }
 @keyframes legs-a { 0% { visibility: visible; } 50% { visibility: hidden; } }
@@ -1260,3 +1262,5 @@ body.iv-mode .top h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
 .voyage .dolphin-leap { animation: hop .6s ease-in-out infinite alternate; }
 .voyage .sky-name { fill: #fff6d4; stroke: #101c4a; }
 .voyage.fx-day .j6-rainbow { opacity: 0; } .voyage .chaser { animation: hop .5s ease-in-out infinite alternate; }
+.ending-eratosthenes .er-tags { transition: opacity .6s; } .ending-eratosthenes.joy .er-tags { transition-delay: 1.3s; }
+@media (max-width: 600px) { .game-says { left: auto; right: 3%; max-width: 64%; } }
