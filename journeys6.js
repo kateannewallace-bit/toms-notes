@@ -221,7 +221,7 @@ JOURNEYS.purple = {
       ${[2760, 2850].map(x => cypress(x, at2(x), 90)).join('')}
       ${persepolis(3620, at2(3620))}${lamassu(3020, at2(3020), 1)}${tag(3030, at2(3030, 28), 'A lamassu')}${tag(3620, at2(3620, 28), 'Persepolis')}`; },
   front: () => fxFront(),
-  arrival: () => `${immortal(640, GROUND, .84)}${tag(680, 296, 'A Persian guard')}<g transform="translate(0 ${-40})">${xerxes(830, GROUND + 40, .82, false)}</g>${tag(830, 296, 'Darius, the King of Kings')}${immortal(960, GROUND, .84)}${petalsSvg(['#7a2a8a', '#f3c94a', '#fff', '#a84ab8'])}${bubbleSvg('Purple! Fit for a king!', 640, 270)}`,
+  arrival: () => `${immortal(640, GROUND, .84)}${tag(610, 296, 'A Persian guard')}<g transform="translate(0 ${-40})">${xerxes(830, GROUND + 40, .82, false)}</g>${tag(870, 296, 'Darius, the King of Kings')}${immortal(960, GROUND, .84)}${petalsSvg(['#7a2a8a', '#f3c94a', '#fff', '#a84ab8'])}${bubbleSvg('Purple! Fit for a king!', 640, 270)}`,
   arrive: () => { if (!hearing()) { trumpet([[60, .2], [64, .2], [67, .2], [72, .8]], .2); grunt('happy', 1); } },
   step: () => footsteps(),
 };
