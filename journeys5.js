@@ -20,6 +20,10 @@ const spearUp = '<path d="M0 70 V-110" stroke-width="7"/><path d="M0 70 V-110" s
 const hoplite = (x, y, s, o = {}) => worker(x, y, s, { tunic: o.tunic || '#c8322a', trim: '#f3c94a', belt: '#7a4a26', hair: o.hair || '#3b2a1d', beard: o.hair || '#3b2a1d', hat: hopliteHelm(o.crest), arms: o.arms || ['M-18 -126 L-36 -110 L-30 -90', 'M18 -126 L36 -146 L40 -178'], hold: o.hold || [hoplon(o.sign), spearUp], cls: o.cls });
 
 /* ========== Hannibal crosses the Alps ========== */
+// bury the bottom of a rock in the mountainside: earth (or snow) drawn over its base, following the slope, so nothing floats
+const hanSink = (x, w, snow) => { const pts = []; for (let a = x - w; a <= x + w; a += 6) pts.push(`${a} ${hanPath(a).toFixed(1)}`);
+  return `<path d="M${pts.join(' L')} L${x + w} ${hanPath(x + w) + 60} L${x - w} ${hanPath(x - w) + 60} Z" fill="${snow ? '#eef2f8' : '#c9b98a'}"/><path d="M${pts.join(' L')}" fill="none" stroke="${snow ? '#aab8cc' : '#8c7a55'}" stroke-width="3"/>`; };
+
 const HAN_RIVER = [840, 1300], HAN_TOP = 2950, HAN_EDGE = 3650;
 const hanPath = x => x < 1500 ? 252 : x < HAN_TOP ? 252 - 236 * ease01((x - 1500) / (HAN_TOP - 1500)) : x < HAN_EDGE ? 16 : 16 + (x - HAN_EDGE) * 1.4;
 // Hannibal of Carthage: a red tunic, a purple cloak, a bronze helmet, a dark beard and a spear
@@ -54,10 +58,10 @@ JOURNEYS.hannibal = {
       ${groundAt(hanPath, '#c9b98a', '#8c7a55')}${groundAt(x => Math.max(hanPath(x), x < 2000 ? 900 : hanPath(x)), '#eef2f8', '#aab8cc', 1980, HAN_EDGE + 400)}
       ${palm(60, at(60), 150, 1)}${palm(200, at(200), 130, .9)}${tent(300, at(300))}${tent(420, at(420), '#f3e2c0')}${elephant(660, at(660), [-1.1, 1.1])}${elephant(800, at(800), [-1, 1])}${t(730, 'Hannibal’s army camp in Spain', -148)}
       ${hanWater(...HAN_RIVER)}${t((HAN_RIVER[0] + HAN_RIVER[1]) / 2, 'The river Rhône', 70)}${olive(1380, at(1380), 1.1)}
-      ${[1560, 1660, 1780, 1900, 2010].map((x, k) => pine(x, at(x), 120 - k * 6)).join('')}${rock(1720, at(1720), 1.6)}
-      ${goatPic(2100, at(2100, -60), 1.1)}${t(2100, 'An ibex', -32)}<path d="M2040 ${at(2040, -26)} L2130 ${at(2130, -64)} L2180 ${at(2180, -60)} L2200 ${at(2200)} Z" fill="#a39a8a" stroke="${BEAST_INK}" stroke-width="3"/>
-      ${[2120, 2300, 2560, 2800, 3060, 3300, 3540].map(x => snowPatch(x, at(x, 4), 40)).join('')}${rock(2270, at(2270), 1.4, '#9a9488')}${pine(2820, at(2820), 90)}${rock(3200, at(3200), 1.8, '#9a9488')}
-      ${foe(1, bigRock(2650, at(2650, -64), 70), `${halfRocks(2650, at(2650, 4))}${fireAt(2620, at(2620), .5)}`, POW(2650, at(2650, -180), 'CRACK!'))}
+      ${[1560, 1660, 1780, 1900, 2010].map((x, k) => pine(x, at(x), 120 - k * 6)).join('')}${rock(1720, at(1720, 14), 1.6)}${hanSink(1720, 56)}
+      ${goatPic(2100, at(2100, -60), 1.1)}${t(2100, 'An ibex', -32)}<path d="M2020 ${at(2020, 4)} L2040 ${at(2040, -26)} L2130 ${at(2130, -64)} L2180 ${at(2180, -60)} L2200 ${at(2200, 4)} Z" fill="#a39a8a" stroke="${BEAST_INK}" stroke-width="3"/>
+      ${[2120, 2300, 2560, 2800, 3060, 3300, 3540].map(x => snowPatch(x, at(x, 4), 40)).join('')}${rock(2270, at(2270, 14), 1.4, '#9a9488')}${hanSink(2270, 50, true)}${pine(2820, at(2820), 90)}${rock(3200, at(3200, 12), 1.8, '#9a9488')}${hanSink(3200, 62, true)}
+      ${foe(1, `${bigRock(2650, at(2650, -40), 70)}${hanSink(2650, 84, true)}`, `${halfRocks(2650, at(2650, 10))}${hanSink(2650, 130, true)}${fireAt(2620, at(2620), .5)}`, POW(2650, at(2650, -180), 'CRACK!'))}
       ${eagleBig(3000, at(3000, -150), .5)}<g transform="translate(3420 ${at(3420)})" stroke="${BEAST_INK}" stroke-width="2.500">${[[-24, 0], [0, 0], [24, 0], [-12, -20], [12, -20], [0, -40]].map(([a, b]) => `<ellipse cx="${a}" cy="${b - 10}" rx="14" ry="10" fill="#a39a8a"/>`).join('')}</g>${t(3420, 'A pile of stones at the pass')}
       ${tag(3900, -70, 'Italy')}`; },
   front: () => `<g class="han-snow">${snowFall}</g>`,

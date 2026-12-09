@@ -1201,3 +1201,62 @@ body.iv-mode .top h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
 .voyage .speed path { animation: blink-speed .4s linear infinite alternate; } @keyframes blink-speed { from { opacity: .3; } to { opacity: 1; } }
 .acc-row { grid-column: 1 / -1; flex-basis: 100%; display: flex; justify-content: center; gap: 10px; margin-bottom: 4px; }
 .acc-row .acc-pick { min-width: 64px; font-size: 1.6rem; } .acc-row .acc-pick.on { background: #17519c; color: #fff; border-color: #17519c; }
+/* Five endings from Greek history, part two (endings6.js) */
+.ending-thales:not(.in) > svg > *, .ending-eratosthenes:not(.in) > svg > *, .ending-demosthenes:not(.in) > svg > *, .ending-hippocrates:not(.in) > svg > *, .ending-herodotus:not(.in) > svg > * { opacity: 0; }
+.ending .sky-tag { font: 800 20px Georgia, serif; fill: #fff6d4; stroke: #101c4a; stroke-width: 4px; paint-order: stroke; } .ending .sky-tag.dark-t { fill: #2a1a10; stroke: #fff; } .ending .sky-tag.big-t { font-size: 30px; }
+.ending .balloon-t { font: 900 24px Georgia, serif; fill: #2a1a10; }
+.ending-thales .th-point, .ending-thales .th-drop, .ending-thales .th-dark, .ending-thales .th-stars, .ending-thales .th-sky2, .ending-thales .th-ring { opacity: 0; }
+.ending-thales .th-dark, .ending-thales .th-stars, .ending-thales .th-sky2 { transition: opacity 1.8s; } .ending-thales .th-sky2 { transition-delay: .3s; }
+.ending-thales .th-moon { translate: 320px 0; transition: translate 2.2s ease-in-out; } .ending-thales.dark .th-moon { translate: 0 0; } .ending-thales.light .th-moon { translate: -340px 0; }
+.ending-thales.th-say .th-point { opacity: 1; } .ending-thales.th-say .th-calm { opacity: 0; }
+.ending-thales.dark .th-dark { opacity: .66; } .ending-thales.dark .th-stars, .ending-thales.dark .th-sky2 { opacity: 1; }
+.ending-thales.light .th-dark, .ending-thales.light .th-stars, .ending-thales.light .th-sky2 { opacity: 0; }
+.ending-thales.drop .th-drop { opacity: 1; } .ending-thales.drop .th-stand { opacity: 0; } .ending-thales.light .b-peace { animation: five 2.6s ease-out 1 both; }
+.ending-thales.light .th-drop { animation: amazon-cheer .4s ease-in-out infinite alternate; }
+.ending-eratosthenes .er-well, .ending-eratosthenes .er-ray, .ending-eratosthenes .er-space, .ending-eratosthenes .er-cheer { opacity: 0; transition: opacity .8s; }
+.ending-eratosthenes .er-shadow { transform-box: fill-box; transform-origin: 0% 50%; scale: 0 1; transition: scale 1.6s ease-out; } .ending-eratosthenes.stick .er-shadow { scale: 1 1; }
+.ending-eratosthenes.well .er-well { opacity: 1; } .ending-eratosthenes.stick .er-well { opacity: 0; } .ending-eratosthenes.ray .er-ray { opacity: 1; }
+.ending-eratosthenes .er-space { transition: opacity 1.6s; } .ending-eratosthenes.space .er-space { opacity: 1; } .ending-eratosthenes.joy .er-space { opacity: 0; }
+.ending-eratosthenes .er-earth { transform-box: fill-box; transform-origin: 50% 50%; } .ending-eratosthenes.space .er-earth { animation: er-spin 1.6s ease-out 1; } @keyframes er-spin { from { scale: .2; rotate: -40deg; } }
+.ending-eratosthenes.joy .er-cheer { opacity: 1; } .ending-eratosthenes.joy .er-calm { opacity: 0; }
+.ending-demosthenes .de-talk, .ending-demosthenes .de-give, .ending-demosthenes .de-mmf, .ending-demosthenes .de-held, .ending-demosthenes .de-crowd, .ending-demosthenes .de-sunset { opacity: 0; }
+.ending-demosthenes .de-wave { translate: 260px 120px; opacity: 0; transition: translate 1.2s ease-out, opacity .8s; } .ending-demosthenes.wave .de-wave { translate: 0 0; opacity: 1; } .ending-demosthenes.roar .de-wave { translate: 420px 160px; opacity: 0; }
+.ending-demosthenes.mmf .de-mmf { opacity: 1; } .ending-demosthenes.wave .de-show { opacity: 0; } .ending-demosthenes.wave .de-talk { opacity: 1; } .ending-demosthenes.wave .de-mmf { animation: own-hop .2s ease-in-out infinite alternate; }
+.ending-demosthenes.give .de-talk, .ending-demosthenes.give .de-mmf { opacity: 0; } .ending-demosthenes.give .de-give, .ending-demosthenes.give .de-held { opacity: 1; } .ending-demosthenes.roar .de-held { opacity: 0; }
+.ending-demosthenes .de-sunset { transition: opacity 2.4s; } .ending-demosthenes.give .de-sunset { opacity: 1; } .ending-demosthenes .de-sun { transition: translate 3.5s ease-in; } .ending-demosthenes.give .de-sun { translate: 0 230px; }
+.ending-demosthenes.roar .b-roar { animation: five 1.8s ease-out 1 both; } .ending-demosthenes.crowd .de-crowd { opacity: 1; transition: opacity .6s; } .ending-demosthenes.crowd .de-crowd g { animation: amazon-cheer .4s ease-in-out infinite alternate; }
+.ending-hippocrates .hi-b, .ending-hippocrates .hi-c, .ending-hippocrates .hi-heart { opacity: 0; } .ending-hippocrates .hi-beams { opacity: .9; animation: beams 3s ease-in-out infinite alternate; }
+.ending-hippocrates.heart .hi-heart { opacity: 1; } .ending-hippocrates .hi-heart path { transform-box: fill-box; transform-origin: 50% 50%; } .ending-hippocrates.heart .hi-heart path { animation: hi-beat .55s ease-in-out infinite; } @keyframes hi-beat { 0%, 60%, 100% { scale: 1; } 20% { scale: 1.3; } 40% { scale: .95; } }
+.ending-hippocrates.heart .b-thump { animation: five 2.4s ease-out 1 both; } .ending-hippocrates.tap .hi-heart { opacity: 0; } .ending-hippocrates.tap .hi-a { opacity: 0; } .ending-hippocrates.tap .hi-b { opacity: 1; } .ending-hippocrates.tap .b-tap { animation: five 2s ease-out 1 both; }
+.ending-hippocrates.well .hi-b { opacity: 0; } .ending-hippocrates.well .hi-c { opacity: 1; } .ending-hippocrates.well .b-well { animation: five 2.4s ease-out 1 both; }
+.ending .bee { animation: bee-a 1.6s ease-in-out infinite alternate; } .ending .bee.b1 { animation-name: bee-b; animation-duration: 1.2s; } .ending .bee.b2 { animation-duration: 2s; animation-delay: -.6s; }
+@keyframes bee-a { 0% { translate: 0 0; } 50% { translate: -20px -14px; } 100% { translate: 10px 8px; } } @keyframes bee-b { 0% { translate: 0 0; } 50% { translate: 18px -10px; } 100% { translate: -12px 10px; } }
+.ending-hippocrates.toast .bee { animation-duration: .5s; }
+.ending-herodotus .he-cheer, .ending-herodotus .he-up, .ending-herodotus .story-pic, .ending-herodotus .he-glow, .ending-herodotus .he-flowers { opacity: 0; }
+.ending-herodotus .story-pic { transform-box: fill-box; transform-origin: 50% 100%; transition: opacity .5s, scale .5s; scale: .4; }
+.ending-herodotus.p1:not(.p2) .p1, .ending-herodotus.p2:not(.p3) .p2, .ending-herodotus.p3:not(.p4) .p3, .ending-herodotus.p4 .p4 { opacity: 1; scale: 1; }
+.ending-herodotus .he-glow { transform-box: view-box; transform-origin: 560px 60px; transition: opacity 1s; } .ending-herodotus.p4 .he-glow { opacity: 1; animation: he-turn 14s linear infinite; } @keyframes he-turn { to { rotate: 360deg; } }
+.ending-herodotus.cheer .he-cheer, .ending-herodotus.cheer .he-up, .ending-herodotus.cheer .he-flowers { opacity: 1; } .ending-herodotus.cheer .he-read, .ending-herodotus.cheer .he-sit { opacity: 0; } .ending-herodotus.cheer .he-up > g { animation: amazon-cheer .4s ease-in-out infinite alternate; }
+.ending .he-flowers > g { opacity: 0; } .ending-herodotus.cheer .he-flowers > g { animation: leaf-rain 3.4s linear infinite; }
+.ending-thales .th-moon { opacity: 0; } .ending-thales.th-say .th-moon { opacity: 1; transition: translate 2.2s ease-in-out, opacity .6s; } .ending-thales.light .th-moon { opacity: 0; transition: translate 2.2s ease-in-out, opacity 1s 1.4s; }
+.ending-eratosthenes.space .er-tags { opacity: 0; } .ending-eratosthenes.joy .er-tags { opacity: 1; }
+/* Trade Labors (journeys6.js): skies driven by fx- beat classes */
+.voyage .j6-fx { opacity: 0; transition: opacity 2s; } .voyage .j6-sun { transition: translate 3s ease-in, opacity 2.5s; }
+.voyage.fx-dusk:not(.fx-night):not(.fx-day) .j6-dusk { opacity: 1; } .voyage.fx-dusk:not(.fx-dawn):not(.fx-day) .j6-sun { translate: 0 190px; opacity: 0; }
+.voyage.fx-night:not(.fx-dawn) .j6-night { opacity: 1; } .voyage.fx-night:not(.fx-dawn) .j6-dim { opacity: .42; }
+.voyage.fx-dawn:not(.fx-day) .j6-dawn { opacity: 1; }
+.voyage.fx-storm:not(.fx-calm) .j6-storm, .voyage.fx-storm:not(.fx-calm) .j6-rain { opacity: 1; } .voyage.fx-storm:not(.fx-calm) .j6-dim { opacity: .25; } .voyage.fx-storm:not(.fx-calm) .j6-sun { opacity: 0; }
+.voyage .j6-rain path { animation: j6-rain .6s linear infinite; } @keyframes j6-rain { to { translate: -40px 140px; } }
+.voyage.fx-storm:not(.fx-calm) .j6-flash { animation: j6-flash 2.6s linear infinite; } @keyframes j6-flash { 0%, 8%, 14%, 100% { opacity: 0; } 9%, 12% { opacity: .9; } }
+.voyage .j6-rainbow path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s ease-out; } .voyage.fx-calm .j6-rainbow { opacity: 1; } .voyage.fx-calm .j6-rainbow path { stroke-dashoffset: 0; }
+.voyage.fx-fog:not(.fx-clear) .j6-fog { opacity: 1; } .voyage .fog-band { animation: fog-drift 6s ease-in-out infinite alternate; } .voyage .fog-band.f1 { animation-duration: 8s; } .voyage .fog-band.f2 { animation-duration: 5s; animation-direction: alternate-reverse; } @keyframes fog-drift { to { translate: 80px 0; } }
+.voyage.fx-sand:not(.fx-clear) .j6-sand, .voyage.fx-sand:not(.fx-clear) .j6-sandsky { opacity: 1; } .voyage .sand-streak { animation: sand-blow .7s linear infinite; } @keyframes sand-blow { to { translate: -160px 10px; } }
+.voyage .moored-start { transition: opacity .3s; } .voyage.cu-sail .moored-start, .voyage.bs-sail .moored-start, .voyage.ti-sail .moored-start, .voyage.gr4 .moored-start { opacity: 0; }
+.voyage .moored-end { opacity: 0; } .voyage.cu-land .moored-end, .voyage.bs-land .moored-end, .voyage.ti-land .moored-end, .voyage.gr-land .moored-end { opacity: 1; }
+.voyage.pu-go .pu-camp { opacity: 0; }
+.voyage .ti-cause { opacity: 0; transition: opacity 2s; } .voyage.ti-tide .ti-cause { opacity: 1; } .voyage .ti-sea-hi { transition: opacity 2s; } .voyage.ti-tide .ti-sea-hi { opacity: 0; }
+.voyage .ti-big-waves { opacity: 0; } .voyage.fx-day:not(.fx-fog) .ti-big-waves { opacity: 1; }
+.voyage .etna-glow { animation: etna 1.2s ease-in-out infinite alternate; } @keyframes etna { from { opacity: .7; } to { opacity: 1; } }
+.voyage .dolphin-leap { animation: hop .6s ease-in-out infinite alternate; }
+.voyage .sky-name { fill: #fff6d4; stroke: #101c4a; }
+.voyage.fx-day .j6-rainbow { opacity: 0; } .voyage .chaser { animation: hop .5s ease-in-out infinite alternate; }
