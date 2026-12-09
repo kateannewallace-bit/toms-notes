@@ -99,9 +99,9 @@ const capital = s => s[0].toUpperCase() + s.slice(1);
 /* ---------- progress ---------- */
 let iv = null;       // the game on screen: { game, phase: 'menu' | 'meet' | 'play' | 'done', level, ... }
 let ivTimer = 0;
-const ivState = () => { const s = state.iv = state.iv || {}; s.stones = s.stones || {}; s.voices = s.voices || {}; s.rec = s.rec || {}; return s; };
+const ivState = () => { const s = state.iv = state.iv || {}; s.stones = s.stones || {}; s.voices = s.voices || {}; s.which = s.which || {}; s.rec = s.rec || {}; return s; };
 const ivStars = (game, L) => ivState()[game][L] || 0;
-const ivOpen = (game, L) => L === 0 || ivState().openAll || ivStars(game, L) > 0 || ivStars(game, L - 1) >= 2;
+const ivOpen = (game, L) => (game !== 'which' || whReady(L)) && (L === 0 || ivState().openAll || ivStars(game, L) > 0 || ivStars(game, L - 1) >= 2);
 const ivNow = game => { const n = IV_LEVELS[game].length; for (let L = 0; L < n; L++) if (ivStars(game, L) < 2) return L; return n - 1; };
 // For the grown-ups page: how often each interval is right on the first try, in each game
 function ivRecord(game, id, ok) { const r = ivState().rec, k = `${game}-${id}`, e = r[k] = r[k] || [0, 0]; e[0]++; if (ok) e[1]++; }
@@ -455,10 +455,10 @@ const stars3 = n => `<span class="stars3">${[1, 2, 3].map(k => starSvg(n >= k)).
 function renderIvMenu() {
   const g = iv.game, now = ivNow(g), s = ivState(), rev = g === 'voices' && reviewReady();
   return `<header class="top"><h1>${IV_TITLE[g]}</h1><div class="row-btns">${g === 'voices' ? `<button class="start iv-review" data-act="iv-review" ${rev ? '' : 'disabled'}>Review</button>` : ''}<button class="ghost" data-act="home">Home</button></div></header>
-    <div class="iv-hero">${g === 'stones' ? `<svg class="voyage" viewBox="0 0 400 190">${stoneMenuPic()}</svg><p class="lesson">Note Beast wants to cross the sea. Place the right note, and a stone will rise for him to hop on!</p>` : `<svg class="voyage" viewBox="0 0 400 190">${voiceMenuPic()}</svg><p class="lesson">Note Beast’s friends are lost in the dark Labyrinth. Listen to their voices and find them all!</p>`}</div>
-    ${g === 'stones' ? `<div class="row-btns"><span>Clef</span><div class="seg">${[['both', 'Take turns'], ['t', 'Treble'], ['b', 'Bass']].map(([v, t]) => `<button data-act="iv-clef" data-v="${v}" aria-pressed="${(s.clef || 'both') === v}">${t}</button>`).join('')}</div></div>` : ''}
-    <div class="iv-levels">${IV_LEVELS[g].map((lv, L) => { const open = ivOpen(g, L); return `<button class="iv-level ${L === now && open ? 'now' : ''}" data-act="iv-level" data-l="${L}" ${open ? '' : 'disabled'}><b>${L + 1}</b><span>${esc(lv.name)}</span>${open ? stars3(ivStars(g, L)) : '<span class="locked">Locked</span>'}</button>`; }).join('')}</div>
-    <p class="note">Get ${IV_PASS} of ${IV_N} right on the first try to open the next level.${g === 'voices' ? (rev ? ' Review mixes the voices that were tricky with others you know.' : ' Review opens after you play level 2.') : ''}</p>`;
+    <div class="iv-hero">${g === 'stones' ? `<svg class="voyage" viewBox="0 0 400 190">${stoneMenuPic()}</svg><p class="lesson">Note Beast wants to cross the sea. Place the right note, and a stone will rise for him to hop on!</p>` : g === 'which' ? `${whMenuPic()}<p class="lesson">Look at the two notes. Does the music go up or down? Then count every line and space from the first note to the second, starting with 1. F, G, A is three letters, so F up to A is an ascending 3rd!</p>` : `<svg class="voyage" viewBox="0 0 400 190">${voiceMenuPic()}</svg><p class="lesson">Note Beast’s friends are lost in the dark Labyrinth. Listen to their voices and find them all!</p>`}</div>
+    ${g === 'stones' || g === 'which' ? `<div class="row-btns"><span>Clef</span><div class="seg">${[['both', 'Take turns'], ['t', 'Treble'], ['b', 'Bass']].map(([v, t]) => `<button data-act="${g === 'which' ? 'wh-clef' : 'iv-clef'}" data-v="${v}" aria-pressed="${((g === 'which' ? s.whClef : s.clef) || 'both') === v}">${t}</button>`).join('')}</div></div>` : ''}
+    <div class="iv-levels">${IV_LEVELS[g].map((lv, L) => { const open = ivOpen(g, L); return `<button class="iv-level ${L === now && open ? 'now' : ''}" data-act="iv-level" data-l="${L}" ${open ? '' : 'disabled'}><b>${L + 1}</b><span>${esc(lv.name)}</span>${open ? stars3(ivStars(g, L)) : `<span class="locked">${g === 'which' && !whReady(L) ? esc(whNeeds(L, true)) : 'Locked'}</span>`}</button>`; }).join('')}</div>
+    <p class="note">Get ${IV_PASS} of ${IV_N} right on the first try to open the next level.${g === 'which' ? ' Each level opens once the jumps in it have 2 stars in Stepping Stones. A missed jump comes straight back, then again a little later.' : ''}${g === 'voices' ? (rev ? ' Review mixes the voices that were tricky with others you know.' : ' Review opens after you play level 2.') : ''}</p>`;
 }
 const stoneMenuPic = () => `<rect width="400" height="190" rx="10" fill="#bfe0f5"/><rect y="140" width="400" height="50" fill="#4f97c9"/>${[[70, 118, 'C4'], [180, 96, 'D4'], [290, 60, 'F4']].map(([x, y, p]) => stoneCol(x, y, p).replace(/330/g, '186')).join('')}<g>${sideBeast(180, 96, .42)}</g>`;
 const voiceMenuPic = () => `<rect width="400" height="190" rx="10" fill="#3a3046"/>${Array.from({ length: 18 }, (_, k) => `<rect x="${(k % 6) * 70 - (Math.floor(k / 6) % 2 ? 35 : 0)}" y="${Math.floor(k / 6) * 48}" width="70" height="48" fill="#4f445c" stroke="#3a3046" stroke-width="3"/>`).join('')}<path d="M230 166 V80 C230 24 350 24 350 80 V166 Z" fill="#150f1c" stroke="#8f8398" stroke-width="9"/><ellipse cx="276" cy="96" rx="9" ry="11" fill="#f7e27a"/><ellipse cx="306" cy="96" rx="9" ry="11" fill="#f7e27a"/><circle cx="273" cy="97" r="4" fill="#150f1c"/><circle cx="303" cy="97" r="4" fill="#150f1c"/><rect y="164" width="400" height="26" fill="#2c2438"/>${sideBeast(110, 170, .72, { pose: 'show', hold: heldFire })}`;
@@ -468,7 +468,7 @@ function ivFinish() {
   if (!iv.review) s[iv.level] = Math.max(was, stars);
   state.total = (state.total || 0) + IV_N; save(); render(); window.scrollTo?.({ top: 0 });
   if (stars >= 2) setTimeout(() => iv?.phase === 'done' && confetti(), 100);
-  if (iv.game === 'voices') grunt('happy', .2);
+  if (iv.game !== 'stones') grunt('happy', .2);
 }
 // After a review: which friends to listen for next time
 function reviewNews() {
@@ -476,19 +476,21 @@ function reviewNews() {
   return who.length ? `Still a little tricky: ${who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who.at(-1)}` : who[0]}. Listen for ${who.length > 1 ? 'them' : 'that voice'} in your next Review!` : 'You knew every single voice!';
 }
 function renderIvDone() {
-  const g = iv.game, last = iv.level + 1 >= IV_LEVELS[g].length, pass = iv.stars >= 2;
+  const g = iv.game, last = iv.level + 1 >= IV_LEVELS[g].length, pass = iv.stars >= 2, waits = g === 'which' && pass && !last && !whReady(iv.level + 1);
+  if (waits) iv.opened = false;
   return `<header class="top"><h1>${iv.review ? 'Review' : IV_TITLE[g]}</h1><button class="ghost" data-act="iv-menu">All levels</button></header><div id="confetti" class="confetti" aria-hidden="true"></div><span class="iv-done" hidden></span>
-    ${g === 'voices' ? `${stoneEndSvg(iv.end, true)}<div class="next-row"><button class="ghost" data-act="se-again">Watch the story again</button></div>` : `${stoneEndSvg(iv.end, true)}<div class="iv-tune"><div class="prompt-row"><span class="prompt">You made a tune!</span><button class="ghost" data-act="iv-tune">Hear your tune</button><button class="ghost" data-act="se-again">Watch the story again</button></div>${tuneStaff()}</div>`}
+    ${g === 'which' ? `${stoneEndSvg(iv.end, true)}<div class="next-row"><button class="ghost" data-act="se-again">Watch the story again</button></div><div class="wh-done-wreath"><svg viewBox="20 10 100 110" aria-label="${iv.leaves || 0} laurel leaves">${whWreath()}</svg></div>` : g === 'voices' ? `${stoneEndSvg(iv.end, true)}<div class="next-row"><button class="ghost" data-act="se-again">Watch the story again</button></div>` : `${stoneEndSvg(iv.end, true)}<div class="iv-tune"><div class="prompt-row"><span class="prompt">You made a tune!</span><button class="ghost" data-act="iv-tune">Hear your tune</button><button class="ghost" data-act="se-again">Watch the story again</button></div>${tuneStaff()}</div>`}
     <div class="iv-result"><div class="stars3 big">${[1, 2, 3].map(k => starSvg(iv.stars >= k)).join('')}</div><p class="prompt">${iv.right10} of ${IV_N} right on the first try!</p>
-    <p class="lesson">${g === 'voices' && iv.found.length ? 'Everyone is out of the Labyrinth! ' : ''}${iv.review ? esc(reviewNews()) : iv.opened ? `You opened level ${iv.level + 2}: ${esc(IV_LEVELS[g][iv.level + 1].name)}!` : pass ? '' : `Get ${IV_PASS} right on the first try to open the next level.`}</p>
-    <div class="next-row">${iv.review ? '<button class="start" data-act="iv-review">Review again</button>' : pass && !last ? `<button class="start" data-act="iv-level" data-l="${iv.level + 1}">Next level</button><button class="ghost" data-act="iv-play" data-l="${iv.level}">Play this one again</button>` : `<button class="start" data-act="iv-play" data-l="${iv.level}">Play again</button>`}</div></div>`;
+    <p class="lesson">${g === 'voices' && iv.found.length ? 'Everyone is out of the Labyrinth! ' : ''}${g === 'which' ? `${esc(whNews())} ` : ''}${iv.review ? esc(reviewNews()) : waits ? `Level ${iv.level + 2} opens after Stepping Stones: ${esc(whNeeds(iv.level + 1).replace(/^Get 2 stars in Stepping Stones level \d+, /, '').replace(/,$/, ''))}.` : iv.opened ? `You opened level ${iv.level + 2}: ${esc(IV_LEVELS[g][iv.level + 1].name)}!` : pass ? '' : `Get ${IV_PASS} right on the first try to open the next level.`}</p>
+    <div class="next-row">${iv.review ? '<button class="start" data-act="iv-review">Review again</button>' : pass && !last && !waits ? `<button class="start" data-act="iv-level" data-l="${iv.level + 1}">Next level</button><button class="ghost" data-act="iv-play" data-l="${iv.level}">Play this one again</button>` : `<button class="start" data-act="iv-play" data-l="${iv.level}">Play again</button>`}</div></div>`;
 }
 const tuneStaff = () => `<div class="staff-wrap iv-tune-staff">${staffSvg({ clef: iv.clef, S: 15, width: 760, even: true, items: iv.line.map((p, k) => ({ p, d: 'w', acc: shownAcc(iv.line, k) || undefined, cls: `tune-${k}` })) })}</div>`;
 function playTune() { playSeq(iv.line.map((p, k) => ({ midi: midiOf(p), beats: k === IV_N ? 2 : 1 })), 130, k => { document.querySelectorAll('.iv-tune-staff .n-head').forEach(e => e.classList.toggle('now', e.classList.contains(`tune-${k}`))); }); }
 
-const renderIv = () => iv.phase === 'menu' ? renderIvMenu() : iv.phase === 'meet' ? renderMeet() : iv.phase === 'ending' ? renderStoneEnd() : iv.phase === 'done' ? renderIvDone() : iv.game === 'stones' ? renderStones() : renderVoices();
+const renderIv = () => iv.phase === 'menu' ? renderIvMenu() : iv.phase === 'meet' ? renderMeet() : iv.phase === 'ending' ? renderStoneEnd() : iv.phase === 'done' ? renderIvDone() : iv.game === 'stones' ? renderStones() : iv.game === 'which' ? renderWhich() : renderVoices();
 // After the page is drawn: the hop itself
 function ivAfter() {
+  if (iv?.game === 'which' && iv.phase === 'play') { whAfter(); return; }
   const a = iv?.anim, el = document.getElementById('iv-hopper'), world = document.getElementById('iv-world');
   if (!a || !el?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   iv.anim = null;
@@ -498,11 +500,11 @@ function ivAfter() {
 }
 function ivLeave() { clearTimeout(ivTimer); seStop(); ivHush(); iv = null; }
 function openIv(game) { clearTimeout(ivTimer); seStop(); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
-const ivHomeCards = () => [['stones', 'Place the next note: a 2nd up, a 3rd down, and farther. Each right note raises a stone for Note Beast to hop on.'], ['voices', 'Note Beast’s friends are lost in the dark. Listen to the two notes each one sings, and name the interval to find them.']].map(([g, t]) => { const L = ivNow(g); return `<section class="challenge-card"><div><h2>${IV_TITLE[g]}</h2><p class="note">${t} Level ${L + 1}: ${esc(IV_LEVELS[g][L].name)}.</p></div><button class="start" data-act="iv-open" data-v="${g}">Go</button></section>`; }).join('');
+const ivHomeCards = () => [['stones', 'Place the next note: a 2nd up, a 3rd down, and farther. Each right note raises a stone for Note Beast to hop on.'], ['voices', 'Note Beast’s friends are lost in the dark. Listen to the two notes each one sings, and name the interval to find them.'], ['which', 'Two notes on the staff: is it an ascending 3rd, a descending 5th? Listen, look, and name the jump.']].map(([g, t]) => { const L = ivNow(g), shut = g === 'which' && !ivOpen(g, L); return `<section class="challenge-card"><div><h2>${IV_TITLE[g]}</h2><p class="note">${t} ${shut ? `${esc(whNeeds(L))} to open it.` : `Level ${L + 1}: ${esc(IV_LEVELS[g][L].name)}.`}</p></div><button class="start" data-act="iv-open" data-v="${g}">Go</button></section>`; }).join('');
 // The grown-ups page: which intervals are solid, and a switch that opens every level
 function ivParentHtml() {
   const r = ivState().rec, line = g => Object.keys(IVS).filter(id => r[`${g}-${id}`]).map(id => `<li><span>${capital(ivName(id))}</span><span>${r[`${g}-${id}`][1]} of ${r[`${g}-${id}`][0]}</span></li>`).join('');
-  return `<section><h2>Intervals</h2><p class="note">Right on the first try, out of all the times each interval came up.</p>${['stones', 'voices'].map(g => `<h3>${IV_TITLE[g]}</h3>${line(g) ? `<ul class="list">${line(g)}</ul>` : '<p class="note">Not played yet.</p>'}`).join('')}
+  return `<section><h2>Intervals</h2><p class="note">Right on the first try, out of all the times each interval came up.</p>${['stones', 'voices', 'which'].map(g => `<h3>${IV_TITLE[g]}</h3>${(g === 'which' ? whParentLine() : line(g)) ? `<ul class="list">${g === 'which' ? whParentLine() : line(g)}</ul>` : '<p class="note">Not played yet.</p>'}`).join('')}<p class="note">In ${IV_TITLE.which}, an answer with “I Helped With This One” ticked counts as a miss here.</p>
     <div class="row-btns"><span>Levels</span><div class="seg">${[['0', 'Open one at a time'], ['1', 'All open']].map(([v, t]) => `<button data-act="iv-openall" data-v="${v}" aria-pressed="${!!ivState().openAll === (v === '1')}">${t}</button>`).join('')}</div></div></section>`;
 }
 
@@ -511,7 +513,7 @@ window.addEventListener('DOMContentLoaded', () => Object.assign(ACTIONS, {
   'iv-open'(d) { openIv(d.v); },
   'iv-menu'() { openIv(iv.game); },
   'iv-level'(d) { const L = +d.l, g = iv.game; if (!ivOpen(g, L)) return; if (IV_LEVELS[g][L].meet) { clearTimeout(ivTimer); ivHush(); iv = { game: g, phase: 'meet', level: L }; render(); window.scrollTo?.({ top: 0 }); } else ACTIONS['iv-play'](d); },
-  'iv-play'(d) { ivHush(); (iv.game === 'stones' ? startStones : startVoices)(+d.l); window.scrollTo?.({ top: 0 }); },
+  'iv-play'(d) { ivHush(); (iv.game === 'stones' ? startStones : iv.game === 'which' ? startWhich : startVoices)(+d.l); window.scrollTo?.({ top: 0 }); },
   'iv-clef'(d) { ivState().clef = d.v; save(); render(); },
   'iv-openall'(d) { ivState().openAll = d.v === '1'; save(); render(); },
   'iv-review'() { startReview(); },

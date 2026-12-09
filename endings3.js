@@ -229,7 +229,7 @@ const STONE_ENDS = {
 let seTimers = [];
 const seStop = () => { seTimers.forEach(clearTimeout); seTimers = []; };
 const seT = a => `translate(${a.x}px, ${a.y}px) rotate(${a.r}deg) scale(${a.s})`;
-const endsFor = g => g === 'voices' ? MAZE_ENDS : STONE_ENDS, theEnd = key => STONE_ENDS[key] || MAZE_ENDS[key];
+const endsFor = g => g === 'voices' ? MAZE_ENDS : g === 'which' ? WHICH_ENDS : STONE_ENDS, theEnd = key => STONE_ENDS[key] || MAZE_ENDS[key] || WHICH_ENDS[key];
 function pickStoneEnd() {
   const s = ivState(), g = iv.game, all = Object.keys(endsFor(g)), bags = s.endBag = s.endBag || {}, last = s.lastEnd = s.lastEnd || {};
   let bag = (bags[g] || []).filter(k => all.includes(k));
@@ -259,7 +259,7 @@ function playStoneEnd(key) {
       el.animate(frames, { duration: ms, easing: ease || (arc ? 'linear' : 'ease-in-out') });
     }
   }, st.at));
-  seTimers.push(setTimeout(() => { if (iv === mine && iv.phase === 'ending') { const b = document.getElementById('se-go'); if (b) { b.className = 'start'; b.textContent = iv.game === 'voices' ? 'Hooray!' : 'See my tune!'; } } }, e.steps.at(-1).at + 2200));
+  seTimers.push(setTimeout(() => { if (iv === mine && iv.phase === 'ending') { const b = document.getElementById('se-go'); if (b) { b.className = 'start'; b.textContent = iv.game === 'stones' ? 'See my tune!' : 'Hooray!'; } } }, e.steps.at(-1).at + 2200));
 }
 function startStoneEnd(key = iv.end || pickStoneEnd()) { iv.end = key; iv.phase = 'ending'; render(); window.scrollTo?.({ top: 0 }); playStoneEnd(key); }
 const renderStoneEnd = () => `<header class="top"><h1>${esc(theEnd(iv.end).name)}</h1></header>${stoneEndSvg(iv.end)}<p class="prompt center" id="se-say" aria-live="polite"></p><div class="next-row"><button id="se-go" class="ghost" data-act="se-done">Skip</button></div>`;

@@ -24,7 +24,9 @@ let game = null;
 // A grown-up can instead pick the exact notes (state.challengeNotes), and limit it to one clef (state.challengeClefs).
 // The notes a grown-up can pick from: everything on the keys shown that reads easily on each clef.
 const CHALLENGE_CHOICES = {
-  t: ['A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], b: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4'],
+  // Katie (2026-12-08): treble from the E an octave below the bottom line up to the C above the staff; bass from the C below the staff up to the G above it
+  t: ['E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'],
+  b: ['C2', 'D2', 'E2', 'F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4'],
   a: ['E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'], n: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4'],
 };
 // Which clefs the Challenge uses: treble and bass unless a grown-up changes it. Alto ('a') and tenor ('n') are there to switch on.
@@ -74,6 +76,8 @@ function nextPlacard() {
   // a missed note that's due again comes first
   const due = Object.values(game.redo).filter(r => r.at <= game.n).sort((a, b) => a.at - b.at)[0];
   let next = due?.note;
+  game.ks = due ? due.ks : pickSignKey(game.ks);
+  game.acc = null;  // set once the note is chosen, below
   if (!next) {
     // otherwise any note, but not the last one, and not one that's about to come back anyway
     const waiting = new Set(Object.keys(game.redo)), fresh = game.pool.filter(([c, p]) => !waiting.has(`${c}:${p}`));
@@ -82,6 +86,7 @@ function nextPlacard() {
     while (from.length > 1 && game.last && next[0] === game.last[0] && next[1] === game.last[1]);
   }
   game.target = next; game.last = next;
+  game.acc = due ? due.acc || '' : pickSignAcc(next[1]);
   game.phase = 'in'; game.x = -.4; game.missed = false; game.mood = 'happy'; game.pose = 'hold';
   game.wrongs = 0; game.slipped = false; game.reveal = false; showReveal();
 }
@@ -93,7 +98,7 @@ function noteWrong() {
 }
 function showReveal() {
   document.querySelectorAll('.game-keys .reveal').forEach(k => k.classList.remove('reveal'));
-  if (game?.reveal) document.querySelector(`.game-keys [data-midi="${midiOf(game.target[1])}"]`)?.classList.add('reveal');
+  if (game?.reveal) document.querySelector(`.game-keys [data-midi="${signMidi(game.target[1])}"]`)?.classList.add('reveal');
 }
 // A pass takes about nine seconds at level 1, from when he appears to when he's gone. Each Challenge won makes
 // the next level a little quicker: about six seconds by level 7, and never quicker than about four.
@@ -186,8 +191,10 @@ function drawBeast() {
   const el = document.getElementById('runner');
   if (!el) return;
   const [clef, p] = game.target;
-  const placard = ['sit', 'cheer'].includes(game.pose) ? '' : staffSvg({ clef, S: 12, width: 168, tight: true, items: [{ p, d: 'w' }], noteX: 118,
-    extra: game.reveal ? ({ x, Y, S }) => `<text class="reveal-name" x="${x[0] + S * 2.1}" y="${Y(stepOf(p)) + S * .55}" font-size="${S * 1.9}">${letterOf(stepOf(p))}</text>` : null });
+  // a key signature widens the staff, so the note still has room after it
+  const cc = game.ks && 'an'.includes(clef) ? 9 : 0, sig = Math.abs(game.ks || 0) * 12 * 1.05 + cc + (game.ks ? 4 : 0), name = signName(p);
+  const placard = ['sit', 'cheer'].includes(game.pose) ? '' : staffSvg({ clef, S: 12, width: 168 + sig + (game.reveal && name.length > 1 ? 14 : 0), tight: true, items: [{ p, d: 'w', acc: game.acc || undefined }], noteX: 118 + sig - (game.acc ? 24 : 0),  // an accidental sits closer to the clef (Katie)
+    extra: ({ x, Y, S }) => `${sigMarks(clef, game.ks, S * 3.8 + cc, S, Y)}${game.reveal ? `<text class="reveal-name" x="${x[0] + S * 2.1}" y="${Y(stepOf(p)) + S * .55}" font-size="${S * 1.9}">${name}</text>` : ''}` });
   el.innerHTML = beastFigure(game.mood, game.pose, placard, { laurel: game.laurel, stabbed: game.fell });
   placeBeast(0);
 }
@@ -239,7 +246,7 @@ function challengeKey(midi) {
   // answers count from when he comes in until the last bit of him has gone off the right edge
   const leaving = game?.phase === 'out';
   if (!game || game.over || !(['in', 'wait'].includes(game.phase) || (leaving && stillOnStage())) || game.missed) { playIt(); return; }
-  const want = midiOf(game.target[1]);
+  const want = signMidi(game.target[1]);
   const ok = hearing() ? midi % 12 === want % 12 : midi === want;
   playIt();
   if (ok) {
@@ -284,7 +291,7 @@ function challengeKey(midi) {
 // When a note is caught: if it was missed on this sign, it starts coming back; if it was a comeback caught first time, it waits longer.
 function scheduleRedo() {
   const [c, p] = game.target, key = `${c}:${p}`, r = game.redo[key];
-  if (game.slipped) game.redo[key] = { note: game.target, step: 0, at: game.n + REDO_GAPS[0] };
+  if (game.slipped) game.redo[key] = { note: game.target, ks: game.ks, acc: game.acc, step: 0, at: game.n + REDO_GAPS[0] };
   else if (r && r.at <= game.n) { r.step = Math.min(r.step + 1, REDO_GAPS.length - 1); r.at = game.n + REDO_GAPS[r.step]; }
 }
 // Is any of him (horns, sign or hooves) still inside the stage?
@@ -299,7 +306,7 @@ function showCaughtName() {
   const el = document.getElementById('caught-name');
   if (!el) return;
   const p = game.target[1];
-  el.textContent = `${letterOf(stepOf(p))}!`;  // just the letter: 'Middle C!' was too long for the stage
+  el.textContent = `${signName(p)}!`;  // just the letter: 'Middle C!' was too long for the stage
   // just past his sign on the right, or on the left if there's no room
   // measured from the sign itself: his drawing's box is wider than what you see
   const stage = document.getElementById('stage').getBoundingClientRect(), him = (document.querySelector('#runner .beast-figure > rect') || document.getElementById('runner')).getBoundingClientRect();
@@ -338,8 +345,59 @@ function finishChallenge(result) {
   save();
   render();
 }
+/* Key signatures (Katie, 2026-12-08): a grown-up picks one key signature, and every note on the sign follows it (3 sharps: every F, C and G
+   is sharp), or a different random one on every sign, up to 5 or up to 7 sharps or flats. state.challengeKey: 0 = none, 1..7 sharps,
+   -1..-7 flats, 'mix5' or 'mix7'.
+   Accidentals first (Katie, 2026-12-08): 'acc' mixes in signs whose note has its own sharp or flat in front of it, on a black key,
+   with no key signature. This is the simpler step, to master before key signatures. */
+const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF';
+const MAJOR_OF = { 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F♯', 7: 'C♯', [-1]: 'F', [-2]: 'B♭', [-3]: 'E♭', [-4]: 'A♭', [-5]: 'D♭', [-6]: 'G♭', [-7]: 'C♭' };
+// Where each sharp or flat sits on each clef, in the usual engraved order (the tenor clef's sharps zigzag to stay on the staff)
+const SIG_SPOTS = {
+  t: { '#': ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], b: ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'] },
+  b: { '#': ['F3', 'C3', 'G3', 'D3', 'A2', 'E3', 'B2'], b: ['B2', 'E3', 'A2', 'D3', 'G2', 'C3', 'F2'] },
+  a: { '#': ['F4', 'C4', 'G4', 'D4', 'A3', 'E4', 'B3'], b: ['B3', 'E4', 'A3', 'D4', 'G3', 'C4', 'F3'] },
+  n: { '#': ['F3', 'C4', 'G3', 'D4', 'A3', 'E4', 'B3'], b: ['B3', 'E4', 'A3', 'D4', 'G3', 'C4', 'F3'] },
+};
+const challengeKeySetting = () => { const k = state.challengeKey; return k === 'mix5' || k === 'mix7' || k === 'acc' ? k : Number.isInteger(k) && Math.abs(k) <= 7 ? k : 0; };
+const sigName = k => k === 0 ? 'No sharps or flats' : `${Math.abs(k)} ${k > 0 ? 'sharp' : 'flat'}${Math.abs(k) > 1 ? 's' : ''}`;
+// The key signature for the next sign: the one picked, or a new random one (not the same as last time)
+function pickSignKey(last) {
+  const k = challengeKeySetting(); if (typeof k === 'number') return k; if (k === 'acc') return 0;
+  const top = k === 'mix7' ? 7 : 5, all = []; for (let n = 1; n <= top; n++) all.push(n, -n);
+  const from = all.filter(n => n !== last); return from[Math.floor(Math.random() * from.length)];
+}
+// The sharp or flat the key signature puts on a letter: '#', 'b' or ''
+const keyAcc = (k, letter) => k > 0 ? (SHARP_ORDER.slice(0, k).includes(letter) ? '#' : '') : k < 0 ? (FLAT_ORDER.slice(0, -k).includes(letter) ? 'b' : '') : '';
+// the sharp or flat that applies to this sign's note: its own accidental, or else the key signature's
+const signAcc = (p, k = game?.ks || 0) => game?.acc || keyAcc(k, letterOf(stepOf(p)));
+const signMidi = (p, k) => midiOf(p) + { '#': 1, b: -1, '': 0 }[signAcc(p, k)];
+const signName = (p, k) => letterOf(stepOf(p)) + { '#': '♯', b: '♭', '': '' }[signAcc(p, k)];
+// In 'acc' mode, about two signs in five get a sharp or a flat that lands on a black key
+function pickSignAcc(p) {
+  if (challengeKeySetting() !== 'acc' || Math.random() > .55) return '';
+  return randomAcc(letterOf(stepOf(p)));
+}
+// sharp or flat, half and half; one that would land on a white key (E♯, B♯, C♭, F♭) is skipped rather than swapped,
+// so sharps and flats come out even however many Cs and Fs there are
+function randomAcc(L) {
+  const want = Math.random() < .5 ? '#' : 'b';
+  return (want === '#' ? 'CDFGA' : 'DEGAB').includes(L) ? want : '';
+}
+// The sharps or flats right after the clef. x0: where the first one goes.
+function sigMarks(clef, k, x0, S, Y) {
+  if (!k) return '';
+  const a = k > 0 ? '#' : 'b';
+  return SIG_SPOTS[clef][a].slice(0, Math.abs(k)).map((p, i) => glyph(a === '#' ? 'sharp' : 'flat', x0 + i * S * 1.05, Y(stepOf(p)) + S * .53, S)).join('');
+}
+// The keys shown: C3 to C5, widened to reach any note the grown-ups picked outside that (wholeGroups then rounds to whole black-key groups)
+function challengeKeys() {
+  const steps = challengePool().map(([, p]) => stepOf(p)), lo = Math.min(stepOf(CHALLENGE_FROM), ...steps), hi = Math.max(stepOf(CHALLENGE_FROM) + CHALLENGE_WHITES - 1, ...steps);
+  const ks = challengeKeySetting() ? 1 : 0;
+  return { from: lo - ks, whites: hi - lo + 1 + ks * 2 };
+}
 function renderChallenge() {
-  const keys = pianoSvg({ from: stepOf(CHALLENGE_FROM), whites: CHALLENGE_WHITES, letters: 'c' });
+  const { from, whites } = challengeKeys(), keys = pianoSvg({ from, whites, letters: 'c' });
   const panel = !game.finished ? '' : game.over === 'won'
     ? `<div class="game-over won"><div class="beast won party-pair end-${game.ending || 'laurel'}">${(ENDINGS[game.ending] || ENDINGS.laurel).panel()}</div><h1>You beat the Note Beast Challenge!</h1><p class="beast-says">${esc(pick(BEAST_SAYS.doneHappy))}</p><div class="row-btns"><button class="start" data-act="challenge">Play again</button><button class="ghost" data-act="home">Home</button></div></div>`
     : `<div class="game-over lost">${state.loseEnding === 'theseus' ? `<div class="beast hero-pair unarmed">${theseusSvg()}${beastSvg('defeated')}</div>` : `<div class="beast">${beastSvg('sad')}</div>`}<h1>TRY AGAIN</h1><p class="meta">You caught ${game.caught} of ${challengeGoal()}.</p><div class="row-btns"><button class="start" data-act="challenge">Try again</button><button class="ghost" data-act="home">Home</button></div></div>`;

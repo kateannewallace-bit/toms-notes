@@ -55,7 +55,7 @@ function makeWalk() {
       const a = LO + Math.floor(Math.random() * (HI - LO + 2 - SPAN)), n = 8 + Math.floor(Math.random() * 5);
       for (let k = 0; k < n && steps.length < WALK_LEN; k++) { let s; do s = a + Math.floor(Math.random() * SPAN); while (SPAN > 1 && s === steps.at(-1)); steps.push(s); }
     }
-    const clefs = steps.map((s, i) => s > stepOf('C4') ? 't' : s < stepOf('C4') ? 'b' : Math.random() < .5 ? 't' : 'b');
+    const clefs = steps.map(s => state.walkCross && s >= CROSS_T && s <= CROSS_B ? (Math.random() < .5 ? 't' : 'b') : s > stepOf('C4') ? 't' : s < stepOf('C4') ? 'b' : Math.random() < .5 ? 't' : 'b');
     return { steps, clefs };
   }
   // Short runs that change direction often (Katie: so the player keeps noticing whether the line went up or down,
@@ -85,14 +85,43 @@ function makeWalk() {
   while (steps.length < WALK_LEN) steps.push(steps.at(-1));
   // Middle C goes on whichever staff the line is already on; everything else on its own staff
   const clefs = [];
-  steps.forEach((s, i) => clefs.push(s > stepOf('C4') ? 't' : s < stepOf('C4') ? 'b' : i ? clefs[i - 1] : 't'));
+  steps.forEach((s, i) => clefs.push(state.walkCross ? crossClef(s, clefs[i - 1] || 't') : s > stepOf('C4') ? 't' : s < stepOf('C4') ? 'b' : i ? clefs[i - 1] : 't'));
   return { steps, clefs };
 }
+
+/* Crossing Middle C (Katie, 2026-12-08): a grown-up setting, state.walkCross. Treble notes go down to the E below Middle C and bass
+   notes up to the G above it, as they do in piano music. Stepping, a note stays on the staff the line is on while it fits there,
+   so the line crosses Middle C on one staff and switches only when it has to; jumping, a note in the overlap picks a staff at random. */
+const CROSS_T = stepOf('E3'), CROSS_B = stepOf('G4');
+const crossClef = (s, was) => was === 't' ? (s >= CROSS_T ? 't' : 'b') : (s <= CROSS_B ? 'b' : 't');
+
+/* Sharps and flats (Katie, 2026-12-08), the same choices as the Challenge (state.walkKey): 'acc' puts a sharp or flat in front of
+   about two notes in five, always on a black key; a number is one key signature for the whole round (3 = three sharps, -2 = two
+   flats); 'mix5' / 'mix7' give each page of 11 notes its own key signature. Songs stay in C major. w.ks = each note's key
+   signature, w.acc = the sharp or flat it's played with, w.mark = the one drawn in front of it ('acc' only). */
+const walkKeySetting = () => { const k = state.walkKey; return k === 'mix5' || k === 'mix7' || k === 'acc' ? k : Number.isInteger(k) && Math.abs(k) <= 7 ? k : 0; };
+const ACC_SYM = { '#': '♯', b: '♭', '': '' }, ACC_SHIFT = { '#': 1, b: -1, '': 0 };
+function walkSharps(w) {
+  const k = w.song ? 0 : walkKeySetting();
+  w.ks = []; w.acc = []; w.mark = [];
+  let page = 0;
+  w.steps.forEach((s, i) => {
+    if (typeof k !== 'number' && k !== 'acc' && i % WALK_SHOW === 0) { const top = k === 'mix7' ? 7 : 5, all = []; for (let n = 1; n <= top; n++) all.push(n, -n); const from = all.filter(n => n !== page); page = from[Math.floor(Math.random() * from.length)]; }
+    w.ks[i] = typeof k === 'number' ? k : k === 'acc' ? 0 : page;
+    const L = letterOf(s);
+    w.mark[i] = k === 'acc' && Math.random() < .55 ? randomAcc(L) : '';
+    w.acc[i] = k === 'acc' ? w.mark[i] : keyAcc(w.ks[i], L);
+  });
+}
+const walkMidi = (i, w = walk) => whiteMidi(w.steps[i]) + ACC_SHIFT[w.acc?.[i] || ''];
+const walkName = (i, w = walk) => letterOf(w.steps[i]) + ACC_SYM[w.acc?.[i] || ''];
+const walkHasSharps = () => !!walk?.acc?.some(a => a);
 
 function startWalk() {
   hush();
   WALK_LEN = walkCount();
-  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'intro', j: pickJourney(), shownAt: performance.now(), back: new Set(), jumps: new Set() };
+  walk = { ...makeWalk(), i: 0, tries: 0, results: [], wrong: [], msg: '', phase: 'intro', j: pickJourney(), shownAt: performance.now(), back: new Set(), jumps: new Set(), pickAcc: '' };
+  walkSharps(walk); walk.sharps = !walk.song && walkKeySetting() !== 0;
   screen = 'walk';
   render();
   window.scrollTo?.({ top: 0 });
@@ -104,16 +133,17 @@ function startWalk() {
 function walkStaffSvg() {
   const w = walk, start = Math.floor(Math.min(w.i, WALK_LEN - 1) / WALK_SHOW) * WALK_SHOW, idx = Array.from({ length: WALK_SHOW }, (_, k) => start + k);
   const has = n => n < WALK_LEN, current = n => n === w.i && w.phase === 'play';
-  const item = (c, n) => has(n) && w.clefs[n] === c ? { p: pitchOf(w.steps[n]), d: 'w', cls: current(n) ? 'now' : n < w.i ? 'walk-done' : '' } : { skip: 1, d: 'w' };
+  const item = (c, n) => has(n) && w.clefs[n] === c ? { p: pitchOf(w.steps[n]), d: 'w', acc: w.mark?.[n] || undefined, cls: current(n) ? 'now' : n < w.i ? 'walk-done' : '' } : { skip: 1, d: 'w' };
+  const ks = w.ks?.[start] || 0, S0 = 13, lead = ks ? S0 * (1.05 * Math.abs(ks) + .6) : w.mark?.some(a => a) ? S0 * .9 : 0, sig = c => ({ Y, S }) => sigMarks(c, ks, S * 3.6, S, Y);
   const col = r => r === 'ok' ? 'w-ok' : r === 'late' ? 'w-late' : 'w-shown';
   const arrow = c => ({ x, Y, S }) => idx.map((n, k) => !has(n) || !current(n) || w.clefs[n] !== c ? '' : (() => {
     const tip = Y(w.steps[n]) - S * 1.25, cx = x[k];
     const hw = S * 1.7, hh = S * 1.8, sw = S * .62, top = tip - S * 4.4;
     return `<g class="walk-arrow"><path d="M${cx} ${tip} L${cx - hw} ${tip - hh} Q${cx - hw - S * .2} ${tip - hh - S * .45} ${cx - hw + S * .45} ${tip - hh - S * .4} L${cx - sw} ${tip - hh - S * .4} L${cx - sw} ${top + sw} Q${cx - sw} ${top} ${cx} ${top} Q${cx + sw} ${top} ${cx + sw} ${top + sw} L${cx + sw} ${tip - hh - S * .4} L${cx + hw - S * .45} ${tip - hh - S * .4} Q${cx + hw + S * .2} ${tip - hh - S * .45} ${cx + hw} ${tip - hh} Z"/><path class="shine" d="M${cx - sw * .35} ${top + sw * .9} L${cx - sw * .35} ${tip - hh - S * .9}"/></g>`;
   })()).join('');
-  const letters = ({ x, Y, S }) => idx.map((n, k) => has(n) && (n < w.i || (w.phase !== 'play' && n <= w.i)) ? `<text class="w-letter ${col(w.results[n])}" x="${x[k]}" y="${Y(WALK_LO) + S * 2.2}" text-anchor="middle" font-size="${S * 1.5}">${letterOf(w.steps[n])}</text>` : '').join('');
-  return grandSvg({ S: 13, width: 760, even: true, tHi: WALK_HI, bLo: WALK_LO, t: idx.map(n => item('t', n)), b: idx.map(n => item('b', n)), cl: 'walk-staff',
-    extraT: arrow('t'), extraB: o => arrow('b')(o) + letters(o) });
+  const letters = ({ x, Y, S }) => idx.map((n, k) => has(n) && (n < w.i || (w.phase !== 'play' && n <= w.i)) ? `<text class="w-letter ${col(w.results[n])}" x="${x[k]}" y="${Y(WALK_LO) + S * 2.2}" text-anchor="middle" font-size="${S * 1.5}">${walkName(n)}</text>` : '').join('');
+  return grandSvg({ S: S0, width: 760, even: true, lead, tHi: WALK_HI, bLo: WALK_LO, tLo: state.walkCross ? CROSS_T : undefined, bHi: state.walkCross ? CROSS_B : undefined, t: idx.map(n => item('t', n)), b: idx.map(n => item('b', n)), cl: 'walk-staff',
+    extraT: o => sig('t')(o) + arrow('t')(o), extraB: o => sig('b')(o) + arrow('b')(o) + letters(o) });
 }
 
 /* ---------- the voyage ---------- */
@@ -342,7 +372,7 @@ function drawWalk() {
   el('walk-count').textContent = (w.phase === 'play' ? `Note ${w.i + 1} of ${WALK_LEN}` : `All ${WALK_LEN} notes!`) + (w.song ? ` · ${w.song.title}` : '');
   el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? J().sight + ' ' : '') + (w.back.has(w.i) ? 'One you missed! ' : '') + (state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
   el('walk-keys').classList.toggle('walk-piano', state.walkAnswer === 'keys');
-  el('walk-keys').innerHTML = w.phase !== 'play' ? '' : state.walkAnswer === 'keys' ? walkPiano(el('walk-keys')) : ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(L => `<button class="choice ${w.wrong.includes(L) ? 'no' : ''}" data-act="walk-letter" data-v="${L}" ${w.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('');
+  el('walk-keys').innerHTML = w.phase !== 'play' ? '' : state.walkAnswer === 'keys' ? walkPiano(el('walk-keys')) : (w.sharps ? `<div class="acc-row">${[['b', '♭', 'Flat'], ['', '♮', 'No sharp or flat'], ['#', '♯', 'Sharp']].map(([v, t, n]) => `<button class="choice acc-pick ${w.pickAcc === v ? 'on' : ''}" data-act="walk-acc" data-v="${v}" aria-label="${n}" aria-pressed="${w.pickAcc === v}">${t}</button>`).join('')}</div>` : '') + ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(L => `<button class="choice ${w.wrong.includes(L) ? 'no' : ''}" data-act="walk-letter" data-v="${L}" ${w.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('');
   if (el('walk-keys').querySelector('.keys-moved')) el('walk-say').textContent = 'The keyboard moved! Play the blue note.';
   el('walk-msg').innerHTML = w.msg ? `<span class="${w.msgCls || 'how'}">${esc(w.msg)}</span>` : '';
   placeWorld();
@@ -374,12 +404,15 @@ function walkWindow(width) {
 function walkPiano(box) {
   const w = walk;
   // a new window only when this stretch of notes is used up (or the note somehow isn't on the keys)
-  const want = whiteMidi(w.steps[w.i]);
+  const want = walkMidi(w.i);
   const onKeys = win => win && w.steps[w.i] >= win.from && w.steps[w.i] < win.from + win.whites;
   if (!w.win || w.i >= w.win.until || !onKeys(w.win)) {
     const first = !w.win;
     w.win = walkWindow(box.clientWidth || 720);
     w.win = { ...wholeGroups(w.win.from, w.win.whites), until: w.win.until };
+    // a B♯ or C♭ (or E♯, F♭) can sit just past the last white key: widen by one
+    const ends = () => [whiteMidi(w.win.from), whiteMidi(w.win.from + w.win.whites - 1)];
+    if (w.sharps) { if (want < ends()[0]) w.win = { ...wholeGroups(w.win.from - 1, w.win.whites + 1), until: w.win.until }; if (want > ends()[1]) w.win = { ...wholeGroups(w.win.from, w.win.whites + 1), until: w.win.until }; }
     if (!first) { w.moved = true; if (!hearing()) keysMovedSound(w.win); }
   }
   const marks = {};
@@ -396,12 +429,12 @@ function keysMovedSound(win) {
 function walkKey(midi) {
   const w = walk;
   if (!w || w.phase !== 'play' || state.walkAnswer !== 'keys' || w.wrong.includes(midi)) return;
-  const s = w.steps[w.i], want = whiteMidi(s), right = letterOf(s);
+  const s = w.steps[w.i], want = walkMidi(w.i), right = walkName(w.i);
   if (midi === want) return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`);
   w.tries++; w.wrong.push(midi);
   if (!hearing()) { tone(midi, 0, .6, .5); (J().wrong || (() => grunt('sad', .4)))(); }
   if (w.tries >= WALK_TRIES) return walkNext('shown', `It is the ${right} ${midi > want ? 'lower down' : 'further up'}.`);
-  const sameLetter = !isBlack(midi) && keyName(midi) === right;
+  const sameLetter = (midi - want) % 12 === 0;
   w.msg = `${sameLetter ? `That is ${withA(right)}, but too ${midi > want ? 'high: this one is further left' : 'low: this one is further right'}.` : `That’s ${isBlack(midi) ? 'a black key' : keyName(midi)}.`} ${w.tries === 1 ? 'Two more tries.' : 'One more try.'}`;
   w.msgCls = 'how try-line';
   drawWalk();
@@ -415,11 +448,21 @@ function fromLastNote(a, b) {
 function walkLetter(L) {
   const w = walk;
   if (!w || w.phase !== 'play' || w.wrong.includes(L)) return;
-  const s = w.steps[w.i], right = letterOf(s);
-  if (L === right) return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`);
-  w.tries++; w.wrong.push(L);
+  const s = w.steps[w.i], right = letterOf(s), acc = w.acc?.[w.i] || '', got = w.sharps ? w.pickAcc || '' : acc;
+  if (L === right && got === acc) return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${walkName(w.i)}.`);
+  w.tries++;
+  // the right letter with the wrong sharp or flat: say what to look at, and leave the letter to press again
+  if (L === right) {
+    if (!hearing()) (J().wrong || (() => grunt('sad')))();
+    if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${walkName(w.i)}.`);
+    const why = w.mark?.[w.i] ? `there’s a ${acc === '#' ? 'sharp' : 'flat'} in front of it` : acc ? `the key signature makes every ${right} ${acc === '#' ? 'sharp' : 'flat'}` : 'it has no sharp or flat';
+    w.msg = `${right} is right, but ${why}. ${acc ? `Press ${ACC_SYM[acc]}, then ${right}.` : `Press ♮, then ${right}.`} ${w.tries === 1 ? 'Two more tries.' : 'One more try.'}`;
+    w.msgCls = 'how try-line'; w.pickAcc = ''; drawWalk(); document.getElementById('walk-staff')?.classList.add('shake'); return;
+  }
+  w.wrong.push(L);
   if (!hearing()) (J().wrong || (() => grunt('sad')))();  // an unhappy sound for a wrong answer
-  if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${right}.`);
+  if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${walkName(w.i)}.`);
+  w.pickAcc = '';
   w.msg = `Not ${L}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${(state.walkMode || 'steps') !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? fromLastNote(w.steps[w.i - 1], s) : ''}`;
   w.msgCls = 'how try-line';
   drawWalk();
@@ -435,12 +478,12 @@ function walkNext(result, msg) {
   if (result !== 'ok' && !w.song) for (const gap of [3, 8]) {
     const at = w.i + gap;
     if (at >= WALK_LEN - 1 || w.back.has(at)) continue;
-    w.steps[at] = s; w.clefs[at] = w.clefs[w.i]; w.back.add(at); w.jumps.add(at); w.jumps.add(at + 1);
+    w.steps[at] = s; w.clefs[at] = w.clefs[w.i]; if (w.acc) { w.mark[at] = w.mark[w.i]; w.acc[at] = w.mark[at] || keyAcc(w.ks[at], letterOf(s)); } w.back.add(at); w.jumps.add(at); w.jumps.add(at + 1);
   }
   // the note itself, then the oar dipping into the water as the boat moves on (Katie's ask)
-  if (!hearing()) { tone(whiteMidi(s), 0, 1, .7); if (result !== 'shown') J().step?.(); }
+  if (!hearing()) { tone(walkMidi(w.i), 0, 1, .7); if (result !== 'shown') J().step?.(); }
   w.msg = msg; w.msgCls = result === 'shown' ? 'how try-line' : 'big good';
-  w.tries = 0; w.wrong = [];
+  w.tries = 0; w.wrong = []; w.pickAcc = '';
   if (w.i === WALK_LEN - 1) return walkArrive();
   w.i++;
   w.shownAt = performance.now();
@@ -469,8 +512,17 @@ function walkArrive() {
   setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight', 'finished'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translate(${-(WORLD_W - VIEW_W)}px, ${worldY(J(), 1)}px)`; placeWorld(); } } }, 6500);
 }
 
+// the sharps-and-flats and crossing settings on the grown-ups page
+function walkSharpSettings() {
+  return `<div class="row-btns"><label for="wkey">Sharps and flats</label><select id="wkey" class="pick">${keyOptions(walkKeySetting(), 'page of notes')}</select></div>
+    <div class="wkey-show ckey-show">${keyPreview(walkKeySetting(), 'page of 11 notes')}${walkKeySetting() ? '<p class="note">With letter buttons, ♭ ♮ ♯ buttons sit above the letters: press ♯ and then F for F♯. With piano keys, play the black or white key the note means. Song melodies stay without sharps or flats.</p>' : ''}</div>
+    <div class="row-btns"><label class="check"><input type="checkbox" id="walk-cross" ${state.walkCross ? 'checked' : ''}> Treble notes below Middle C, bass notes above it</label></div>
+    <p class="note">${state.walkCross ? 'On: the treble staff goes down to the E below Middle C and the bass staff up to the G above it, the way piano music does. A line of notes stays on its staff as it crosses Middle C.' : 'Off: notes above Middle C are always on the treble staff and notes below it on the bass staff.'}</p>`;
+}
 // the leaps settings on the grown-ups page: a checkbox, and the menu of sizes once it's ticked
 document.addEventListener('change', e => {
+  if (e.target.id === 'wkey') { const v = e.target.value; state.walkKey = v === 'acc' || v.startsWith('mix') ? v : +v; save(); render(); }
+  if (e.target.id === 'walk-cross') { state.walkCross = e.target.checked; save(); render(); }
   if (e.target.id === 'walk-leaps') { state.walkLeaps = e.target.checked; save(); render(); }
   if (e.target.id === 'walk-leap') { state.walkLeap = e.target.value === 'mix' ? 'mix' : +e.target.value; save(); render(); }
 });
@@ -484,5 +536,6 @@ function walkLeapSettings() {
 Object.assign(ACTIONS, {
   walk() { audioReady(); startWalk(); },
   'walk-letter'(d) { walkLetter(d.v); },
+  'walk-acc'(d) { if (!walk) return; walk.pickAcc = d.v || ''; drawWalk(); },
   'walk-begin'() { if (!walk) return; walk.phase = 'play'; walk.shownAt = performance.now(); render(); window.scrollTo?.({ top: 0 }); },
 });

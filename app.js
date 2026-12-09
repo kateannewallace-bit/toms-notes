@@ -355,6 +355,7 @@ function renderWalkSettings() {
     ${state.walkMode === 'song' ? laborSongSelect() : ''}
     <p class="note">${state.walkMode === 'song' ? `Song melodies: ${esc(N())} names the notes of a familiar tune, in C major and simplified, one note at a time. A round is as long as the song, and the whole tune plays at the end. The range and notes-per-round settings aren’t used.` : state.walkMode === 'mine' ? `Just my notes: only the notes ${esc(N())} knows (and one new note once the rest are quick), jumping around; the range below is not used.` : state.walkMode === 'jump' ? 'Jump around: each note can be anywhere in the range, never the same note twice in a row.' : `Up and down by steps: each note is one step up or down from the one before${state.walkLeaps ? ' (apart from the leaps below)' : ''}, and the line changes direction often, so watch whether it went up or down.`}</p>
     ${(state.walkMode || 'steps') === 'steps' ? walkLeapSettings() : ''}
+    ${walkSharpSettings()}
     <p class="note">The highest and lowest notes the walk goes to. Narrow it to practice fewer notes; a round is still ${state.walkCount || 50} notes, ${state.walkMode === 'jump' ? 'all inside the range' : 'going back and forth inside the range'}.</p>
     <div class="row-btns"><label for="walk-hi">Highest note</label><select id="walk-hi" class="pick">${all.map(p => opt(p, hi)).join('')}</select></div>
     <div class="row-btns"><label for="walk-lo">Lowest note</label><select id="walk-lo" class="pick">${all.map(p => opt(p, lo)).join('')}</select></div>
@@ -364,6 +365,21 @@ function renderWalkSettings() {
 }
 
 /* ---------- Note Beast Challenge settings (grown-ups page) ---------- */
+// Key signature: one menu, grouped, with a small staff showing what it means
+function keyOptions(k = challengeKeySetting(), each = 'sign') {
+  const cur = String(k), opt = (v, t) => `<option value="${v}" ${String(v) === cur ? 'selected' : ''}>${t}</option>`, range = n => Array.from({ length: 7 }, (_, i) => (i + 1) * n);
+  return `${opt(0, 'None: white keys only')}<optgroup label="Start here: a sharp or flat beside the note">${opt('acc', 'Mixed in, now and then')}</optgroup><optgroup label="Key signatures: sharps">${range(1).map(k => opt(k, `${sigName(k)} (${MAJOR_OF[k]} major)`)).join('')}</optgroup>`
+    + `<optgroup label="Key signatures: flats">${range(-1).map(k => opt(k, `${sigName(k)} (${MAJOR_OF[k]} major)`)).join('')}</optgroup>`
+    + `<optgroup label="Key signatures: a different one on every ${each}">${opt('mix5', 'Mixed, up to 5 sharps or flats')}${opt('mix7', 'Mixed, up to 7 sharps or flats')}</optgroup>`;
+}
+function keyPreview(k = challengeKeySetting(), each = 'sign') {
+  if (k === 'acc') return `<div class="ckey-staff">${staffSvg({ clef: 't', S: 9, width: 150, items: [{ p: 'F4', d: 'w', acc: '#' }, { p: 'B4', d: 'w', acc: 'b' }], tight: true, even: true })}</div><p class="note">About two notes in five get a sharp or flat in front of them, always on a black key: F♯ is the black key just right of F. No key signature. Master this before trying key signatures.</p>`;
+  if (typeof k !== 'number') return `<p class="note">Every ${each} gets its own key signature, from 1 to ${k === 'mix7' ? 7 : 5} sharps or flats. ${esc(N())} plays each note as the key signature says.</p>`;
+  if (!k) return '<p class="note">Plain notes on the white keys.</p>';
+  const letters = (k > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(k)).split('').map(l => l + (k > 0 ? '♯' : '♭'));
+  const staff = staffSvg({ clef: 't', S: 9, width: 70 + Math.abs(k) * 10, items: [], tight: true, extra: ({ Y, S }) => sigMarks('t', k, S * 3.6, S, Y) });
+  return `<div class="ckey-staff">${staff}</div><p class="note">Every ${letters.length > 1 ? `${letters.slice(0, -1).map(l => l[0]).join(', ')} and ${letters.at(-1)[0]}` : letters[0][0]} is played as ${letters.length > 1 ? `${letters.slice(0, -1).join(', ')} and ${letters.at(-1)}` : letters[0]}.</p>`;
+}
 const speedNote = () => `At level ${challengeLevel()}, the Note Beast now takes about ${Math.round(passSeconds())} seconds to cross. ${(state.challengeSpeed || 5) === 5 ? 'The middle setting lets each level set the speed: a little quicker after every win.' : 'Each win still makes it a little quicker from here.'}`;
 function renderChallengeSettings(seg) {
   const chosen = !!state.challengeNotes, picked = new Set(state.challengeNotes || []);
@@ -381,6 +397,8 @@ function renderChallengeSettings(seg) {
     <p class="note">${state.challengeUntimed ? `Untimed: the Note Beast walks in and waits in the middle until ${esc(N())} plays the right note, however long that takes. A wrong note still costs a pair of horns. The speed below only sets how fast he walks in and out.` : 'Timed: the Note Beast keeps moving and runs off if the note isn’t played in time.'}</p>
     <div class="row-btns speed-row"><label for="cspeed">Speed</label><span class="small-link">Slower</span><input type="range" id="cspeed" min="1" max="9" step="1" value="${state.challengeSpeed || 5}"><span class="small-link">Faster</span></div>
     <p class="note" id="cspeed-note">${speedNote()}</p>
+    <div class="row-btns"><label for="ckey">Sharps and flats</label><select id="ckey" class="pick">${keyOptions()}</select></div>
+    <div class="ckey-show">${keyPreview()}</div>
     <div class="row-btns"><span>Endings</span>${seg('loseend', state.loseEnding === 'theseus' ? 'theseus' : 'sulk', [['sulk', 'Standard'], ['theseus', 'Theseus and the Hydra']])}</div>
     <p class="note">Standard: winning, the Note Beast cheers and gets a golden laurel wreath; losing, the Note Beast sits down to sulk in the labyrinth under a rain cloud. Theseus and the Hydra: winning, the laurel wreath and then a party with the Hydra; losing, Theseus, the hero from the old story, runs in and slays the Note Beast with his sword, leaving it stuck in the Note Beast with cartoon blood.</p>
     <div class="row-btns"><span>Notes</span>${seg('cmode', chosen ? 1 : state.challengeMine ? 2 : 0, [[0, 'Automatic'], [2, 'Just my notes'], [1, 'Choose notes']])}</div>
@@ -2153,7 +2171,7 @@ const ACTIONS = {
   'creset-no'() { confirmChallengeReset = false; render(); },
   'creset-yes'() { state.challenge = { wins: 0, plays: 0 }; confirmChallengeReset = false; save(); render(); },
   'wipe-no'() { confirmWipe = false; render(); },
-  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine, walkSong: state.walkSong, walkLeaps: state.walkLeaps, walkLeap: state.walkLeap }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
+  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, challengeKey: state.challengeKey, walkKey: state.walkKey, walkCross: state.walkCross, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine, walkSong: state.walkSong, walkLeaps: state.walkLeaps, walkLeap: state.walkLeap }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
   async 'sync-new'() { await startSync(newCode()); pushRemote(); render(); },
   async 'sync-join'() { const c = cleanCode(document.getElementById('join-code')?.value || ''); if (!c) { sync.error = 'bad-code'; render(); return; } sync.error = ''; await startSync(c); render(); },
   async 'sync-now'() { sync.status = 'syncing'; render(); await pullRemote(); render(); },
@@ -2210,6 +2228,7 @@ window.addEventListener('pointerup', () => { dragging = false; });
 // the Challenge speed slider: saves as it moves, without redrawing the page
 // the Walking Up and Down range: the lowest note must stay below the highest
 app.addEventListener('change', e => {
+  if (e.target.id === 'ckey') { const v = e.target.value; state.challengeKey = v.startsWith('mix') ? v : +v; save(); document.querySelector('.ckey-show').innerHTML = keyPreview(); return; }
   if (e.target.id !== 'walk-lo' && e.target.id !== 'walk-hi') return;
   const v = e.target.value;
   if (e.target.id === 'walk-lo') { state.walkLo = v; if (stepOf(v) >= stepOf(state.walkHi || 'C6')) state.walkHi = pitchOf(Math.min(stepOf('C6'), stepOf(v) + 1)); }

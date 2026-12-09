@@ -138,7 +138,7 @@ function staffSvg(o) {
   if (!o.noClef) out += c === 't' ? glyph('treble', 8, Y(bottom), S, 'clef') : c === 'b' ? glyph('bass', 8, Y(bottom) - S * BASS_CLEF_RAISE, S, 'clef')
     : glyph('cclef', 8, Y(c === 'n' ? bottom + 2 : bottom), S, 'clef');  // the C clef's middle sits on Middle C's line
   if (o.time) out += `<text class="timesig" x="${clefW + S}" y="${yTop + S * 1.86}" font-size="${S * 2.3}">${o.time[0]}</text><text class="timesig" x="${clefW + S}" y="${yTop + S * 3.86}" font-size="${S * 2.3}">${o.time[1]}</text>`;
-  const items = o.items || [], x0 = clefW + timeW + S * 1.2, room = w - x0 - S * 1.4;
+  const items = o.items || [], x0 = clefW + timeW + S * 1.2 + (o.lead || 0), room = w - x0 - S * 1.4;  // lead: room for a key signature
   const weight = i => i.bar ? .35 : Math.max(.85, Math.sqrt(BEATS[i.d || i.r || i.gap || 'q'] || 1));
   const total = items.reduce((t, i) => t + weight(i), 0) || 1;
   let x = x0;
@@ -204,8 +204,8 @@ function staffSvg(o) {
 function grandSvg(o) {
   const S = o.S || 14, w = o.width || 360, L = S * 1.7;
   // tHi / bLo fix the room above and below, so a moving line of notes doesn't make the staves jump; extraT / extraB draw on each staff
-  const top = staffSvg({ clef: 't', S, width: w - L, even: o.even, items: o.t || [], lo: Math.min(stepOf('C4'), ...(o.t || []).filter(i => i.p).map(i => stepOf(i.p))), hi: o.tHi, extra: o.extraT, parts: true });
-  const low = staffSvg({ clef: 'b', S, width: w - L, even: o.even, items: o.b || [], hi: Math.max(stepOf('C4'), ...(o.b || []).filter(i => i.p).map(i => stepOf(i.p))), lo: o.bLo, extra: o.extraB, parts: true });
+  const top = staffSvg({ clef: 't', S, width: w - L, even: o.even, lead: o.lead, items: o.t || [], lo: Math.min(stepOf('C4'), o.tLo ?? Infinity, ...(o.t || []).filter(i => i.p).map(i => stepOf(i.p))), hi: o.tHi, extra: o.extraT, parts: true });
+  const low = staffSvg({ clef: 'b', S, width: w - L, even: o.even, lead: o.lead, items: o.b || [], hi: Math.max(stepOf('C4'), o.bHi ?? -Infinity, ...(o.b || []).filter(i => i.p).map(i => stepOf(i.p))), lo: o.bLo, extra: o.extraB, parts: true });
   const y0 = top.yTop, y1 = top.h + low.yTop + low.staffH, [bx0, by0, bx1, by1] = GLYPHS.brace.b, ky = (y1 - y0) / (by1 - by0), kx = Math.min(ky, S * 1.25 / (bx1 - bx0));
   const brace = `<path class="gl" transform="translate(${(L - (bx1 - bx0) * kx) / 2 - bx0 * kx} ${y1}) scale(${kx.toFixed(4)} ${(-ky).toFixed(4)})" d="${GLYPHS.brace.d}"/>`;
   // touch questions: the whole of each staff, or just each clef, can be tapped as the answer

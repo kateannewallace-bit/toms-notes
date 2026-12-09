@@ -1170,3 +1170,34 @@ body.iv-mode .top h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
 .se-up { animation: se-up 1.8s ease-out both; } @keyframes se-up { from { translate: 0 230px; } to { translate: 0 0; } }
 .se-flow { animation: se-flow .5s linear infinite; } @keyframes se-flow { to { stroke-dashoffset: -42; } }
 .se-tear { animation: se-tear 1.2s ease-in infinite; } @keyframes se-tear { from { translate: 0 0; opacity: 1; } to { translate: -4px 34px; opacity: 0; } }
+
+/* Which Interval? (2026-12-08): a big staff, then six answer buttons, ascending on top and descending underneath */
+.wh-staff { max-width: 560px; width: 100%; margin-inline: auto; } .wh-staff svg { display: block; width: 100%; height: auto; }
+.wh-staff .n-head.now, .wh-staff .now .n-head { fill: var(--blue); }
+.wh-cards { max-width: 760px; width: 100%; margin-inline: auto; }
+.wh-card { justify-content: center; min-height: 72px; gap: 4px; }
+.wh-card .wh-arrow { width: 26px; height: 26px; }
+.wh-again { color: var(--blue); }
+.wh-done { display: flex; justify-content: center; } .wh-done .beast-art { width: min(220px, 50vw); height: auto; }
+@media (max-width: 620px) { .iv-cards.wh-cards.n3 { grid-template-columns: repeat(3, 1fr); } .wh-card strong { font-size: .85rem; } }
+/* Challenge key signature setting: a small staff beside a one-line explanation */
+.ckey-show { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .ckey-show .note { margin: 0; }
+.ckey-staff svg { display: block; height: 76px; width: auto; }
+/* Which Interval? temple steps and wreath (2026-12-08) */
+.wh-scene { display: block; width: 100%; max-height: 24vh; max-height: 24dvh; margin-inline: auto; }
+.wh-num { opacity: 0; animation: wh-num .25s ease-out forwards; }
+@keyframes wh-num { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.wh-num-t { font: 700 19px var(--serif, Georgia, serif); fill: #17519c; } .wh-let { font: 700 18px var(--serif, Georgia, serif); fill: #6b4a26; }
+.wh-wreath-n { font: 700 24px var(--serif, Georgia, serif); fill: #3f6a2f; }
+.wh-leaf-new { animation: wh-leaf .8s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes wh-leaf { from { opacity: 0; translate: 0 -40px; } to { opacity: 1; translate: 0 0; } }
+.wh-wreath-done circle { fill: #fff3c0; fill-opacity: .9; }
+#wh-hopper.no-no .side-beast { animation: iv-wait .5s ease-in-out .3s 2; }
+@media (prefers-reduced-motion: reduce) { .wh-num, .wh-leaf-new { animation: none; opacity: 1; } }
+.wh-done-wreath { display: flex; justify-content: center; } .wh-done-wreath svg { width: 110px; height: auto; }
+/* Labors from history (2026-12-08) */
+.voyage .han-snow { opacity: 0; transition: opacity 1.2s; } .voyage.ha8 .han-snow, .han-snow.on { opacity: 1; }
+.voyage .raft-bob { animation: bob-slow 1.6s ease-in-out infinite alternate; }
+.voyage .speed path { animation: blink-speed .4s linear infinite alternate; } @keyframes blink-speed { from { opacity: .3; } to { opacity: 1; } }
+.acc-row { grid-column: 1 / -1; flex-basis: 100%; display: flex; justify-content: center; gap: 10px; margin-bottom: 4px; }
+.acc-row .acc-pick { min-width: 64px; font-size: 1.6rem; } .acc-row .acc-pick.on { background: #17519c; color: #fff; border-color: #17519c; }
