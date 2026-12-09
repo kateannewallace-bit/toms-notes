@@ -110,14 +110,14 @@ function dailyButtonHtml() {
 }
 
 /* ---------- 2. Speed Notes: a timed set ---------- */
-const SPEED_N = 20;
+const speedN = () => testMode?.short ? 5 : 20;
 let speed = null;  // { notes: [[c, p]], i, t0, shownAt, wrong: [], times: [], first: [], phase: 'ready' | 'play' | 'done', clock }
 function speedPool() {
   const mine = myNotes(['t', 'b']);
   // slow and shaky notes come up more often
   const weight = ([c, p]) => { const a = avgMs(c, p), s = statOf(c, p); return 1 + (a == null ? 1 : a > QUICK_MS ? 2 : 0) + (s ? Math.max(0, s.m - s.r) : 0); };
   const out = [];
-  while (out.length < SPEED_N) {
+  while (out.length < speedN()) {
     const pool = mine.filter(n => !out.length || nkey(...n) !== nkey(...out.at(-1)));
     let r = Math.random() * pool.reduce((t, n) => t + weight(n), 0), n = pool[0];
     for (const x of pool) { r -= weight(x); if (r <= 0) { n = x; break; } }
@@ -177,7 +177,7 @@ function renderSpeed() {
   const s = speed, head = `<header class="top"><h1>Speed Notes</h1><button class="ghost" data-act="home">Home</button></header>`;
   if (s.phase === 'ready') {
     const runs = state.speedRuns || [], ever = runs.length ? Math.min(...runs.map(r => r.ms)) : null, wk = runs.filter(r => r.d >= Date.now() - 7 * 864e5);
-    return `${head}<div class="speed-ready"><p class="lesson">Name ${SPEED_N} notes as fast as you can. The clock starts when you press Go!</p>
+    return `${head}<div class="speed-ready"><p class="lesson">Name ${speedN()} notes as fast as you can. The clock starts when you press Go!</p>
       ${ever != null ? `<p class="note">Your best: ${secs(ever)}${wk.length ? ` · Best this week: ${secs(Math.min(...wk.map(r => r.ms)))}` : ''}</p>` : ''}
       <div class="next-row"><button class="start big" data-act="speed-go">Go!</button></div></div>`;
   }

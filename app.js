@@ -84,11 +84,15 @@ for (const id of family.order) family.kids[id] = normalize(family.kids[id]);
 let playerId = (() => { try { return localStorage.getItem(PLAYER_KEY); } catch (e) { return null; } })();
 if (!family.kids[playerId]) playerId = family.order[0];
 let state = family.kids[playerId];
+// Test mode (testmode.js): Tom's real progress is set aside and a throwaway copy plays instead; nothing is saved or synced
+let testMode = null;
 function saveLocal() {
+  if (testMode) return;
   family.kids[playerId] = state;
   try { localStorage.setItem(LS_KEY, JSON.stringify(family)); localStorage.setItem(PLAYER_KEY, playerId); } catch (e) {}
 }
 function switchPlayer(id) {
+  if (testMode) testEnd();
   if (!family.kids[id]) return;
   family.kids[playerId] = state;
   playerId = id;
@@ -122,7 +126,7 @@ function mergeFamily(remote) {
     else if ((theirs?.updatedAt || 0) < (mine.updatedAt || 0)) newerHere = true;
   }
   if (family.order.some(id => !r.kids[id])) newerHere = true;
-  if (changed) { state = family.kids[playerId] || family.kids[family.order[0]]; playerId = family.kids[playerId] ? playerId : family.order[0]; }
+  if (changed && !testMode) { state = family.kids[playerId] || family.kids[family.order[0]]; playerId = family.kids[playerId] ? playerId : family.order[0]; }
   return { changed, newerHere };
 }
 let micTest = false, micLog = [], confirmRemove = null;
@@ -191,7 +195,7 @@ function stopSync() {
   sync.code = ''; sync.key = ''; sync.status = 'off';
   try { localStorage.removeItem(CODE_KEY); } catch (e) {}
 }
-function save() { state.updatedAt = Date.now(); family.updatedAt = state.updatedAt; saveLocal(); pushRemote(); }
+function save() { if (testMode) return; state.updatedAt = Date.now(); family.updatedAt = state.updatedAt; saveLocal(); pushRemote(); }
 function initSync() {
   if (!syncAvailable) return;
   if (sync.code) startSync(sync.code);
@@ -1937,6 +1941,7 @@ function renderParent() {
   const when = d => { const days = Math.round((d - startOfDay()) / DAY); return days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`; };
   return `
   <header class="top"><h1>For grown-ups</h1><button class="ghost" data-act="home">${childName() ? `Back to ${esc(childName())}` : 'Back'}</button></header>
+  ${typeof testPanel === 'function' ? testPanel() : ''}
   <details class="group" ${openGroups.has('lessons') ? 'open' : ''} data-group="lessons"><summary>Lessons and answering</summary>
   <section>
     <h2>Where to start</h2>
@@ -2023,6 +2028,7 @@ function renderSync() {
     <div class="row-btns"><button class="ghost" data-act="sync-now">Sync now</button><button class="link" data-act="sync-off">Stop syncing on this device</button></div></section>`;
 }
 function render(shake) {
+  if (typeof testBanner === 'function') testBanner();
   const lines = document.querySelector('.song-lines'), wasAt = lines ? lines.scrollTop : 0;
   // Songs have their own layout: the keys stay put at the bottom and the music scrolls above them.
   document.body.classList.toggle('song-mode', screen === 'song');

@@ -6,7 +6,7 @@
 
 const WALK_LO = stepOf('C2'), WALK_HI = stepOf('C6'), WALK_TRIES = 3, WALK_SHOW = 11;
 // How many notes a round has: a grown-up setting from 10 to 100 (state.walkCount), 50 to start. Fixed when a round starts.
-const walkCount = () => Math.max(10, Math.min(100, Math.round((state.walkCount || 50) / 10) * 10));
+const walkCount = () => testMode?.short ? 5 : Math.max(10, Math.min(100, Math.round((state.walkCount || 50) / 10) * 10));
 let WALK_LEN = 50;
 const WORLD_W = 4000, VIEW_W = 1000;
 // The range to walk, set on the grown-ups page (state.walkLo / state.walkHi); the whole range from C2 to C6 unless narrowed.
@@ -268,6 +268,7 @@ const petalsSvg = (colors = ['#f3c94a', '#e0517a', '#fff', '#8fae55']) => `<g cl
 const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - w / 2}" y="16" width="${w}" height="44" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="${x}" y="45" text-anchor="middle" class="bubble-text">${text}</text></g>`;
 // A different journey each time, never one already taken until all of them have been (state.journeyBag holds the ones left).
 function pickJourney() {
+  if (testMode?.journey && JOURNEYS[testMode.journey]) return testMode.journey;
   const all = Object.keys(JOURNEYS);
   let bag = (state.journeyBag || []).filter(id => all.includes(id));
   // journeys added since last time join the ones still to come

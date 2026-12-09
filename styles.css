@@ -1264,3 +1264,13 @@ body.iv-mode .top h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
 .voyage.fx-day .j6-rainbow { opacity: 0; } .voyage .chaser { animation: hop .5s ease-in-out infinite alternate; }
 .ending-eratosthenes .er-tags { transition: opacity .6s; } .ending-eratosthenes.joy .er-tags { transition-delay: 1.3s; }
 @media (max-width: 600px) { .game-says { left: auto; right: 3%; max-width: 64%; } }
+/* Test mode (testmode.js): a striped bar on every screen, and the test tools on the grown-ups page */
+#test-banner { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; padding: .45rem .8rem; font: 600 .95rem/1.3 Georgia, serif; color: #2a1a10;
+  background: repeating-linear-gradient(-45deg, #f7d14a 0 18px, #f3c23a 18px 36px); border-bottom: 3px solid #2a1a10; }
+#test-banner button { font: inherit; padding: .2rem .7rem; border: 2px solid #2a1a10; border-radius: 8px; background: #fff; cursor: pointer; }
+.test-card { border: 3px dashed #c9a14a; border-radius: 14px; padding: .8rem 1rem; margin: .8rem 0; background: #fffaf0; }
+.test-card.on { border-style: solid; border-color: #2a1a10; background: #fff6d6; }
+.test-card h3 { margin: .9rem 0 .3rem; font-size: 1.05rem; } .test-card h3 small { font-weight: normal; color: #6a5a4a; margin-left: .4rem; }
+.test-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .2rem .8rem; }
+.test-list li { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+.test-card select.pick { max-width: 100%; }

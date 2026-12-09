@@ -11,7 +11,7 @@
 // Pairs of horns to lose: 3 for 10 notes, and the same share for longer Challenges (Katie, 2026-11-28): 5, 6, 8 or 9.
 const challengeLives = () => Math.round(challengeGoal() * .3);
 // How many notes to catch to win: 10 unless a grown-up picks up to 30 (Katie, 2026-11-28).
-const challengeGoal = () => Math.max(10, Math.min(30, +state.challengeGoal || 10));
+const challengeGoal = () => testMode?.short ? 3 : Math.max(10, Math.min(30, +state.challengeGoal || 10));
 // A missed note is drilled for the rest of the Challenge (Katie, 2026-11-28): once caught, it comes straight back on the
 // very next sign, then 3 signs later, then 6, then every 10 while the Challenge lasts. Missing it again starts it over.
 const REDO_GAPS = [1, 3, 6, 10];
