@@ -84,6 +84,13 @@ const headGlyph = (name, x, y, S, cls) => {
   const [x0, y0, x1, y1] = GLYPHS[name].b, k = S / 250;
   return glyph(name, x - (x0 + x1) / 2 * k, y + (y0 + y1) / 2 * k, S, cls);
 };
+/* A courtesy bracket, drawn to Bravura's engraving proportions (SMuFL accidentalParensLeft/Right): 2 staff spaces tall, so a
+   natural's stems poke out above and below; about half a space wide; a filled crescent, thick in the middle, fine at the tips.
+   x0 = its left edge, y = the note's line or space, right = 1 for ')'. */
+const accParen = (x0, y, S, right, cls = '') => {
+  const X = u => (x0 + S * (right ? .56 - u : u)).toFixed(1), Y = v => (y + S * v).toFixed(1);
+  return `<path class="gl ${cls}" d="M${X(.5)} ${Y(-.99)} Q${X(-.52)} ${Y(0)} ${X(.5)} ${Y(.99)} L${X(.56)} ${Y(.96)} Q${X(-.18)} ${Y(0)} ${X(.56)} ${Y(-.96)} Z"/>`;
+};
 // Draws one note: head, ledger lines, stem, flag, dot, and an accidental in front. Returns the svg and where the stem ends, for beaming.
 function drawNote(c, x, s, d, S, Y, o = {}) {
   const y = Y(s), cls = o.cls || '', top = topOf(c), bottom = CLEF[c].bottom, mid = bottom + 4;
@@ -93,7 +100,9 @@ function drawNote(c, x, s, d, S, Y, o = {}) {
   for (let a = bottom - 2; a >= s; a -= 2) out += `<line class="st-ledger" x1="${x - lw}" x2="${x + lw}" y1="${Y(a)}" y2="${Y(a)}"/>`;
   const base = (d || 'q').replace('.', '');
   out += headGlyph(base === 'w' ? 'hwhole' : base === 'h' ? 'hvoid' : 'hblack', x, y, S, `n-head ${cls}`);
-  if (o.acc) out += glyph(o.acc === '#' ? 'sharp' : o.acc === 'b' ? 'flat' : 'natural', x - S * 2, y + S * .53, S, cls);  // the font centers these half a space above its baseline
+  // 'n' is a courtesy natural, in parentheses: a reminder that a sharp or flat on this letter just before no longer counts (Katie, 2026-12-09)
+  if (o.acc === 'n') out += accParen(x - S * 3.09, y, S, 0, cls) + glyph('natural', x - S * 2.61, y + S * .53, S, cls) + accParen(x - S * 1.59, y, S, 1, cls);
+  else if (o.acc) out += glyph(o.acc === '#' ? 'sharp' : o.acc === 'b' ? 'flat' : 'natural', x - S * 2, y + S * .53, S, cls);  // the font centers these half a space above its baseline
   let stem = null;
   if (base !== 'w' && !o.noStem) {
     const up = o.up ?? s < mid;

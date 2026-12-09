@@ -87,6 +87,9 @@ function nextPlacard() {
   }
   game.target = next; game.last = next;
   game.acc = due ? due.acc || '' : pickSignAcc(next[1]);
+  // a plain note right after one of the same letter with a sharp or flat gets a courtesy natural, in parentheses
+  const L = letterOf(stepOf(next[1])); game.seen = game.seen || {};
+  game.courtesy = challengeKeySetting() === 'acc' && !game.acc && !!game.seen[L]; game.seen[L] = game.acc;
   game.phase = 'in'; game.x = -.4; game.missed = false; game.mood = 'happy'; game.pose = 'hold';
   game.wrongs = 0; game.slipped = false; game.reveal = false; showReveal();
 }
@@ -193,7 +196,7 @@ function drawBeast() {
   const [clef, p] = game.target;
   // a key signature widens the staff, so the note still has room after it
   const cc = game.ks && 'an'.includes(clef) ? 9 : 0, sig = Math.abs(game.ks || 0) * 12 * 1.05 + cc + (game.ks ? 4 : 0), name = signName(p);
-  const placard = ['sit', 'cheer'].includes(game.pose) ? '' : staffSvg({ clef, S: 12, width: 168 + sig + (game.reveal && name.length > 1 ? 14 : 0), tight: true, items: [{ p, d: 'w', acc: game.acc || undefined }], noteX: 118 + sig - (game.acc ? 24 : 0),  // an accidental sits closer to the clef (Katie)
+  const placard = ['sit', 'cheer'].includes(game.pose) ? '' : staffSvg({ clef, S: 12, width: 168 + sig + (game.courtesy && !game.acc ? 34 : 0) + (game.reveal && name.length > 1 ? 14 : 0), tight: true, items: [{ p, d: 'w', acc: game.acc || (game.courtesy ? 'n' : undefined) }], noteX: 118 + sig - (game.acc ? 12 : game.courtesy ? -26 : 0),  // an accidental sits closer to the clef (Katie)
     extra: ({ x, Y, S }) => `${sigMarks(clef, game.ks, S * 3.8 + cc, S, Y)}${game.reveal ? `<text class="reveal-name" x="${x[0] + S * 2.1}" y="${Y(stepOf(p)) + S * .55}" font-size="${S * 1.9}">${name}</text>` : ''}` });
   el.innerHTML = beastFigure(game.mood, game.pose, placard, { laurel: game.laurel, stabbed: game.fell });
   placeBeast(0);
@@ -373,10 +376,15 @@ const keyAcc = (k, letter) => k > 0 ? (SHARP_ORDER.slice(0, k).includes(letter) 
 const signAcc = (p, k = game?.ks || 0) => game?.acc || keyAcc(k, letterOf(stepOf(p)));
 const signMidi = (p, k) => midiOf(p) + { '#': 1, b: -1, '': 0 }[signAcc(p, k)];
 const signName = (p, k) => letterOf(stepOf(p)) + { '#': '♯', b: '♭', '': '' }[signAcc(p, k)];
-// In 'acc' mode, about two signs in five get a sharp or a flat that lands on a black key
+/* Pick your own sharps and flats (Katie, 2026-12-09): grown-ups light up any of the 7 sharps and 7 flats, in any mix (F♯ with B♭ is
+   fine). A note whose letter has a pick comes up plain or altered, all equally likely: with F♯ lit, an F is F or F♯ half and half.
+   Separate picks for the Challenge (state.challengeAccs) and the Labors (state.walkAccs); until someone picks, F♯ C♯ B♭ E♭. */
+const ACC_SHARPS = [...'FCGDAEB'].map(l => l + '#'), ACC_FLATS = [...'BEADGCF'].map(l => l + 'b'), ACC_DEFAULT = ['F#', 'C#', 'Bb', 'Eb'];
+const accPicks = which => { const v = state[which === 'walk' ? 'walkAccs' : 'challengeAccs']; return Array.isArray(v) ? v.filter(a => ACC_SHARPS.includes(a) || ACC_FLATS.includes(a)) : ACC_DEFAULT; };
+function pickPickedAcc(which, L) { const opts = ['', ...accPicks(which).filter(a => a[0] === L).map(a => a.slice(1))]; return opts[Math.floor(Math.random() * opts.length)]; }
 function pickSignAcc(p) {
-  if (challengeKeySetting() !== 'acc' || Math.random() > .55) return '';
-  return randomAcc(letterOf(stepOf(p)));
+  if (challengeKeySetting() !== 'acc') return '';
+  return pickPickedAcc('challenge', letterOf(stepOf(p)));
 }
 // sharp or flat, half and half; one that would land on a white key (E♯, B♯, C♭, F♭) is skipped rather than swapped,
 // so sharps and flats come out even however many Cs and Fs there are

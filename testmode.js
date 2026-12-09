@@ -1,7 +1,7 @@
 /* Test mode (Katie, 2026-12-09): a grown-up preview and QA pass, so Trevor can run through every part of Note Beast without touching
    Tom's progress. Starting it sets the real player aside and plays on a throwaway copy (or a brand-new player): save() and sync do
    nothing while it's on (app.js), and finishing it, or reloading the page, brings the real progress back untouched.
-   Extras while it's on: short games (Challenge 3 notes, Labors 5, Speed Notes 5), unlock everything, pick the next Labor, watch any
+   Extras while it's on: short games (Challenge 3 notes, Labors 20, Speed Notes 5), unlock everything, pick the next Labor, watch any
    ending, and a checklist of every part of the app to tick off. */
 
 const TEST_MODULES = [
@@ -52,7 +52,7 @@ function testPanel() {
   const n = Object.values(testMode.done).filter(Boolean).length;
   return `<section class="test-card on"><h2>Test tools</h2>
     <p class="note">Testing ${testMode.fresh ? 'as a brand-new player' : `with a copy of ${who}’s progress`}. Nothing is saved. Reloading the page also ends test mode.</p>
-    <div class="row-btns"><span>Short games</span><div class="seg">${[['1', 'On: Challenge 3 notes, Labors 5, Speed Notes 5'], ['0', 'Off: full length']].map(([v, t]) => `<button data-act="test-short" data-v="${v}" aria-pressed="${testMode.short === (v === '1')}">${t}</button>`).join('')}</div></div>
+    <div class="row-btns"><span>Short games</span><div class="seg">${[['1', 'On: Challenge 3 notes, Labors 20, Speed Notes 5'], ['0', 'Off: full length']].map(([v, t]) => `<button data-act="test-short" data-v="${v}" aria-pressed="${testMode.short === (v === '1')}">${t}</button>`).join('')}</div></div>
     <div class="row-btns"><button class="ghost" data-act="test-unlock">Unlock every level</button><span class="note">${testMode.unlocked ? 'Every level is open.' : ''}</span></div>
     <h3>Run through everything <small>${n} of ${TEST_MODULES.length} checked</small></h3><ul class="test-list">${TEST_MODULES.map(([id, name]) => tick(id, name)).join('')}</ul>
     <h3>Labors</h3><div class="row-btns"><select id="test-labor" class="pick"><option value="">Next Labor: the usual pick</option>${labors}</select><button class="start" data-act="test-labor-go">Play this Labor</button></div>

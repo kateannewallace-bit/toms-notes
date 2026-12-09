@@ -6,7 +6,7 @@
 
 const WALK_LO = stepOf('C2'), WALK_HI = stepOf('C6'), WALK_TRIES = 3, WALK_SHOW = 11;
 // How many notes a round has: a grown-up setting from 10 to 100 (state.walkCount), 50 to start. Fixed when a round starts.
-const walkCount = () => testMode?.short ? 5 : Math.max(10, Math.min(100, Math.round((state.walkCount || 50) / 10) * 10));
+const walkCount = () => testMode?.short ? 20 : Math.max(10, Math.min(100, Math.round((state.walkCount || 50) / 10) * 10));
 let WALK_LEN = 50;
 const WORLD_W = 4000, VIEW_W = 1000;
 // The range to walk, set on the grown-ups page (state.walkLo / state.walkHi); the whole range from C2 to C6 unless narrowed.
@@ -104,13 +104,16 @@ const ACC_SYM = { '#': '♯', b: '♭', '': '' }, ACC_SHIFT = { '#': 1, b: -1, '
 function walkSharps(w) {
   const k = w.song ? 0 : walkKeySetting();
   w.ks = []; w.acc = []; w.mark = [];
-  let page = 0;
+  let page = 0; const seen = {};
   w.steps.forEach((s, i) => {
     if (typeof k !== 'number' && k !== 'acc' && i % WALK_SHOW === 0) { const top = k === 'mix7' ? 7 : 5, all = []; for (let n = 1; n <= top; n++) all.push(n, -n); const from = all.filter(n => n !== page); page = from[Math.floor(Math.random() * from.length)]; }
     w.ks[i] = typeof k === 'number' ? k : k === 'acc' ? 0 : page;
     const L = letterOf(s);
-    w.mark[i] = k === 'acc' && Math.random() < .55 ? randomAcc(L) : '';
-    w.acc[i] = k === 'acc' ? w.mark[i] : keyAcc(w.ks[i], L);
+    // picked sharps and flats; a plain note after the same letter with a sharp or flat gets a courtesy natural ('n')
+    const a = k === 'acc' ? pickPickedAcc('walk', L) : '';
+    w.mark[i] = k === 'acc' ? (a || (seen[L] ? 'n' : '')) : '';
+    if (k === 'acc') seen[L] = a;
+    w.acc[i] = k === 'acc' ? a : keyAcc(w.ks[i], L);
   });
 }
 const walkMidi = (i, w = walk) => whiteMidi(w.steps[i]) + ACC_SHIFT[w.acc?.[i] || ''];
@@ -456,7 +459,7 @@ function walkLetter(L) {
   if (L === right) {
     if (!hearing()) (J().wrong || (() => grunt('sad')))();
     if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${walkName(w.i)}.`);
-    const why = w.mark?.[w.i] ? `there’s a ${acc === '#' ? 'sharp' : 'flat'} in front of it` : acc ? `the key signature makes every ${right} ${acc === '#' ? 'sharp' : 'flat'}` : 'it has no sharp or flat';
+    const why = w.mark?.[w.i] === 'n' ? 'the natural sign means no sharp or flat' : w.mark?.[w.i] ? `there’s a ${acc === '#' ? 'sharp' : 'flat'} in front of it` : acc ? `the key signature makes every ${right} ${acc === '#' ? 'sharp' : 'flat'}` : 'it has no sharp or flat';
     w.msg = `${right} is right, but ${why}. ${acc ? `Press ${ACC_SYM[acc]}, then ${right}.` : `Press ♮, then ${right}.`} ${w.tries === 1 ? 'Two more tries.' : 'One more try.'}`;
     w.msgCls = 'how try-line'; w.pickAcc = ''; drawWalk(); document.getElementById('walk-staff')?.classList.add('shake'); return;
   }
@@ -479,7 +482,7 @@ function walkNext(result, msg) {
   if (result !== 'ok' && !w.song) for (const gap of [3, 8]) {
     const at = w.i + gap;
     if (at >= WALK_LEN - 1 || w.back.has(at)) continue;
-    w.steps[at] = s; w.clefs[at] = w.clefs[w.i]; if (w.acc) { w.mark[at] = w.mark[w.i]; w.acc[at] = w.mark[at] || keyAcc(w.ks[at], letterOf(s)); } w.back.add(at); w.jumps.add(at); w.jumps.add(at + 1);
+    w.steps[at] = s; w.clefs[at] = w.clefs[w.i]; if (w.acc) { w.mark[at] = w.mark[w.i]; w.acc[at] = w.mark[at] && w.mark[at] !== 'n' ? w.mark[at] : keyAcc(w.ks[at], letterOf(s)); } w.back.add(at); w.jumps.add(at); w.jumps.add(at + 1);
   }
   // the note itself, then the oar dipping into the water as the boat moves on (Katie's ask)
   if (!hearing()) { tone(walkMidi(w.i), 0, 1, .7); if (result !== 'shown') J().step?.(); }

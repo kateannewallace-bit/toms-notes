@@ -372,12 +372,23 @@ function renderWalkSettings() {
 // Key signature: one menu, grouped, with a small staff showing what it means
 function keyOptions(k = challengeKeySetting(), each = 'sign') {
   const cur = String(k), opt = (v, t) => `<option value="${v}" ${String(v) === cur ? 'selected' : ''}>${t}</option>`, range = n => Array.from({ length: 7 }, (_, i) => (i + 1) * n);
-  return `${opt(0, 'None: white keys only')}<optgroup label="Start here: a sharp or flat beside the note">${opt('acc', 'Mixed in, now and then')}</optgroup><optgroup label="Key signatures: sharps">${range(1).map(k => opt(k, `${sigName(k)} (${MAJOR_OF[k]} major)`)).join('')}</optgroup>`
+  return `${opt(0, 'None: white keys only')}<optgroup label="Start here: a sharp or flat beside the note">${opt('acc', 'Pick your own sharps and flats')}</optgroup><optgroup label="Key signatures: sharps">${range(1).map(k => opt(k, `${sigName(k)} (${MAJOR_OF[k]} major)`)).join('')}</optgroup>`
     + `<optgroup label="Key signatures: flats">${range(-1).map(k => opt(k, `${sigName(k)} (${MAJOR_OF[k]} major)`)).join('')}</optgroup>`
     + `<optgroup label="Key signatures: a different one on every ${each}">${opt('mix5', 'Mixed, up to 5 sharps or flats')}${opt('mix7', 'Mixed, up to 7 sharps or flats')}</optgroup>`;
 }
+// The pick-your-own panel: a row of 7 sharps and a row of 7 flats; any mix can be lit (challenge.js has the picking)
+function accPanel(which) {
+  const on = accPicks(which), b = a => `<button class="acc-pick" data-act="acc-pick" data-w="${which}" data-a="${a}" aria-pressed="${on.includes(a)}">${a[0]}${a[1] === '#' ? '♯' : '♭'}</button>`;
+  const ex = staffSvg({ clef: 't', S: 9, width: 190, items: [{ p: 'F4', d: 'w', acc: '#' }, { p: 'B4', d: 'w', acc: 'b' }, { p: 'F4', d: 'w', acc: 'n' }], tight: true, even: true });
+  return `<div class="acc-panel"><p class="note">Light up the sharps and flats to mix in. Each lit one gives its letter an even chance: with F♯ lit, an F comes up as F or F♯ half and half. Any mix works, like F♯ with B♭.</p>
+    <div class="acc-grid" role="group" aria-label="Sharps to mix in"><span>Sharps</span>${ACC_SHARPS.map(b).join('')}</div>
+    <div class="acc-grid" role="group" aria-label="Flats to mix in"><span>Flats</span>${ACC_FLATS.map(b).join('')}</div>
+    <div class="row-btns"><button class="link" data-act="acc-pick" data-w="${which}" data-a="all">Light them all</button><button class="link" data-act="acc-pick" data-w="${which}" data-a="none">Clear</button></div>
+    ${on.length ? '' : '<p class="note"><strong>None lit, so every note is plain.</strong></p>'}
+    <div class="ckey-staff">${ex}</div><p class="note">When a plain note follows the same letter with a sharp or flat, it gets a reminder natural in brackets: the (♮) means the sharp or flat no longer counts.</p></div>`;
+}
 function keyPreview(k = challengeKeySetting(), each = 'sign') {
-  if (k === 'acc') return `<div class="ckey-staff">${staffSvg({ clef: 't', S: 9, width: 150, items: [{ p: 'F4', d: 'w', acc: '#' }, { p: 'B4', d: 'w', acc: 'b' }], tight: true, even: true })}</div><p class="note">About two notes in five get a sharp or flat in front of them, always on a black key: F♯ is the black key just right of F. No key signature. Master this before trying key signatures.</p>`;
+  if (k === 'acc') return accPanel(each === 'sign' ? 'challenge' : 'walk');
   if (typeof k !== 'number') return `<p class="note">Every ${each} gets its own key signature, from 1 to ${k === 'mix7' ? 7 : 5} sharps or flats. ${esc(N())} plays each note as the key signature says.</p>`;
   if (!k) return '<p class="note">Plain notes on the white keys.</p>';
   const letters = (k > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(k)).split('').map(l => l + (k > 0 ? '♯' : '♭'));
@@ -2141,6 +2152,13 @@ const ACTIONS = {
   'song-letters'() { song.letters = !song.letters; render(); },
   'song-restart'() { hush(); song.i = 0; song.hit = []; song.missHere = 0; song.misses = 0; song.flash = null; song.playing = -1; render(); },
   'song-next'() { if (song.score) return scoreNext(); const x = song.flat[song.i]; playP(x.p, Math.max(.6, BEATS[x.d])); song.i++; if (song.i >= song.flat.length) finishSong(); render(); },
+  'acc-pick'(d) {
+    const key = d.w === 'walk' ? 'walkAccs' : 'challengeAccs', all = [...ACC_SHARPS, ...ACC_FLATS];
+    let on = accPicks(d.w);
+    on = d.a === 'all' ? all : d.a === 'none' ? [] : on.includes(d.a) ? on.filter(a => a !== d.a) : all.filter(a => on.includes(a) || a === d.a);
+    state[key] = on; save();
+    const p = document.querySelector(`.acc-pick[data-w="${d.w}"]`)?.closest('.acc-panel'); if (p) p.outerHTML = accPanel(d.w); else render();
+  },
   lvl(d) { const v = Math.max(1, Math.min(maxLevel(d.k), levelNow(d.k) + +d.d)); state.levels[d.k] = v; state.rec[d.k] = []; save(); render(); },
   per(d) { state.perSession = +d.n; save(); render(); },
   autospeak(d) { state.autoSpeak = d.v === '1'; save(); render(); },
