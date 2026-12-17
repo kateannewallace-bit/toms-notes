@@ -1396,3 +1396,21 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .voyage .j9-glint path { animation: j9-glint 1.6s ease-in-out infinite alternate; } @keyframes j9-glint { from { opacity: .3; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .voyage .j9-glint path { animation: none; } }
 .voyage.fx-dusk .j6-rainbow { opacity: 0; } /* a rainbow fades when the sun goes down */
+/* the myth Labors (journeys10.js) */
+.voyage .or-charon { transition: opacity .4s; } .voyage.or5 .or-charon { opacity: 0; }
+.voyage .sp-grey { opacity: .85; transition: opacity 2.5s; } .voyage.hit1 .sp-grey { opacity: .5; } .voyage.hit2 .sp-grey { opacity: 0; }
+.voyage .sp-snowcap { transition: opacity 3s; } .voyage.sp7 .sp-snowcap { opacity: 0; } .walk-done .voyage .sp-snowcap, .walk-done .voyage .sp-grey { opacity: 0; }
+.voyage .sp-sun { opacity: 0; transition: opacity 2.5s; } .voyage.hit2 .sp-sun { opacity: 1; }
+.voyage .sp-snow { opacity: 0; transition: opacity 1.5s; } .voyage.sp5:not(.sp7) .sp-snow { opacity: 1; }
+.voyage .sp-snow circle { animation: sp-snow 3s linear infinite; } @keyframes sp-snow { from { translate: 0 -40px; } to { translate: -30px 120px; } }
+.voyage .sp-lamb { animation: hop .5s ease-in-out infinite alternate; }
+.voyage .bull-fire { animation: bull-fire .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: right center; } @keyframes bull-fire { from { scale: .85 1; } to { scale: 1.05 1.1; } }
+.voyage .cb-bulltag { opacity: 0; transition: opacity .4s; } .voyage.hit1 .cb-bulltag { opacity: 1; }
+.voyage .cb-hera { opacity: 0; transition: opacity .6s; } .voyage.cb11 .cb-hera { opacity: 1; }
+.voyage .cb-fierce, .voyage .cb-kind { opacity: 0; transition: opacity .3s; } .voyage.hit1:not(.hit2) .cb-fierce { opacity: 1; } .voyage.hit2 .cb-kind { opacity: 1; }
+.arrived .voyage .cb-hera, .arrived .voyage .cb-kind, .arrived .voyage .cb-bulltag { opacity: 0; }
+.voyage .arrival .cb-carry { opacity: 0; }
+.arrived .voyage .arrival .cb-wrestle { animation: cb-wrestle 3.4s .6s ease-in-out forwards; } @keyframes cb-wrestle { 0%, 80% { opacity: 1; translate: 0 0; } 20%, 60% { translate: 8px 0; } 40% { translate: -8px 0; } 100% { opacity: 0; } }
+.arrived .voyage .arrival .cb-carry { animation: cb-carry 5s 3.8s ease-in-out forwards; } @keyframes cb-carry { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 1; translate: 230px 0; } }
+.walk-done .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .walk-done .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 230px 0; }
+@media (prefers-reduced-motion: reduce) { .voyage .sp-snow circle, .voyage .sp-lamb, .voyage .bull-fire { animation: none; } .arrived .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .arrived .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 230px 0; } }

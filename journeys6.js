@@ -343,7 +343,7 @@ Object.assign(COVERS, {
     back: () => `<path d="M-20 300 H300 C320 330 300 360 300 450 H-20 Z" fill="#4f8fc4"/>${hillBand(330, '#e3cf9a', '#b8a070')}${at(140, 380, 1, tyreCity(0).replace('translate(0 206)', 'translate(0 0)'))}${tag(140, 300, 'Tyre')}${at(770, 400, 1.05, camel(0, 0, 1, { load: camelLoad() }))}${tag(800, 422, 'A camel')}`,
     front: () => '' },
   tin: { sky: ['#7cc4ee', '#f4f0e0'], mood: 'nervous', look: 6, prop: 'oar',
-    back: () => `<path d="M-20 290 H1020 V450 H-20 Z" fill="#2f6f9f"/>${glints(0, 1000, 300, 340, '#8fc4e6')}${pillar(140, 260, 220).replace(/216/g, '330')}${tag(150, 80, 'The Pillars of Heracles')}<path d="M860 450 C870 400 900 384 950 380 C990 378 1010 382 1020 384 V450 Z" fill="#d9c79a" stroke="#a8905a" stroke-width="3"/>${at(945, 400, 1.2, pytheas(0, 0, 1))}${tag(860, 312, 'Pytheas the explorer')}`,
+    back: () => `<path d="M-20 290 H1020 V450 H-20 Z" fill="#2f6f9f"/>${glints(0, 1000, 300, 340, '#8fc4e6')}${pillar(140, 260, 220).replace(/216/g, '330')}${tag(150, 80, 'The Pillars of Heracles')}<path d="M860 450 C870 400 900 384 950 380 C990 378 1010 382 1020 384 V450 Z" fill="#d9c79a" stroke="#a8905a" stroke-width="3"/>${at(945, 400, 1.2, pytheas(0, 0, 1))}${tag(935, 424, 'Pytheas the explorer')}`,
     front: () => '' },
   grain: { sky: ['#86c8f0', '#fdecc6'], mood: 'happy', prop: null,
     back: () => `${hillBand(330, '#d9c890', '#b8a070')}${at(120, 400, 1.1, pharosFar(0, 0, 1))}${tag(120, 422, 'The Lighthouse of Alexandria')}${at(870, 400, 1.3, sack(0, 0, 1) + sack(-46, 0, 1) + sack(46, 0, 1) + sack(-22, -36, 1) + sack(24, -36, 1))}${tag(870, 422, 'Sacks of wheat')}`,
