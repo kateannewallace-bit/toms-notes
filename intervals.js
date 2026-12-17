@@ -132,8 +132,8 @@ function makeStones(L, clef) {
 function startStones(L) {
   const s = ivState(), want = s.clef || 'both', clef = want === 'both' ? (s.lastClef === 't' ? 'b' : 't') : want;
   s.lastClef = clef; save();
-  iv = { game: 'stones', level: L, phase: 'play', clef, ...makeStones(L, clef), i: 0, sel: null, acc: '', tries: 0, first: [], msg: null, hop: false, sink: null, help: false };
-  clearTimeout(ivTimer); render();
+  iv = { game: 'stones', level: L, phase: 'play', clef, ...makeStones(L, clef), i: 0, sel: null, acc: '', tries: 0, first: [], msg: null, hop: false, sink: null, help: false, hsPlan: hsPlan(), hs: null };
+  clearTimeout(ivTimer); hsStop(); render();
   ivTimer = setTimeout(() => { if (iv?.phase === 'play' && iv.game === 'stones') tone(midiOf(iv.line[0]), 0, 1); }, 350);
   ivSayPrompt(true);
 }
@@ -177,7 +177,7 @@ function stoneHop() {
   const q = stonesAsk();
   iv.busy = true; iv.sink = null; iv.i++; iv.hop = true; iv.sel = null; iv.acc = ''; iv.tries = 0; iv.help = false;
   playSeq([{ midi: midiOf(q.from), beats: 1 }, { midi: midiOf(q.to), beats: 1.6 }], 120);
-  render(); iv.hop = false;
+  hsMaybeStart(); render(); iv.hop = false;
   clearTimeout(ivTimer);
   ivTimer = setTimeout(() => {
     if (!iv || iv.game !== 'stones' || iv.phase !== 'play') return;
@@ -206,18 +206,18 @@ function stonesScene() {
   iv.anim = iv.hop ? { from: prev, to: [bx, y], cam, camWas } : null;
   const stones = iv.line.slice(0, at + 1).map((p, k) => stoneCol(SX(k), stoneY(p), p, iv.hop === true && k === at ? 'rise' : '')).join('');
   const sinking = iv.sink ? stoneCol(SX(at + 1), Math.max(40, stoneY(iv.sink)), iv.sink, 'sink') : '';
-  return `<svg class="voyage iv-scene" viewBox="0 0 ${STONE_VIEW} 300" role="img" aria-label="Note Beast is crossing the sea on marble stones">
-    <defs><linearGradient id="ivSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ee"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><clipPath id="ivClip"><rect width="${STONE_VIEW}" height="300" rx="10"/></clipPath></defs>
+  return `<svg class="voyage iv-scene" viewBox="0 0 ${STONE_VIEW} 300" role="img" aria-label="Note Beast is crossing the Hellespont on marble stones, from Asia to Europe">
+    <defs><linearGradient id="ivSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0ee"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><clipPath id="ivClip"><rect width="${STONE_VIEW}" height="300" rx="10"/></clipPath><clipPath id="hsWater"><rect x="-20" y="-20" width="1040" height="258"/></clipPath></defs>
     <g clip-path="url(#ivClip)"><rect width="${STONE_VIEW}" height="300" fill="url(#ivSky)"/><circle cx="880" cy="58" r="30" fill="#f7d14a" stroke="#d9a43a" stroke-width="3"/>${jcloud(110, 24, 1.2)}${jcloud(560, 40, .9)}
-    <g style="transform:translateX(${-at * 14}px);transition:transform 1s"><path d="M420 236 C460 190 500 176 540 196 C570 170 620 168 660 236 Z M900 236 C950 200 1000 190 1040 206 C1080 186 1120 200 1160 236 Z" fill="#a9bcd6"/>${templePic(556, 196, .5)}</g>
-    <rect y="232" width="${STONE_VIEW}" height="70" fill="#4f97c9"/><path d="M0 232 H${STONE_VIEW}" stroke="#2f6f9f" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6].map(k => `<path d="M${k * 150 + 30} ${246 + (k % 3) * 7} q10 -6 20 0 t20 0" fill="none" stroke="#a9d4ec" stroke-width="2.5"/>`).join('')}
+    <g style="transform:translateX(${-at * 14}px);transition:transform 1s">${templePic(596, 190, .45)}<path d="M420 236 C460 190 500 176 540 196 C570 170 620 168 660 236 Z M900 236 C950 200 1000 190 1040 206 C1080 186 1120 200 1160 236 Z" fill="#a9bcd6"/><text x="490" y="222" text-anchor="middle" class="hs-land">Asia</text><text x="1030" y="226" text-anchor="middle" class="hs-land">Europe</text></g>
+    <rect y="232" width="${STONE_VIEW}" height="70" fill="#4f97c9"/><path d="M0 232 H${STONE_VIEW}" stroke="#2f6f9f" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6].map(k => `<path d="M${k * 150 + 30} ${246 + (k % 3) * 7} q10 -6 20 0 t20 0" fill="none" stroke="#a9d4ec" stroke-width="2.5"/>`).join('')}${hsLayer('mid')}
     <g id="iv-world" style="transform:translateX(${-cam}px)">
-      <path d="M-40 320 V214 H110 C128 216 126 240 134 262 L150 320 Z" fill="#c9b27c" stroke="${BEAST_INK}" stroke-width="3"/><path d="M-40 214 H110 l-8 10 l-12 -6 l-14 9 l-14 -8 l-16 8 l-14 -8 l-16 8 l-16 -8 H-40 Z" fill="#7fae55" stroke="${BEAST_INK}" stroke-width="2"/>${cypress(40, 214, 96)}
+      <path d="M-40 320 V214 H110 C128 216 126 240 134 262 L150 320 Z" fill="#c9b27c" stroke="${BEAST_INK}" stroke-width="3"/><path d="M-40 214 H110 l-8 10 l-12 -6 l-14 9 l-14 -8 l-16 8 l-14 -8 l-16 8 l-16 -8 H-40 Z" fill="#7fae55" stroke="${BEAST_INK}" stroke-width="2"/>${cypress(40, 214, 96)}${hsAbydos()}
       <path d="M${shore - 50} 320 L${shore - 34} 250 C${shore - 30} 226 ${shore - 24} 214 ${shore - 4} 214 H${shore + 620} V320 Z" fill="#c9b27c" stroke="${BEAST_INK}" stroke-width="3"/><path d="M${shore - 4} 214 H${shore + 620} v10 H${shore + 20} l-10 -6 l-16 4 Z" fill="#7fae55" stroke="${BEAST_INK}" stroke-width="2"/>
       ${farShore(shore)}${stones}${sinking}
       <g id="iv-hopper" class="${iv.msg && !iv.msg.good && !iv.hop ? 'no-no' : ''}" style="transform:translate(${bx}px,${y}px)">${sideBeast(0, 0, .52)}</g>
     </g>
-    <g class="stone-sea"><path d="M0 278 q12 -9 25 0 ${'t25 0 '.repeat(39)} V302 H0 Z" fill="#3a82b8" opacity=".85"/></g></g></svg>`;
+    ${hsLayer('front')}<g class="stone-sea"><path d="M0 278 q12 -9 25 0 ${'t25 0 '.repeat(39)} V302 H0 Z" fill="#3a82b8" opacity=".85"/></g>${hsSea()}</g></svg>`;
 }
 function stonesStaff() {
   const wide = innerWidth >= 640, cols = wide ? 5 : 3, S = 20, from = Math.max(0, iv.i - (cols - 2)), shown = iv.line.slice(0, iv.i + 1), lv = STONES[iv.level], [lo, hi] = STONE_RANGE[iv.clef][lv.wide ? 'wide' : 'near'].map(stepOf);
@@ -266,7 +266,7 @@ const ivTop = () => `<header class="top"><h1>${iv.review ? 'Review' : IV_TITLE[i
 const ivPromptRow = () => `<div class="prompt-row"><span class="prompt">${esc(ivPrompt()).replace(/\b(minor|major|perfect) \w+|octave|tritone/, '<b class="iv-word">$&</b>')}</span>${canSpeak ? `<button class="say" data-act="iv-say" aria-label="Read it aloud">${speakerIcon}</button>` : ''}</div>`;
 function renderStones() {
   const lv = STONES[iv.level], over = iv.i >= IV_N, q = over ? null : stonesAsk();
-  return `${ivTop()}${stonesScene()}
+  return `${ivTop()}${stonesScene()}<p class="hs-say" id="hs-say" aria-live="polite">${esc(hsText())}</p>
     <div class="iv-work"><div class="iv-left">${over ? `<p class="prompt center">${iv.hop === 'land' ? 'He made it across!' : 'One more hop to the shore!'}</p>` : ivPromptRow()}
       <div class="staff-wrap iv-staff">${stonesStaff()}</div></div>
     <div class="iv-right"><div class="feedback"><span class="${iv.msg?.good ? 'good' : 'try'}">${iv.msg ? esc(iv.msg.text) : ''}</span></div>
@@ -499,7 +499,7 @@ function ivAfter() {
   if (a.cam !== a.camWas) world.animate([{ transform: `translateX(${-a.camWas}px)` }, { transform: `translateX(${-a.camWas}px)`, offset: .4 }, { transform: `translateX(${-a.cam}px)` }], { duration: 1250, easing: 'ease-in-out', fill: 'backwards' });
 }
 function ivLeave() { clearTimeout(ivTimer); seStop(); ivHush(); iv = null; }
-function openIv(game) { clearTimeout(ivTimer); seStop(); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
+function openIv(game) { clearTimeout(ivTimer); seStop(); hsStop(); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
 const ivHomeCards = () => [['stones', 'Place the next note: a 2nd up, a 3rd down, and farther. Each right note raises a stone for Note Beast to hop on.'], ['voices', 'Note Beast’s friends are lost in the dark. Listen to the two notes each one sings, and name the interval to find them.'], ['which', 'Two notes on the staff: is it an ascending 3rd, a descending 5th? Listen, look, and name the jump.']].map(([g, t]) => { const L = ivNow(g), shut = g === 'which' && !ivOpen(g, L); return `<section class="challenge-card"><div><h2>${IV_TITLE[g]}</h2><p class="note">${t} ${shut ? `${esc(whNeeds(L))} to open it.` : `Level ${L + 1}: ${esc(IV_LEVELS[g][L].name)}.`}</p></div><button class="start" data-act="iv-open" data-v="${g}">Go</button></section>`; }).join('');
 // The grown-ups page: which intervals are solid, and a switch that opens every level
 function ivParentHtml() {

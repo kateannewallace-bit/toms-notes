@@ -472,7 +472,7 @@ const micProblem = () => !listenMode() || mic.status === 'on' ? '' : `<p class="
 /* ---------- making problems ---------- */
 // Every problem: { mode, prompt, choices[{ t | vis, ok }], layout, ... }. There is always exactly one defensible answer.
 const LETTER_CHOICES = () => 'ABCDEFG'.split('');
-const smallRhythm = (list, o = {}) => staffSvg({ clef: 't', S: o.S || 11, width: o.width || 240, time: o.time, items: list.map(x => x === '|' ? { bar: 1 } : x[0] === 'r' ? { r: x.slice(1) } : x === 'gap' ? { gap: 'q' } : { p: 'G4', d: x }), noClef: !o.clef, lo: stepOf('E4'), hi: stepOf('F5'), cl: 'rh' });
+const smallRhythm = (list, o = {}) => staffSvg({ clef: 't', S: o.S || 11, width: o.width || 240, time: o.time, barArrows: o.barArrows, items: list.map(x => x === '|' ? { bar: 1 } : x[0] === 'r' ? { r: x.slice(1) } : x === 'gap' ? { gap: 'q' } : { p: 'G4', d: x }), noClef: !o.clef, lo: stepOf('E4'), hi: stepOf('F5'), cl: 'rh' });
 const RHYTHM_AT = lv => lv >= 10 ? ['q', 'h', 'w', 'e', 's', 'h.', 'q.'] : lv >= 4 ? ['q', 'h', 'w', 'e', 'h.', 'q.'] : lv >= 2 ? ['q', 'h', 'w', 'e'] : ['q', 'h', 'w'];
 const beatsOf = d => BEATS[d[0] === 'r' ? d.slice(1) : d];
 const barBeats = bar => bar.reduce((t, d) => t + beatsOf(d), 0);
@@ -934,14 +934,14 @@ function measureProblem(p, it) {
     const bars = 2 + Math.floor(rng() * 3), bank = [['q', 'q', 'h'], ['h', 'h'], ['q', 'q', 'q', 'q'], ['w'], ['h', 'q', 'q']];
     const list = [];
     for (let i = 0; i < bars; i++) { list.push(...pick(bank)); list.push('|'); }
-    p.vis = smallRhythm(list, { width: 340, S: 10, time: [4, 4] });
+    p.vis = smallRhythm(list, { width: 340, S: 10, time: [4, 4], barArrows: true });
     p.prompt = 'How many bars are here? Bar lines separate them.';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 5].map(x => ({ t: String(x), ok: x === bars }));
     p.answerText = () => `${bars} bars.`;
   } else if (it.fact === 'top') {
     const top = pick([2, 3, 4]);
-    p.vis = smallRhythm(top === 2 ? ['q', 'q', '|', 'h', '|'] : top === 3 ? ['q', 'q', 'q', '|', 'h', 'q', '|'] : ['q', 'q', 'h', '|', 'w', '|'], { width: 300, S: 12, time: [top, 4] });
+    p.vis = smallRhythm(top === 2 ? ['q', 'q', '|', 'h', '|'] : top === 3 ? ['q', 'q', 'q', '|', 'h', 'q', '|'] : ['q', 'q', 'h', '|', 'w', '|'], { width: 300, S: 12, time: [top, 4], barArrows: true });
     p.prompt = 'How many beats fit in each bar?';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 6].map(x => ({ t: String(x), ok: x === top }));
@@ -983,8 +983,8 @@ function measureProblem(p, it) {
     p.answerText = () => `Counting from the start of the bar, the blue note starts on beat ${beat}.`;
   } else {
     const cut = rng() < .5, ans = cut ? 2 : 4;
-    p.vis = staffSvg({ clef: 't', S: 14, width: 300, lo: stepOf('E4'), hi: stepOf('F5'), items: cut ? [{ p: 'G4', d: 'h' }, { p: 'A4', d: 'h' }, { bar: 1 }] : [{ p: 'G4', d: 'q' }, { p: 'A4', d: 'q' }, { p: 'G4', d: 'h' }, { bar: 1 }],
-      extra: ({ S, yTop }) => `<text class="timesig" x="${S * 3.9}" y="${yTop + S * 2.9}" font-size="${S * 3.2}">C</text>${cut ? `<line class="st-bar" x1="${S * 3.9}" x2="${S * 3.9}" y1="${yTop - S * .5}" y2="${yTop + S * 4.5}"/>` : ''}` });
+    p.vis = staffSvg({ clef: 't', S: 14, width: 300, lead: 14 * 2.6, lo: stepOf('E4'), hi: stepOf('F5'), items: cut ? [{ p: 'G4', d: 'h' }, { p: 'A4', d: 'h' }, { bar: 1 }] : [{ p: 'G4', d: 'q' }, { p: 'A4', d: 'q' }, { p: 'G4', d: 'h' }, { bar: 1 }],
+      extra: ({ S, yTop }) => glyph(cut ? 'tsCut' : 'tsC', S * 3.6, yTop + S * 2, S, 'timesig') });
     p.prompt = 'How many big beats are in each bar?';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 6].map(x => ({ t: String(x), ok: x === ans }));
@@ -1808,7 +1808,7 @@ function chapterShow(c) {
   if (s.sig) return sigStaff(s.sig);
   if (s.tied) return tiedNotes(s.rhythm[0], s.rhythm[1]);
   if (s.rhythm) return smallRhythm(s.rhythm, { width: 320, S: 14 });
-  if (s.bar) return smallRhythm([...s.bar, '|'], { width: 340, S: 13, time: s.time });
+  if (s.bar) return smallRhythm([...s.bar, '|'], { width: 340, S: 13, time: s.time, barArrows: s.arrows });
   if (s.accs) return `<div class="pair">${['G#4', 'Bb4'].map(x => staffSvg({ clef: 't', S: 12, width: 170, items: [{ p: x, acc: parseP(x).acc }] })).join('')}</div>`;
   if (s.marks) return `<div class="mark-row">${s.marks.map(m => `<div class="mark-cell">${markSvg(m)}<small>${esc(MARKS[m].word)}</small></div>`).join('')}</div>`;
   if (s.demo) return pianoSvg({ ...s.demo, from: stepOf(s.demo.from), letters: s.demo.letters === 'lit' ? 'c' : s.demo.letters });

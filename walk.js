@@ -269,6 +269,17 @@ const JOURNEYS = {
 };
 const petalsSvg = (colors = ['#f3c94a', '#e0517a', '#fff', '#8fae55']) => `<g class="petals">${Array.from({ length: 24 }, (_, k) => `<circle cx="${700 + (k * 37) % 290}" cy="${20 + (k * 53) % 90}" r="5" fill="${colors[k % colors.length]}" style="animation-delay:${(k % 8) * .15}s"/>`).join('')}</g>`;
 const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - w / 2}" y="16" width="${w}" height="44" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="${x}" y="45" text-anchor="middle" class="bubble-text">${text}</text></g>`;
+// Katie, 2026-12-17: "make sure the word bubbles properly surround text". A bubble's width is only a guess when it's drawn, so once it
+// is on the page, measure its words and size the bubble to them, with room on both sides, kept inside the picture.
+function fitBubbles() {
+  document.querySelectorAll('.bubble:not([data-fit])').forEach(g => {
+    const t = g.querySelector('text'), r = g.querySelector('rect'); if (!t || !r) return;
+    let len = 0; try { len = t.getComputedTextLength(); } catch { return; } if (!len) return;
+    const W = Math.ceil(len) + 40, cx = +t.getAttribute('x'), x = Math.max(8, Math.min(992 - W, cx - W / 2));
+    r.setAttribute('x', x); r.setAttribute('width', W); t.setAttribute('x', x + W / 2); g.dataset.fit = '1';
+  });
+}
+new MutationObserver(() => { if (document.querySelector('.bubble:not([data-fit])')) fitBubbles(); }).observe(document.documentElement, { childList: true, subtree: true });
 // A different journey each time, never one already taken until all of them have been (state.journeyBag holds the ones left).
 function pickJourney() {
   if (testMode?.journey && JOURNEYS[testMode.journey]) return testMode.journey;
@@ -332,12 +343,15 @@ function placeWorld() {
 function playBeats(j, p) {
   const v = document.getElementById('world')?.closest('.voyage');
   if (!v || !j.beats) return;
+  // beats must be in order along the path (Copper from Cyprus listed one out of place), so sort them once
+  if (!j.beatsSorted) { j.beats.sort((a, b) => a[0] - b[0]); j.beatsSorted = true; }
   const x = travelerX(p), past = j.beats.filter(b => x >= b[0]).length;
   j.beats.forEach((b, k) => v.classList.toggle(b[1], k < past));
   if (past > (walk.beat || 0) && walk.phase !== 'done') {
-    const b = j.beats[past - 1];
-    if (b[2]) sayIn('caption', b[2], 3200);
-    if (b[3] && !hearing()) b[3]();
+    // several beats can pass in one step (a sky change right beside a caption): show the latest caption and play the latest sound
+    const fresh = j.beats.slice(walk.beat || 0, past), said = fresh.filter(b => b[2]).pop(), heard = fresh.filter(b => b[3]).pop();
+    if (said) sayIn('caption', said[2], 3200);
+    if (heard && !hearing()) heard[3]();
   }
   walk.beat = past;
 }

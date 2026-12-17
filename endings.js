@@ -13,73 +13,119 @@ const nest = (svg, x, y, h, extra = '') => svg.replace(/^<svg /, `<svg x="${x}" 
 const kylixCup = `<path d="M-18 0 L18 0 C16 10 8 14 0 14 C-8 14 -16 10 -18 0 Z" fill="#1d1712"/><ellipse cx="0" cy="0" rx="18" ry="3" fill="#7a1f2b"/><path d="M0 14 V20 M-6 21 H6" stroke-width="2.5"/>`;
 
 /* ---------- the cast ---------- */
-// A satyr: goat legs, horns, pointy ears, an ivy wreath, rosy cheeks and sleepy, merry eyes; feet at (0, 0), about 190 tall.
+// A satyr (Katie, 2026-12-17: "more realistic and interesting"), after the satyrs on Athenian vases: a horse's long tail and pointed
+// horse ears, a snub nose, a high bald forehead with curls behind, a bushy beard and an ivy wreath, a spotted fawn skin knotted on one
+// shoulder, and a round belly; with the shaggy goat legs and little horns that later Greek and Roman art gave them.
+// Feet at (0, 0), about 200 tall. o.armUp waves, o.cup holds a wine cup up.
 function satyr(x, s = 1, o = {}) {
-  const fur = '#7a5232', skin = '#e2a98a';
+  const fur = '#7a5232', furDk = '#5b3922', skin = '#e2a98a', hair = '#4a3020', hoof = '#2a1a10';
+  // a shaggy goat leg: thigh, the backward-bending hock, a thin cannon, a cloven hoof; tufts of fur along the outside
+  const leg = m => `${elimb(`M${12 * m} -94 L${22 * m} -62 L${13 * m} -36 L${17 * m} -8`, 15, fur)}
+    <path d="M${25 * m} -84 l${7 * m} 4 l${-3 * m} 5 l${7 * m} 5 l${-5 * m} 4 l${6 * m} 6 l${-7 * m} 3 M${26 * m} -56 l${7 * m} 3 l${-5 * m} 5 l${5 * m} 5" fill="none" stroke="${furDk}" stroke-width="3"/>
+    <path d="M${10 * m} -6 C${10 * m} -12 ${24 * m} -12 ${25 * m} -6 L${26 * m} 1 L${18 * m} 1 L${17 * m} -4 L${16 * m} 1 L${9 * m} 1 Z" fill="${hoof}"/>`;
+  const handUp = o.armUp ? [-40, -196] : [-38, -104], handR = o.cup ? [42, -184] : [40, -108];
   return eg(x, EGROUND, s, `
-    ${elimb('M-10 -86 L-22 -50 L-8 -26 L-14 -4', 13, fur)}${elimb('M10 -86 L4 -50 L18 -26 L12 -4', 13, fur)}
-    <path d="M-24 -6 L-6 -6 L-8 2 L-24 2 Z M4 -6 L22 -6 L20 2 L4 2 Z" fill="#2a1a10"/>
-    <path d="M-20 -96 C-22 -80 22 -80 20 -96 L16 -150 L-16 -150 Z" fill="${skin}"/>
-    <path d="M-20 -92 C-6 -84 6 -84 20 -92 L22 -78 C6 -70 -8 -70 -22 -78 Z" fill="${fur}"/>
-    ${elimb(`M-14 -142 L-36 ${o.armUp ? -190 : -110}`, 9, skin)}
-    ${elimb(`M14 -142 L40 ${o.cup ? -176 : -112}`, 9, skin)}
-    ${o.cup ? `<g transform="translate(46 -184)">${kylixCup}</g>` : ''}
-    <path d="M-16 -178 L-28 -190 L-16 -170 Z M16 -178 L28 -190 L16 -170 Z" fill="${skin}"/>
-    <circle cx="0" cy="-170" r="20" fill="${skin}"/>
-    <path d="M-12 -158 C-10 -136 10 -136 12 -158 C6 -152 -6 -152 -12 -158 Z" fill="#5b3922"/>
-    <path d="M-10 -186 C-18 -206 -6 -212 -4 -196 M10 -186 C18 -206 6 -212 4 -196" fill="none" stroke-width="5"/>
-    <path d="M-18 -184 C-8 -194 8 -194 18 -184" fill="none" stroke="#3f7a3a" stroke-width="6"/><circle cx="-12" cy="-188" r="4" fill="#4f8a3a"/><circle cx="12" cy="-188" r="4" fill="#4f8a3a"/><circle cx="0" cy="-193" r="4" fill="#6b4a8a"/>
-    <path d="M-10 -172 Q-6 -168 -2 -172 M4 -172 Q8 -168 12 -172" fill="none" stroke-width="2.5"/>
-    <circle cx="-12" cy="-164" r="4" fill="#e07a7a" stroke="none"/><circle cx="14" cy="-164" r="4" fill="#e07a7a" stroke="none"/>
-    <path d="M-4 -160 Q2 -154 8 -160" fill="none" stroke-width="2.5"/>`, `satyr ${o.cls || ''}`);
+    <path d="M10 -100 C46 -104 60 -76 52 -30 C48 -12 40 -4 34 2 C38 -20 36 -40 30 -52 C32 -36 26 -20 18 -12 C22 -36 18 -66 6 -86 Z" fill="${hair}"/><path d="M26 -90 C40 -78 44 -56 40 -30 M18 -84 C30 -66 30 -46 26 -26" fill="none" stroke="#6b4a2a" stroke-width="2"/>
+    ${leg(-1)}${leg(1)}
+    <path d="M-22 -100 C-26 -86 -24 -78 -22 -72 L-16 -80 L-12 -70 L-6 -80 L0 -68 L6 -80 L12 -70 L16 -80 L22 -72 C24 -78 26 -86 22 -100 Z" fill="${fur}"/>
+    ${elimb(`M-22 -150 L-34 -128 L${handUp.join(' ')}`.replace('L-34 -128', o.armUp ? 'L-44 -170' : 'L-34 -128'), 10, skin)}<circle cx="${handUp[0]}" cy="${handUp[1]}" r="6.5" fill="${skin}"/>
+    <path d="M-25 -152 C-30 -130 -28 -112 -20 -96 C-8 -90 8 -90 20 -96 C28 -112 30 -130 25 -152 C12 -160 -12 -160 -25 -152 Z" fill="${skin}"/>
+    <path d="M-16 -112 C-8 -100 8 -100 16 -112" fill="none" stroke="#c98a6c" stroke-width="2.5"/><circle cx="0" cy="-108" r="1.8" fill="#c98a6c" stroke="none"/><path d="M-14 -138 C-8 -134 -4 -134 -2 -138 M2 -138 C4 -134 8 -134 14 -138" fill="none" stroke="#c98a6c" stroke-width="2"/>
+    <path d="M-25 -152 C-18 -158 -6 -160 4 -156 L22 -118 C18 -108 10 -104 4 -110 L-10 -140 C-16 -146 -22 -148 -25 -152 Z" fill="#c8945a"/>
+    ${[[-12, -152], [-2, -146], [8, -134], [14, -122], [-6, -140]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="2.6" ry="1.8" fill="#f7ecd6" stroke="none"/>`).join('')}<path d="M4 -110 l-4 12 l6 -2 Z" fill="#c8945a"/><path d="M-4 -150 l-8 -6" stroke-width="3"/>
+    ${elimb(`M22 -150 L${o.cup ? 44 : 34} ${o.cup ? -160 : -128} L${handR.join(' ')}`, 10, skin)}<circle cx="${handR[0]}" cy="${handR[1]}" r="6.5" fill="${skin}"/>
+    ${o.cup ? `<g transform="translate(${handR[0] + 4} ${handR[1] - 8})">${kylixCup}</g>` : ''}
+    <path d="M-7 -152 V-164 H7 V-152 Z" fill="${skin}"/>
+    <path d="M-18 -178 L-40 -196 L-24 -170 Z M18 -178 L40 -196 L24 -170 Z" fill="${skin}"/><path d="M-21 -178 L-34 -190 M21 -178 L34 -190" stroke="#e07a7a" stroke-width="2.5"/>
+    <path d="M-20 -176 C-24 -204 24 -204 20 -176 C20 -162 12 -152 0 -152 C-12 -152 -20 -162 -20 -176 Z" fill="${skin}"/>
+    ${[[-20, -178], [-22, -170], [20, -178], [22, -170], [-14, -190], [14, -190]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="${hair}"/>`).join('')}
+    <path d="M-8 -196 C-12 -206 -8 -212 -4 -206 L-3 -196 Z M8 -196 C12 -206 8 -212 4 -206 L3 -196 Z" fill="#cfc4a8"/>
+    <path d="M-20 -170 C-24 -148 -12 -134 0 -130 C12 -134 24 -148 20 -170 C14 -160 8 -164 0 -162 C-8 -164 -14 -160 -20 -170 Z" fill="${hair}"/><path d="M-6 -142 l-3 6 M2 -140 v7 M8 -143 l3 6" stroke="#6b4a2a" stroke-width="2"/>
+    <path d="M-10 -164 C-6 -170 6 -170 10 -164 C6 -160 -6 -160 -10 -164 Z" fill="${hair}"/>
+    <path d="M-5 -175 C-8 -170 -8 -166 -4 -165 L4 -165 C8 -166 8 -170 5 -175 Z" fill="#e8a88c"/><circle cx="-2.5" cy="-167" r="1.3" fill="${hair}" stroke="none"/><circle cx="2.5" cy="-167" r="1.3" fill="${hair}" stroke="none"/>
+    <path d="M-14 -182 Q-9 -186 -4 -182 M4 -182 Q9 -186 14 -182" fill="none" stroke-width="2.5"/><path d="M-13 -178 Q-9 -175 -5 -178 M5 -178 Q9 -175 13 -178" fill="none" stroke-width="2.5"/>
+    <circle cx="-13" cy="-170" r="3.5" fill="#e07a7a" stroke="none"/><circle cx="13" cy="-170" r="3.5" fill="#e07a7a" stroke="none"/>
+    <path d="M-6 -160 Q0 -155 6 -160" fill="none" stroke="#7a1a1a" stroke-width="2.5"/>
+    <path d="M-22 -188 C-10 -200 10 -200 22 -188" fill="none" stroke="#3f7a3a" stroke-width="4"/>
+    ${[[-20, -186, -60], [-12, -194, -30], [0, -197, 0], [12, -194, 30], [20, -186, 60]].map(([a, b, q]) => `<path transform="translate(${a} ${b}) rotate(${q})" d="M0 4 C-5 3 -9 -1 -8 -6 C-4 -6 -2 -7 0 -12 C2 -7 4 -6 8 -6 C9 -1 5 3 0 4 Z" fill="#4f9a45" stroke-width="2"/>`).join('')}
+    <circle cx="-6" cy="-200" r="3" fill="#6b3a8a" stroke-width="1.5"/><circle cx="-1" cy="-202" r="3" fill="#6b3a8a" stroke-width="1.5"/><circle cx="6" cy="-200" r="3" fill="#6b3a8a" stroke-width="1.5"/>`, `satyr ${o.cls || ''}`);
 }
-// A centaur: a horse's body with a man's chest, arms and head; a laurel wreath. Feet at (0, 0), facing left.
+// A centaur (Katie, 2026-12-17), after the centaurs of Greek art (the Parthenon metopes, the Furietti centaurs): a whole horse, with a
+// deep chest, a round rump, jointed legs and a long tail, and a man's waist rising from where the horse's neck would be; bearded, with
+// a leopard skin knotted over one shoulder and a wreath. Feet at (0, 0), facing left, about 265 tall. o.coat, o.hair, o.armUp, o.cup.
 function centaur(x, s = 1, o = {}) {
-  const coat = o.coat || '#a8764a', skin = '#e2a98a', hair = o.hair || '#4a3020';
+  const coat = o.coat || '#a8764a', skin = '#e2a98a', hair = o.hair || '#4a3020', hoof = '#2a1a10';
+  const shade = `color-mix(in srgb, ${coat} 78%, #000)`, lite = `color-mix(in srgb, ${coat} 70%, #fff)`;
+  const hoofAt = (hx, c) => `<path d="M${hx - 8} -10 L${hx + 7} -10 L${hx + 10} 1 L${hx - 10} 1 Z" fill="${hoof}"/><path d="M${hx - 8} -10 C${hx - 10} -14 ${hx + 8} -16 ${hx + 8} -10" fill="${c}" stroke-width="2"/>`;
+  // a front leg: forearm, knee, cannon, fetlock, hoof; a hind leg: gaskin back to the hock, then straight down
+  const fore = (fx, c) => `${elimb(`M${fx} -84 L${fx - 2} -48 L${fx} -20 L${fx - 3} -10`, 12, c)}${hoofAt(fx - 3, c)}`;
+  const hind = (hx, c) => `${elimb(`M${hx} -90 L${hx + 14} -54 L${hx + 8} -20 L${hx + 5} -10`, 13, c)}${hoofAt(hx + 5, c)}`;
+  const handF = o.armUp ? [-88, -262] : [-84, -140], cupHand = o.cup ? [2, -240] : [-8, -140];
   return eg(x, EGROUND, s, `
-    <path d="M70 -118 C100 -120 110 -90 104 -64 C96 -80 88 -92 74 -96" fill="${hair}"/>
-    ${elimb('M-36 -70 L-40 -4', 11, coat)}${elimb('M50 -70 L56 -4', 11, coat)}
-    <path d="M-50 -118 C-50 -140 70 -142 78 -112 C82 -84 66 -66 40 -66 L-30 -66 C-46 -70 -52 -96 -50 -118 Z" fill="${coat}"/>
-    ${elimb('M-24 -70 L-30 -4', 11, coat)}${elimb('M36 -70 L40 -4', 11, coat)}
-    <path d="M-44 -4 h12 v6 h-12 Z M-36 -4 h12 v6 h-12 Z M28 -4 h12 v6 h-12 Z M44 -4 h12 v6 h-12 Z" fill="#2a1a10"/>
-    <path d="M-60 -118 C-62 -150 -54 -170 -46 -180 L-20 -180 C-14 -168 -16 -140 -24 -120 Z" fill="${skin}"/>
-    ${elimb(`M-54 -172 L-80 ${o.armUp ? -216 : -140}`, 9, skin)}${elimb('M-24 -172 L-6 -136', 9, skin)}
-    ${o.cup ? `<g transform="translate(-84 -224)">${kylixCup}</g>` : ''}
-    <circle cx="-38" cy="-198" r="19" fill="${skin}"/>
-    <path d="M-56 -200 C-56 -222 -18 -224 -20 -200 C-26 -210 -48 -212 -56 -200 Z" fill="${hair}"/>
-    <path d="M-52 -194 C-50 -176 -28 -176 -24 -192 C-30 -186 -46 -186 -52 -194 Z" fill="${hair}"/>
-    <path d="M-56 -208 C-48 -220 -28 -220 -20 -208" fill="none" stroke="#4f8a3a" stroke-width="5"/>
-    <circle cx="-46" cy="-200" r="2.4" fill="${BEAST_INK}" stroke="none"/><path d="M-50 -188 Q-44 -184 -38 -188" fill="none" stroke-width="2.5"/>`, `centaur ${o.cls || ''}`);
+    <path d="M118 -124 C150 -128 162 -96 156 -52 C152 -34 146 -26 140 -22 C142 -44 140 -64 132 -76 C134 -58 130 -44 122 -36 C124 -64 122 -92 112 -110 Z" fill="${hair}"/><path d="M134 -112 C146 -94 148 -70 144 -46" fill="none" stroke="#6b4a2a" stroke-width="2"/>
+    ${fore(-26, shade)}${hind(76, shade)}
+    <path d="M-50 -132 C-20 -126 30 -124 80 -132 C112 -140 132 -124 128 -100 C126 -84 116 -74 102 -72 C80 -66 40 -64 4 -68 C-28 -68 -54 -76 -64 -98 C-68 -116 -62 -130 -50 -132 Z" fill="${coat}"/>
+    <path d="M86 -124 C110 -126 120 -108 112 -86 C106 -74 92 -74 84 -82 C78 -98 78 -114 86 -124 Z" fill="${lite}" stroke="none" fill-opacity=".45"/><path d="M84 -82 C92 -96 94 -110 88 -122" fill="none" stroke="${shade}" stroke-width="2.5"/>
+    <path d="M-58 -104 C-54 -88 -44 -80 -30 -76 M-6 -72 C14 -70 40 -70 62 -72" fill="none" stroke="${shade}" stroke-width="2.5"/>
+    ${fore(-44, coat)}${hind(96, coat)}
+    <path d="M-68 -128 C-74 -150 -80 -180 -78 -200 C-66 -210 -24 -210 -12 -200 C-12 -180 -18 -150 -24 -128 C-36 -122 -56 -122 -68 -128 Z" fill="${skin}"/>
+    <path d="M-70 -128 C-60 -134 -32 -134 -22 -128 C-28 -120 -62 -120 -70 -128 Z" fill="${coat}"/><path d="M-66 -130 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6 l4 -6 l4 6" fill="none" stroke="${shade}" stroke-width="2"/>
+    <path d="M-62 -186 C-56 -180 -50 -180 -46 -186 M-44 -186 C-40 -180 -34 -180 -28 -186 M-46 -162 V-138 M-58 -150 H-34" fill="none" stroke="#c98a6c" stroke-width="2"/>
+    <path d="M-76 -202 C-66 -206 -60 -204 -56 -198 L-26 -136 C-30 -128 -40 -128 -44 -134 L-74 -186 Z" fill="#e0b050"/>${[[-68, -194], [-60, -180], [-52, -166], [-44, -152], [-36, -140], [-62, -192], [-50, -174]].map(([a, b], k) => `<circle cx="${a + (k > 4 ? 8 : 0)}" cy="${b}" r="2.6" fill="#5b3922" stroke="none"/>`).join('')}<path d="M-72 -200 l-6 -6 M-66 -204 l-2 -8" stroke-width="3"/>
+    <path d="M-52 -204 V-216 H-38 V-204 Z" fill="${skin}"/>
+    <g transform="translate(-45 -236)">
+      <ellipse cx="-21" cy="2" rx="4.5" ry="6.5" fill="${skin}"/><ellipse cx="21" cy="2" rx="4.5" ry="6.5" fill="${skin}"/>
+      <path d="M-20 0 C-24 -28 24 -28 20 0 C20 14 12 24 0 24 C-12 24 -20 14 -20 0 Z" fill="${skin}"/>
+      <path d="M-22 -2 C-26 -32 26 -32 22 -2 C18 -12 10 -16 0 -15 C-10 -16 -18 -12 -22 -2 Z" fill="${hair}"/>${[[-20, -6], [-14, -18], [0, -23], [14, -18], [20, -6]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="${hair}"/>`).join('')}
+      <path d="M-20 4 C-22 28 -10 38 0 40 C10 38 22 28 20 4 C14 14 8 12 0 13 C-8 12 -14 14 -20 4 Z" fill="${hair}"/><path d="M-6 26 l-2 7 M2 28 v7 M8 25 l3 6" stroke="#6b4a2a" stroke-width="2"/>
+      <path d="M-10 12 C-6 6 6 6 10 12 C6 16 -6 16 -10 12 Z" fill="${hair}"/>
+      <path d="M-3 -2 C-6 4 -5 8 -2 9 L3 9 C5 8 6 4 3 -2" fill="none" stroke="#c98a6c" stroke-width="2"/>
+      <circle cx="-8" cy="-2" r="2.6" fill="${BEAST_INK}" stroke="none"/><circle cx="8" cy="-2" r="2.6" fill="${BEAST_INK}" stroke="none"/><path d="M-13 -9 Q-8 -12 -3 -9 M3 -9 Q8 -12 13 -9" fill="none" stroke-width="2.5"/>
+      <circle cx="-13" cy="6" r="3.5" fill="#e07a7a" stroke="none"/><circle cx="13" cy="6" r="3.5" fill="#e07a7a" stroke="none"/>
+      <path d="M-6 18 Q0 23 6 18" fill="none" stroke="#7a1a1a" stroke-width="2.5"/>
+      <path d="M-22 -12 C-10 -24 10 -24 22 -12" fill="none" stroke="#4f8a3a" stroke-width="4"/>${[[-20, -12, -70], [-13, -19, -40], [-4, -22, -12], [5, -22, 12], [14, -19, 40], [20, -12, 70]].map(([a, b, q]) => `<path transform="translate(${a} ${b}) rotate(${q})" d="M0 0 C-3 -6 -1 -12 0 -14 C2 -11 3 -6 0 0 Z" fill="#5f9a45" stroke-width="1.8"/>`).join('')}
+    </g>
+    ${elimb(`M-72 -196 L${o.armUp ? '-96 -226' : '-88 -166'} L${handF.join(' ')}`, 11, skin)}<circle cx="${handF[0]}" cy="${handF[1]}" r="7" fill="${skin}"/>
+    ${elimb(`M-18 -196 L${o.cup ? '4 -214' : '-2 -166'} L${cupHand.join(' ')}`, 11, skin)}<circle cx="${cupHand[0]}" cy="${cupHand[1]}" r="7" fill="${skin}"/>
+    ${o.cup ? `<g transform="translate(${cupHand[0]} ${cupHand[1] - 9})">${kylixCup}</g>` : ''}`, `centaur ${o.cls || ''}`);
 }
 // Pan: big, shaggy and wild (Katie, 2026-11-28): goat legs thick with fur, curling horns, a wild mane and a long ragged beard,
 // playing his pipes. Feet at (0, 0), about 215 tall before scaling.
 function panSvg(x, s = 1) {
-  const fur = '#6b4a2a', furLt = '#8a6238', skin = '#d99a74', hair = '#4a3020';
-  // a ragged fringe of fur along a leg: zigzags out from the line between two points
-  const tufts = (x0, y0, x1, y1, n, side) => { let d = `M${x0} ${y0}`; for (let k = 1; k <= n; k++) { const t = k / n, px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t, mid = (k - .5) / n; d += ` L${(x0 + (x1 - x0) * mid + side * 12).toFixed(1)} ${(y0 + (y1 - y0) * mid + 3).toFixed(1)} L${px.toFixed(1)} ${py.toFixed(1)}`; } return `<path d="${d}" fill="${fur}"/>`; };
-  return eg(x, EGROUND, s, `
-    ${elimb('M-12 -86 L-24 -50 L-10 -26 L-16 -4', 15, fur)}${elimb('M12 -86 L4 -50 L18 -26 L12 -4', 15, fur)}
-    ${tufts(-34, -90, -26, -40, 5, -1)}${tufts(22, -90, 16, -40, 5, 1)}${tufts(-24, -48, -14, -14, 3, -1)}${tufts(16, -48, 24, -14, 3, 1)}
-    <path d="M-26 -6 L-6 -6 L-8 2 L-26 2 Z M4 -6 L24 -6 L22 2 L4 2 Z" fill="#2a1a10"/>
-    <path d="M-36 -78 L-30 -98 L-20 -84 L-12 -100 L-2 -84 L8 -100 L16 -84 L26 -98 L34 -78 C20 -70 -22 -70 -36 -78 Z" fill="${fur}"/>
-    <path d="M-20 -96 L16 -96 L18 -150 L-18 -150 Z" fill="${skin}"/>
-    <path d="M-10 -140 l4 8 l4 -8 l4 8 l4 -8 M-12 -124 l4 8 l4 -8 l4 8 l4 -8 l4 8" fill="none" stroke="${hair}" stroke-width="2.5"/>
-    ${elimb('M-16 -142 L-34 -152', 10, skin)}${elimb('M16 -142 L-24 -160', 10, skin)}
-    <path d="M-22 -184 L-40 -196 L-30 -178 L-50 -180 L-34 -166 L-52 -156 L-32 -152 L-44 -136 L-24 -144 L-18 -130 L-8 -150 Z" fill="${hair}"/>
-    <path d="M22 -184 L40 -198 L32 -178 L52 -182 L36 -166 L54 -158 L34 -152 L46 -136 L26 -144 L20 -130 L10 -150 Z" fill="${hair}"/>
-    <path d="M-14 -192 C-30 -222 -52 -222 -50 -200 C-48 -188 -36 -190 -38 -200 M14 -192 C30 -222 52 -222 50 -200 C48 -188 36 -190 38 -200" fill="none" stroke="#e8dcc0" stroke-width="7"/>
-    <path d="M-14 -192 C-30 -222 -52 -222 -50 -200 C-48 -188 -36 -190 -38 -200 M14 -192 C30 -222 52 -222 50 -200 C48 -188 36 -190 38 -200" fill="none" stroke="${BEAST_INK}" stroke-width="2" opacity=".5"/>
-    <circle cx="0" cy="-174" r="21" fill="${skin}"/>
-    <path d="M-22 -180 L-26 -196 L-14 -188 L-10 -204 L-2 -190 L6 -206 L10 -190 L20 -200 L20 -184 L28 -186 L22 -174 C14 -190 -14 -192 -22 -180 Z" fill="${hair}"/>
-    <path d="M-17 -166 C-20 -144 -14 -126 -10 -112 L-6 -122 L-2 -108 L2 -120 L6 -106 L10 -120 L14 -112 C18 -128 20 -146 17 -166 C8 -158 -8 -158 -17 -166 Z" fill="${hair}"/>
-    <path d="M-12 -184 L-3 -180 M14 -184 L5 -180" stroke-width="3.5"/>
-    <path d="M-9 -177 Q-5 -173 -1 -177 M5 -177 Q9 -173 13 -177" fill="none" stroke-width="2.5"/>
-    <g class="pipes" transform="translate(-54 -172)">${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${k * 7}" y="0" width="7" height="${36 - k * 4}" fill="#c9a14a"/>`).join('')}<path d="M0 10 H42" stroke-width="2"/></g>`, 'pan');
+  // Pan as Athenian vase painters drew him in the 400s BC (the Pan Painter's krater in Boston; Pan on the Oxford and Berlin
+  // pots): a goat's head with big ridged horns, slanted goat eyes and a goat beard, a strong man's chest and arms, and
+  // shaggy goat legs on cloven hooves. Katie, 2026-12-17: "more in line with Greek vase art, ... virile and a little scary".
+  const fur = '#5e3f24', furLt = '#7d5733', skin = '#c4835a', horn = '#d9c9a2', dark = '#2e1d10';
+  const tufts = (x0, y0, x1, y1, n, side) => { let d = `M${x0} ${y0}`; for (let k = 1; k <= n; k++) { const t = k / n, px = x0 + (x1 - x0) * t, py = y0 + (y1 - y0) * t, mid = (k - .5) / n; d += ` L${(x0 + (x1 - x0) * mid + side * 13).toFixed(1)} ${(y0 + (y1 - y0) * mid + 4).toFixed(1)} L${px.toFixed(1)} ${py.toFixed(1)}`; } return `<path d="${d}" fill="${fur}"/>`; };
+  const hornP = side => `M${side * 9} -212 C${side * 14} -246 ${side * 46} -262 ${side * 64} -240 C${side * 74} -226 ${side * 66} -208 ${side * 54} -212 C${side * 60} -226 ${side * 50} -238 ${side * 38} -232 C${side * 28} -226 ${side * 22} -214 ${side * 20} -204 Z`;
+  // the ending slides and hops .pan with CSS transforms, which would wipe out a transform attribute on the same <g>: so wrap it
+  return `<g class="pan">${eg(x, EGROUND, s, `
+    <path d="M-30 -96 C-52 -104 -56 -86 -48 -76 L-34 -84 Z" fill="${fur}"/>
+    ${elimb('M-14 -90 L-28 -52 L-10 -28 L-18 -4', 18, fur)}${elimb('M14 -90 L8 -52 L22 -28 L14 -4', 18, fur)}
+    ${tufts(-38, -92, -30, -40, 6, -1)}${tufts(26, -92, 20, -40, 6, 1)}${tufts(-26, -46, -16, -12, 3, -1)}${tufts(18, -46, 28, -12, 3, 1)}
+    <path d="M-30 -6 L-20 -8 L-18 2 L-30 2 Z M-16 -8 L-6 -6 L-8 2 L-17 2 Z M6 -6 L16 -8 L16 2 L6 2 Z M20 -8 L30 -6 L28 2 L19 2 Z" fill="${dark}"/>
+    <path d="M-40 -76 L-34 -100 L-24 -84 L-14 -102 L-4 -86 L6 -102 L16 -86 L26 -100 L38 -76 C22 -66 -24 -66 -40 -76 Z" fill="${fur}"/>
+    <path d="M-34 -150 C-40 -130 -28 -104 -22 -94 L22 -94 C28 -104 40 -130 34 -150 C20 -160 -20 -160 -34 -150 Z" fill="${skin}"/>
+    <path d="M-24 -136 Q-12 -126 -2 -134 M24 -136 Q12 -126 2 -134 M0 -126 V-100 M-9 -116 h18 M-8 -106 h16" fill="none" stroke-width="1.6" opacity=".55"/>
+    <path d="M-22 -146 C-16 -142 -10 -144 -6 -140 M22 -146 C16 -142 10 -144 6 -140" fill="none" stroke="${fur}" stroke-width="3"/>
+    ${elimb('M-32 -148 L-54 -118 L-30 -160', 13, skin)}${elimb('M32 -148 L54 -118 L26 -160', 13, skin)}
+    <path d="${hornP(-1)}" fill="${horn}"/><path d="${hornP(1)}" fill="${horn}"/>
+    <path d="M-30 -246 l8 6 M-44 -252 l4 9 M-56 -246 l-1 10 M30 -246 l-8 6 M44 -252 l-4 9 M56 -246 l1 10" stroke-width="2" opacity=".6"/>
+    <path d="M-20 -200 C-34 -206 -44 -198 -48 -190 C-40 -186 -28 -188 -20 -192 Z M20 -200 C34 -206 44 -198 48 -190 C40 -186 28 -188 20 -192 Z" fill="${furLt}"/>
+    <path d="M-10 -168 C-12 -150 -8 -128 0 -116 C8 -128 12 -150 10 -168 Z" fill="${dark}"/>
+    <path d="M-22 -204 C-24 -222 24 -222 22 -204 C20 -190 14 -176 12 -166 C8 -156 -8 -156 -12 -166 C-14 -176 -20 -190 -22 -204 Z" fill="${fur}"/>
+    <path d="M-16 -214 L-10 -206 L-4 -216 L2 -206 L8 -216 L14 -206" fill="none" stroke="${dark}" stroke-width="3"/>
+    <ellipse cx="0" cy="-166" rx="11" ry="8" fill="${furLt}"/><path d="M-5 -168 l2 3 M5 -168 l-2 3" stroke-width="2"/>
+    <ellipse cx="-11" cy="-193" rx="6.5" ry="4.5" fill="#f2c230"/><ellipse cx="11" cy="-193" rx="6.5" ry="4.5" fill="#f2c230"/>
+    <path d="M-15 -193 h8 M7 -193 h8" stroke-width="2.6"/>
+    <path d="M-20 -202 L-5 -196 M20 -202 L5 -196" stroke-width="3.5"/>
+    <g class="pipes" transform="translate(-22 -160)">${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${k * 7.4}" y="0" width="7.4" height="${34 - k * 4}" fill="#c9a14a"/>`).join('')}<path d="M0 9 H44" stroke-width="2"/></g>
+    <circle cx="-30" cy="-160" r="7.5" fill="${skin}"/><circle cx="26" cy="-160" r="7.5" fill="${skin}"/><path d="M-34 -164 h8 M22 -164 h8" stroke-width="1.5"/>`)}</g>`;
 }
 const musicNotes = (x, y) => `<g class="notes-float">${['♪', '♫', '♪', '♬'].map((n, k) => `<text x="${x + k * 34}" y="${y - (k % 2) * 30}" style="animation-delay:${k * .45}s">${n}</text>`).join('')}</g>`;
 // Amalthea, the goat who nursed baby Zeus: a big, kind white goat with one horn, in a party hat.
 function amaltheaSvg(x, s = 1) {
-  return eg(x, EGROUND, s, `
+  return `<g class="amalthea">${eg(x, EGROUND, s, `
     ${elimb('M-50 -60 L-52 -4', 12, '#f3ecd9')}${elimb('M40 -60 L42 -4', 12, '#f3ecd9')}${elimb('M-30 -60 L-34 -4', 12, '#f3ecd9')}${elimb('M58 -60 L60 -4', 12, '#f3ecd9')}
     <path d="M-60 -2 h14 v6 h-14 Z M-42 -2 h14 v6 h-14 Z M34 -2 h14 v6 h-14 Z M52 -2 h14 v6 h-14 Z" fill="#2a1a10"/>
     <path d="M-70 -100 C-74 -140 80 -144 84 -100 C86 -70 70 -56 40 -56 L-40 -56 C-64 -58 -70 -76 -70 -100 Z" fill="#fbf8f0"/>
@@ -90,7 +136,7 @@ function amaltheaSvg(x, s = 1) {
     <circle cx="-108" cy="-130" r="5" fill="#fff"/><circle cx="-109" cy="-130" r="2.6" fill="${BEAST_INK}" stroke="none"/>
     <path d="M-122 -114 Q-116 -110 -110 -114" fill="none" stroke-width="2.5"/>
     <path d="M-100 -150 L-96 -186 L-82 -152 Z" fill="#e0517a"/><circle cx="-96" cy="-188" r="5" fill="#fff"/>
-    <g class="horn"><path d="M-82 -146 C-70 -176 -48 -190 -30 -186 C-48 -176 -62 -160 -70 -142 Z" fill="#e9c25a"/><path d="M-60 -170 l6 6 M-48 -178 l4 7" stroke-width="2"/></g>`, 'amalthea');
+    <g class="horn"><path d="M-82 -146 C-70 -176 -48 -190 -30 -186 C-48 -176 -62 -160 -70 -142 Z" fill="#e9c25a"/><path d="M-60 -170 l6 6 M-48 -178 l4 7" stroke-width="2"/></g>`)}</g>`;
 }
 // food pouring out of the horn of plenty
 function cornucopiaFood() {
@@ -321,7 +367,7 @@ const ENDINGS = {
   pan: {
     ms: 9200, theseus: true, standard: true,
     // Pan stands as tall as the Note Beast; Theseus lays his sword down on the grass before he dances
-    scene: () => `${theseusTag}${etag(900, 384, 'Pan')}${panSvg(840, 1.62)}${musicNotes(640, 90)}
+    scene: () => `${theseusTag}${etag(945, 384, 'Pan')}${panSvg(840, 1.45)}${musicNotes(640, 90)}
       <g class="laid-sword" transform="translate(575 386)" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0 L96 -4 L104 0 L96 4 Z" fill="#d9dde2"/><rect x="-8" y="-10" width="8" height="20" rx="2" fill="#c9a14a"/><rect x="-30" y="-4" width="22" height="8" rx="3" fill="#8a5a2b"/></g>
       <g class="dancer unarmed">${nest(theseusSvg(), 470, 150, 240)}</g>`,
     play(at) {
@@ -334,7 +380,7 @@ const ENDINGS = {
       at(4600, () => { el('bush')?.classList.add('gone'); sc.classList.add('dance'); beastSays('Theseus is dancing too!'); });
       at(7000, () => { beastSays('Everybody dance!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="690 0 300 400">${panSvg(840, 1.75)}</svg>`,
+    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="690 0 300 400">${panSvg(840, 1.45)}</svg>`,
   },
   amalthea: {
     ms: 9400, theseus: true, standard: true,
@@ -446,6 +492,26 @@ function playEnding(key) {
   if (box) { box.className = `ending ending-${key}`; box.innerHTML = e.scene ? `<svg viewBox="${e.vb || '0 0 1000 400'}" preserveAspectRatio="xMidYMax meet">${e.scene()}</svg>` : ''; }
   // ownBeast: he's drawn in the picture, so he can move with the others, and the usual one steps out of the way
   if (e.hideBeast || e.ownBeast) document.getElementById('runner')?.classList.add('gone');
-  const g = game, at = (ms, fn) => setTimeout(() => { if (game === g && game.phase === 'celebrate') fn(); }, ms);
-  e.play?.(at);
+  // The steps run in order, and a step never comes until the line before it has had time to be read (sayLeft, challenge.js);
+  // every wait pushes the rest of the ending, and its end, back by the same amount.
+  const g = game, live = () => game === g && game.phase === 'celebrate', evs = [];
+  e.play?.((ms, fn) => evs.push([ms, fn]));
+  evs.sort((a, b) => a[0] - b[0]);
+  g.endExtra = 0;
+  let k = 0, prev = 0;
+  const next = () => {
+    if (!live() || k >= evs.length) return;
+    const [t, fn] = evs[k++], gap = t - prev; prev = t;
+    setTimeout(() => {
+      if (!live()) return;
+      const wait = Math.max(0, sayLeft());
+      setTimeout(() => {
+        if (!live()) return;
+        g.endExtra += wait; fn();
+        if (k >= evs.length) g.endExtra += Math.max(0, sayLeft() - ((e.ms || PHASE_MS.celebrate) - t));
+        next();
+      }, wait);
+    }, gap);
+  };
+  next();
 }

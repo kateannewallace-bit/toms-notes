@@ -257,7 +257,7 @@ const LEVELS = {
   measure: [
     { name: 'Bars', items: [{ wid: 'bar:what', fact: 'bar' }, { wid: 'bar:top', fact: 'top' }],
       lesson: 'Bar lines divide the music into bars. The top number of the time signature tells how many beats fill each bar.',
-      show: { time: [4, 4], bar: ['q', 'q', 'h', '|', 'h', 'h'] } },
+      show: { time: [4, 4], bar: ['q', 'q', 'h', '|', 'h', 'h'], arrows: true } },
     { name: 'Fill the 4/4 bar', items: [{ wid: 'fill:4', fill: 4 }],
       lesson: 'In 4/4 every bar has 4 beats. Count the beats that are there, and the missing note is whatever is left.',
       show: { time: [4, 4], bar: ['q', 'q', 'h'] } },

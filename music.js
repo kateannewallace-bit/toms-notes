@@ -130,6 +130,16 @@ function drawRest(d, x, S, Y, c, cls = '') {
 // staff({ clef, items, S, width, time, lo, hi, live, walk, extra })
 // items: { p, d, cls, acc } a note · { skip: 1 } an empty column · { r: 'q' } a rest · { bar: 1 } a bar line · { gap: 'q' } a dashed box for a missing note
 // Items spread out across the width by length. lo/hi force room for that range of steps.
+// An engraved time signature (Bravura figures), centered on cx: the top number fills the top half of the staff, the bottom number the bottom half.
+function timeSig(t, cx, yTop, S) {
+  const k = S / 250, row = (n, y) => {
+    const ch = String(n).split(''), w = ch.reduce((t, c) => t + GLYPHS['ts' + c].w, 0) * k;
+    let x = cx - w / 2, out = '';
+    for (const c of ch) { out += glyph('ts' + c, x, y, S, 'timesig'); x += GLYPHS['ts' + c].w * k; }
+    return out;
+  };
+  return row(t[0], yTop + S) + row(t[1], yTop + S * 3);
+}
 function staffSvg(o) {
   const c = o.clef || 't', S = o.S || 14, top = topOf(c), bottom = CLEF[c].bottom;
   const notes = (o.items || []).filter(i => i.p);
@@ -137,16 +147,15 @@ function staffSvg(o) {
   // tight: only as much room as the clef and the notes need, for a staff that should fill its space (the Challenge sign)
   const maxS = o.tight ? Math.max(top + 2, ...steps) : Math.max(top + (c === 't' ? 3 : 0), ...steps), minS = o.tight ? Math.min(bottom - (c === 't' ? 3 : 1), ...steps) : Math.min(bottom - (c === 't' ? 4 : 0), ...steps);
   const pad = o.tight ? S * 1.1 : S * 2.2;
-  const yTop = (maxS - top) / 2 * S + pad, staffH = S * 4, h = yTop + staffH + (bottom - minS) / 2 * S + pad;
+  const yTop = (maxS - top) / 2 * S + pad + (o.barArrows ? S * 1.6 : 0), staffH = S * 4, h = yTop + staffH + (bottom - minS) / 2 * S + pad;
   const Y = s => yTop + (top - s) * S / 2;
   const w = o.width || 300;
   const clefW = o.noClef ? S : S * 3.4;
-  const timeW = o.time ? S * 2.4 : 0;
+  const timeW = o.time ? S * 3 : 0;
   let out = '';
-  for (let i = 0; i < 5; i++) out += `<line class="st-line" x1="4" x2="${w - 4}" y1="${yTop + i * S}" y2="${yTop + i * S}"/>`;
   if (!o.noClef) out += c === 't' ? glyph('treble', 8, Y(bottom), S, 'clef') : c === 'b' ? glyph('bass', 8, Y(bottom) - S * BASS_CLEF_RAISE, S, 'clef')
     : glyph('cclef', 8, Y(c === 'n' ? bottom + 2 : bottom), S, 'clef');  // the C clef's middle sits on Middle C's line
-  if (o.time) out += `<text class="timesig" x="${clefW + S}" y="${yTop + S * 1.86}" font-size="${S * 2.3}">${o.time[0]}</text><text class="timesig" x="${clefW + S}" y="${yTop + S * 3.86}" font-size="${S * 2.3}">${o.time[1]}</text>`;
+  if (o.time) out += timeSig(o.time, clefW + S * (o.noClef ? 1.5 : 1.35), yTop, S);
   const items = o.items || [], x0 = clefW + timeW + S * 1.2 + (o.lead || 0), room = w - x0 - S * 1.4;  // lead: room for a key signature
   const weight = i => i.bar ? .35 : Math.max(.85, Math.sqrt(BEATS[i.d || i.r || i.gap || 'q'] || 1));
   const total = items.reduce((t, i) => t + weight(i), 0) || 1;
@@ -164,6 +173,10 @@ function staffSvg(o) {
     i = j;
   }
   const pairs = { has: i => inGroup.has(i) };
+  // The staff stops at a closing bar line, so no stub of empty staff is left after the last bar (Katie, 2026-12-17: it confuses little kids)
+  const last = items.at(-1), staffEnd = last?.bar ? placed.at(-1) + (last.bar === 'end' ? 3 : 0) : w - 4;
+  let lines = ''; for (let i = 0; i < 5; i++) lines += `<line class="st-line" x1="4" x2="${staffEnd}" y1="${yTop + i * S}" y2="${yTop + i * S}"/>`;
+  out = lines + out;
   items.forEach((it, i) => {
     const at = placed[i];
     if (it.skip) return;  // an empty column, so notes line up across the two staves of a grand staff
@@ -194,6 +207,12 @@ function staffSvg(o) {
     if (hide) out += `<text class="walk q" x="${tx + S * 1.5}" y="${Y(steps[steps.length - 1]) + S * .42}" font-size="${S * 1.2}">?</text>`;
     else out += `<text class="walk final" x="${tx + S * 1.5}" y="${Y(steps[steps.length - 1]) + S * .42}" font-size="${S * 1.2}">${letterOf(steps[steps.length - 1])}</text>`;
   }
+  // barArrows: a colored arrow above every bar line, labeled, for the questions that first teach what a bar line is
+  if (o.barArrows) items.forEach((it, i) => {
+    if (!it.bar) return;
+    const bx = placed[i] - (it.bar === 'end' ? 5 : 0), y1 = yTop - S * .35, y0 = y1 - S * 2.2, hw = S * .55;
+    out += `<g class="bar-arrow"><text x="${Math.min(bx, w - S * 3)}" y="${y0 - S * .45}" font-size="${S * 1.15}">bar line</text><line x1="${bx}" x2="${bx}" y1="${y0}" y2="${y1 - S * .7}"/><path d="M${bx - hw} ${y1 - S * .8}L${bx + hw} ${y1 - S * .8}L${bx} ${y1}Z"/></g>`;
+  });
   if (o.extra) out += o.extra({ Y, S, x: placed, w, yTop, staffH });
   // touch questions: invisible zones over each line and space (numbered from the bottom) and the clef, to be tapped as the answer
   if (o.touch) {

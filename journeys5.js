@@ -148,7 +148,7 @@ JOURNEYS.marathon = {
       ${hoplite(560, 252, .82)}${hoplite(650, 252, .82, { tunic: '#3f6fa8', hair: '#8a5a2b', arms: ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -146 L40 -178'] })}${hoplite(750, 252, .82, { crest: '#1d1712', hair: '#5b2a14' })}${t(650, 'Athenian soldiers')}
       ${olive(900, at(900), 1.2)}${olive(1010, at(1010), 1)}${sheep(960, at(960), 1)}
       ${[1100, 1240, 1400, 1700, 1860, 2040].map((x, k) => pine(x, at(x), 110 + (k % 2) * 20)).join('')}${rock(1300, at(1300), 1.6)}${rock(1760, at(1760), 1.3, '#a0978a')}
-      ${rock(1640, at(1640, 2), 2.6, '#a99f8f')}<g transform="translate(0 ${at(1640, -62) - EGROUND})">${panSvg(1640, .9)}</g>${t(1640, 'Pan', 30)}
+      ${rock(1640, at(1640, 2), 2.6, '#a99f8f')}<g transform="translate(0 ${at(1640, -62) - EGROUND})">${panSvg(1640, .64)}</g>${t(1640, 'Pan', 30)}
       ${spring(2000, at(2000))}${t(2000, 'A spring')}
       ${olive(2300, at(2300), 1.1)}${olive(2520, at(2520), 1.6)}${athOwl(2530, at(2530, -64), 1.3)}${tag(2530, at(2530, -116), 'An owl')}${olive(2680, at(2680), 1.1)}
       ${cityWall(PH_WALLS, 252, 260, 120)}${tower(PH_WALLS - 30, 252, 50, 160)}${tower(PH_WALLS + 250, 252, 50, 160)}${t(PH_WALLS + 130, 'The walls of Athens', 40)}

@@ -86,7 +86,7 @@ function scoreLineSvg(sc, from, to, first, o) {
   (sc.key || []).forEach(L => { out += glyph('flat', x, Y(keyPos[L]) + S * .53, S, 'clef'); x += S * 1.05; });
   x += S * .6;
   if (first) {
-    out += `<text class="timesig" x="${x + S}" y="${yTop + S * 1.86}" font-size="${S * 2.3}">${sc.time[0]}</text><text class="timesig" x="${x + S}" y="${yTop + S * 3.86}" font-size="${S * 2.3}">${sc.time[1]}</text>`;
+    out += timeSig(sc.time, x + S * 1.3, yTop, S);
     x += S * 2.6;
   }
   out += `<text class="bar-num" x="${S * 3.4}" y="${yTop - S * 1.6}" font-size="${S * 1.15}">${from + 1}</text>`;

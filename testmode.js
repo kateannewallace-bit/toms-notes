@@ -56,6 +56,7 @@ function testPanel() {
     <div class="row-btns"><button class="ghost" data-act="test-unlock">Unlock every level</button><span class="note">${testMode.unlocked ? 'Every level is open.' : ''}</span></div>
     <h3>Run through everything <small>${n} of ${TEST_MODULES.length} checked</small></h3><ul class="test-list">${TEST_MODULES.map(([id, name]) => tick(id, name)).join('')}</ul>
     <h3>Labors</h3><div class="row-btns"><select id="test-labor" class="pick"><option value="">Next Labor: the usual pick</option>${labors}</select><button class="start" data-act="test-labor-go">Play this Labor</button></div>
+    <h3>Stepping Stones: stories of the Hellespont</h3><div class="row-btns"><select id="test-hs" class="pick"><option value="xerxes">Xerxes’ bridge of boats</option><option value="helle">Helle and the golden ram</option><option value="hero">Hero and Leander</option></select><button class="start" data-act="test-hs-go">Play it from the first stone</button></div>
     <h3>Watch an ending</h3>
     <div class="row-btns"><select id="test-end" class="pick">${ends}</select><button class="ghost" data-act="test-end-go">Note Beast Challenge ending</button></div>
     <div class="row-btns"><select id="test-ivend" class="pick">${ivEnds}</select><button class="ghost" data-act="test-ivend-go">Interval game ending</button></div>
@@ -88,6 +89,7 @@ window.addEventListener('DOMContentLoaded', () => Object.assign(ACTIONS, {
   },
   'test-go'(d) { testMode.done[d.go + (d.v ? ':' + d.v : '')] = true; if (d.go === 'song') { screen = 'home'; render(); document.querySelector('.songs')?.scrollIntoView({ block: 'center' }); return; } ACTIONS[d.go]?.(d); },
   'test-labor-go'() { testMode.journey = document.getElementById('test-labor')?.value || ''; testMode.done.walk = true; ACTIONS.walk(); },
+  'test-hs-go'() { testMode.cameo = document.getElementById('test-hs').value; testMode.done['iv-open:stones'] = true; audioReady(); openIv('stones'); startStones(0); testMode.cameo = ''; },
   'test-end-go'() { testChallengeEnding(document.getElementById('test-end').value); },
   'test-ivend-go'() { testIvEnding(document.getElementById('test-ivend').value); },
   'se-done': (orig => function () { if (iv?.testPreview) { seStop(); hush(); iv = null; ACTIONS.parent(); return; } return orig.call(this); })(ACTIONS['se-done']),
