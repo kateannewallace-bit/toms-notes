@@ -1414,3 +1414,10 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .arrived .voyage .arrival .cb-carry { animation: cb-carry 5s 3.8s ease-in-out forwards; } @keyframes cb-carry { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 1; translate: 230px 0; } }
 .walk-done .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .walk-done .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 230px 0; }
 @media (prefers-reduced-motion: reduce) { .voyage .sp-snow circle, .voyage .sp-lamb, .voyage .bull-fire { animation: none; } .arrived .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .arrived .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 230px 0; } }
+
+/* bar blocks: pale bricks of color, one per bar, to count (Katie, 2026-12-20) */
+.bar-block { stroke: none; }
+.bar-block.bb0 { fill: #8fc3ff; fill-opacity: .28; }
+.bar-block.bb1 { fill: #ffd36b; fill-opacity: .34; }
+.bar-block.bb2 { fill: #8fe0a0; fill-opacity: .30; }
+.bar-block.bb3 { fill: #ffa3c4; fill-opacity: .28; }

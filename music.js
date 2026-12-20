@@ -176,7 +176,19 @@ function staffSvg(o) {
   // The staff stops at a closing bar line, so no stub of empty staff is left after the last bar (Katie, 2026-12-17: it confuses little kids)
   const last = items.at(-1), staffEnd = last?.bar ? placed.at(-1) + (last.bar === 'end' ? 3 : 0) : w - 4;
   let lines = ''; for (let i = 0; i < 5; i++) lines += `<line class="st-line" x1="4" x2="${staffEnd}" y1="${yTop + i * S}" y2="${yTop + i * S}"/>`;
-  out = lines + out;
+  // barBlocks: a pale block of color over each bar, with white between, so a beginner can count bars like bricks (Katie, 2026-12-20)
+  let blocks = '';
+  if (o.barBlocks) {
+    const gapW = S * .45, padY = S * .7;
+    let from = x0 - S * .6, n = 0;
+    items.forEach((it, i) => {
+      if (!it.bar) return;
+      const to = placed[i] - (it.bar === 'end' ? 5 : 0);
+      blocks += `<rect class="bar-block bb${n % 4}" x="${from + gapW}" y="${yTop - padY}" width="${Math.max(4, to - from - gapW * 2)}" height="${staffH + padY * 2}" rx="${S * .5}"/>`;
+      from = to; n++;
+    });
+  }
+  out = blocks + lines + out;
   items.forEach((it, i) => {
     const at = placed[i];
     if (it.skip) return;  // an empty column, so notes line up across the two staves of a grand staff

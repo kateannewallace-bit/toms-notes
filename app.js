@@ -472,7 +472,7 @@ const micProblem = () => !listenMode() || mic.status === 'on' ? '' : `<p class="
 /* ---------- making problems ---------- */
 // Every problem: { mode, prompt, choices[{ t | vis, ok }], layout, ... }. There is always exactly one defensible answer.
 const LETTER_CHOICES = () => 'ABCDEFG'.split('');
-const smallRhythm = (list, o = {}) => staffSvg({ clef: 't', S: o.S || 11, width: o.width || 240, time: o.time, barArrows: o.barArrows, items: list.map(x => x === '|' ? { bar: 1 } : x[0] === 'r' ? { r: x.slice(1) } : x === 'gap' ? { gap: 'q' } : { p: 'G4', d: x }), noClef: !o.clef, lo: stepOf('E4'), hi: stepOf('F5'), cl: 'rh' });
+const smallRhythm = (list, o = {}) => staffSvg({ clef: 't', S: o.S || 11, width: o.width || 240, time: o.time, barArrows: o.barArrows, barBlocks: o.barBlocks, items: list.map(x => x === '|' ? { bar: 1 } : x[0] === 'r' ? { r: x.slice(1) } : x === 'gap' ? { gap: 'q' } : { p: 'G4', d: x }), noClef: !o.clef, lo: stepOf('E4'), hi: stepOf('F5'), cl: 'rh' });
 const RHYTHM_AT = lv => lv >= 10 ? ['q', 'h', 'w', 'e', 's', 'h.', 'q.'] : lv >= 4 ? ['q', 'h', 'w', 'e', 'h.', 'q.'] : lv >= 2 ? ['q', 'h', 'w', 'e'] : ['q', 'h', 'w'];
 const beatsOf = d => BEATS[d[0] === 'r' ? d.slice(1) : d];
 const barBeats = bar => bar.reduce((t, d) => t + beatsOf(d), 0);
@@ -934,7 +934,7 @@ function measureProblem(p, it) {
     const bars = 2 + Math.floor(rng() * 3), bank = [['q', 'q', 'h'], ['h', 'h'], ['q', 'q', 'q', 'q'], ['w'], ['h', 'q', 'q']];
     const list = [];
     for (let i = 0; i < bars; i++) { list.push(...pick(bank)); list.push('|'); }
-    p.vis = smallRhythm(list, { width: 340, S: 10, time: [4, 4], barArrows: true });
+    p.vis = smallRhythm(list, { width: 340, S: 10, time: [4, 4], barArrows: true, barBlocks: true });
     p.prompt = 'How many bars are here? Bar lines separate them.';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 5].map(x => ({ t: String(x), ok: x === bars }));
