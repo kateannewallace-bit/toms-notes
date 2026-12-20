@@ -31,6 +31,28 @@ function brute(x, y, o = {}) {
     <circle cx="-7" cy="-155" r="2.6" fill="#fff" stroke-width="1.2"/><circle cx="7" cy="-155" r="2.6" fill="#fff" stroke-width="1.2"/><circle cx="-7.5" cy="-155" r="1.5" fill="${BEAST_INK}" stroke="none"/><circle cx="6.5" cy="-155" r="1.5" fill="${BEAST_INK}" stroke="none"/><path d="M-1 -154 L-3 -149 L1 -149" fill="none" stroke-width="1.8"/>
     ${FACES[o.face || 'angry']}${o.hat || ''}${arm(0)}${arm(1)}`, o.cls || '');
 }
+// The shepherd with his tympanon (Katie loved him at the Beastly Rhythms victory, 2026-12-20, and asked for him in the crowds of other
+// country scenes). A tympanon is the goatskin frame drum of Dionysus's revels: a round wooden frame with a skin stretched over it,
+// ribbons hanging from the rim (on vases it's mostly maenads who play it). He wears a herdsman's short wool tunic and a broad felt
+// petasos against the sun, with a goatskin wineskin (an askos) at his hip.
+//   o.drum: 'play' (held up and beaten, for parties and festivals) or 'back' (slung on his back on a strap, crook in hand, any other day)
+//   o.tipsy: sleepy eyes, rosy nose and cheeks (kid-friendly tipsy, only at a revel)
+const TYMPANON = `<g transform="translate(-8 -6) rotate(-12)"><circle r="36" fill="#7a4a26"/><circle r="30" fill="#ecd9b0" stroke-width="2.5"/><circle r="21" fill="none" stroke="#b8582e" stroke-width="3" stroke-dasharray="6 5"/>
+  <circle r="7" fill="#b8582e" stroke="none"/><path d="M-12 34 C-16 52 -8 62 -14 76 M10 35 C14 52 6 64 12 78" fill="none" stroke="#c8382e" stroke-width="4"/></g>`;
+function drumShepherd(x, y, s = 1, o = {}) {
+  const play = o.drum !== 'back';
+  const askos = `<path d="M18 -78 C40 -80 46 -60 36 -48 C28 -38 12 -42 10 -56 C8 -64 10 -76 18 -78 Z" fill="#8a5a32"/><path d="M36 -74 l8 -8 M14 -60 C20 -56 28 -56 34 -60" fill="none" stroke-width="2.5"/>`;
+  // on his back: the drum peeks out over his left shoulder and side, its ribbons tucked up, on a strap across his chest
+  const slung = `<g transform="translate(-26 -100) rotate(-18)"><circle r="34" fill="#7a4a26"/><circle r="28" fill="#ecd9b0" stroke-width="2.5"/><circle r="19" fill="none" stroke="#b8582e" stroke-width="3" stroke-dasharray="6 5"/><path d="M26 22 C34 30 30 40 38 44" fill="none" stroke="#c8382e" stroke-width="4"/></g>`;
+  const strap = `<path d="M-20 -127 C-6 -110 10 -92 20 -74" fill="none" stroke="#6b4a2a" stroke-width="4.5"/>`;
+  const hat = `<path d="M-40 -170 C-30 -178 30 -178 40 -170 C30 -164 -30 -164 -40 -170 Z" fill="#b89a6a"/><path d="M-16 -172 C-16 -192 16 -192 16 -172 Z" fill="#b89a6a"/><path d="M-30 -168 L-14 -120 M30 -168 L14 -120" stroke="#6b4a2a" stroke-width="1.5" fill="none"/>`;
+  const tipsy = `<path d="M-11 -156 C-8 -160 -3 -160 -3 -156 Z M3 -156 C3 -160 8 -160 11 -156 Z" fill="#d9a17a" stroke-width="1.5"/><circle cx="0" cy="-149" r="4.5" fill="#e0707a" stroke-width="1.5"/><circle cx="-12" cy="-147" r="4" fill="#e08a7a" fill-opacity=".7" stroke="none"/><circle cx="12" cy="-147" r="4" fill="#e08a7a" fill-opacity=".7" stroke="none"/>`;
+  const crook = `<path d="M0 58 L0 -72 C0 -90 18 -90 18 -74" fill="none" stroke="#8a5a2b" stroke-width="5"/>`;
+  return brute(x, y, { s, skin: '#d9a17a', tunic: '#8a7a5a', trim: '#c9b48a', belt: '#5b3922', hair: '#5b3922', face: 'happy',
+    back: play ? askos : slung + askos,
+    arms: play ? ['M-25 -119 L-44 -96 L-36 -84', 'M25 -119 L34 -94 L-6 -92'] : ['M-25 -119 L-39 -88 L-31 -60', 'M25 -119 L40 -90 L36 -64'],
+    hold: play ? [TYMPANON, ''] : ['', crook], hat: (play ? '' : strap) + (o.tipsy ? tipsy : '') + hat, cls: o.cls || '' });
+}
 // Herakles in the skin of the Nemean lion: its face is his hood, its paws are tied on his chest, and the pelt hangs behind
 const LION_BACK = `<path d="M-30 -128 C-46 -90 -44 -50 -36 -26 L-24 -34 L-14 -22 L0 -32 L14 -22 L24 -34 L36 -26 C44 -50 46 -90 30 -128 Z" fill="#c98f3a"/>`;
 const LION_HOOD = `<path d="M-24 -138 C-34 -176 -18 -194 0 -194 C18 -194 34 -176 24 -138 L17 -146 C20 -166 10 -172 0 -172 C-10 -172 -20 -166 -17 -146 Z" fill="#d99a4a"/>
@@ -317,7 +339,7 @@ JOURNEYS.road = {
       <g stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M2520 260 L2548 60 L2534 10 L2580 -60 L2640 -40 L2700 30 L2740 130 L2790 260 Z" fill="#cfc3a4"/><path d="M2580 -60 L2590 30 L2570 100 M2640 -40 L2650 60 L2690 120" fill="none" stroke="#a89c7c" stroke-width="3"/></g>
       ${seaTurtle(2330, 44, .72)}${tag(2350, 16, 'The man-eating turtle')}
       <path d="M${pts.join(' L')} L4300 900 L-300 900 Z" fill="#a8b870" stroke="#7a8a48" stroke-width="3"/><path d="M${edge.join(' L')}" fill="none" stroke="#e3cf9a" stroke-width="15" stroke-linecap="round"/><path d="M${edge.join(' L')}" fill="none" stroke="#c9b27a" stroke-width="2" stroke-dasharray="3 26"/>
-      ${templePic(20, JOG(20), .9)}${olive(150, JOG(150))}${person(206, JOG(206), { robe: '#e7c3c3', longHair: true, arms: 'up' })}${person(262, JOG(262), { robe: '#8a4a9a', hair: '#e6e6e6', beard: '#e6e6e6', hat: crown('#f3c94a'), arms: 'up', cls: 'athenian a3' })}${tag(200, JOG(200, 30), 'Troezen')}
+      ${templePic(20, JOG(20), .9)}${olive(150, JOG(150))}${greekFolk(206, JOG(206), { k: 1, arms: 'up' })}${person(262, JOG(262), { robe: '#8a4a9a', hair: '#e6e6e6', beard: '#e6e6e6', hat: crown('#f3c94a'), arms: 'up', cls: 'athenian a3' })}${tag(200, JOG(200, 30), 'Troezen')}
       ${jg(470, JOG(470), 1, `<path d="M-46 0 C-54 -44 -20 -74 14 -66 C48 -60 60 -24 48 0 Z" fill="#a99f8f"/><path d="M14 -66 L4 -44 L14 -26 M-28 -30 L-18 -14" fill="none" stroke-width="2"/><path d="M52 2 L92 -8 M56 -8 L60 8" stroke="#c9a14a" stroke-width="5"/><path d="M-62 0 q8 -8 18 0 Z M-80 0 q8 -8 16 0 Z" fill="#8a5a2b"/>`)}${cypress(560, JOG(560), 96)}${herm(640, JOG(640))}${goat(720, JOG(720))}
       ${foe(1, brute(920, JOG(920), { s: .98, tunic: '#8a3a2a', hair: '#8a3a1a', arms: ['M-25 -119 L-54 -108 L-64 -136', 'M25 -119 L42 -90 L34 -62'], hold: [bronzeClub, null] }), `<g transform="translate(30 ${JOG(950) - 12}) rotate(0)">${jg(920, 0, 1, `<g transform="rotate(82)">${brute(0, 40, { s: .94, tunic: '#8a3a2a', hair: '#8a3a1a', face: 'scared' })}</g>`)}</g>${dizzy(1090, JOG(1090, -44))}`, POW(900, JOG(900, -130), 'BONK!'))}${tag(920, JOG(920, 34), 'Periphetes the club-bearer')}
       ${pine(1100, JOG(1100), 150)}${pine(1160, JOG(1160), 110)}${eagle(1180, JOG(1180, -190))}
@@ -330,8 +352,8 @@ JOURNEYS.road = {
       <g transform="translate(0 ${JOG(3800)})"><path d="M3500 0 C3560 -50 3600 -78 3680 -82 H3900 C3980 -78 4020 -44 4080 0 Z" fill="#d9c79a" stroke="${BEAST_INK}" stroke-width="2.5"/><path d="M3640 -80 L3650 -44 M3760 -82 L3750 -48 M3860 -82 L3870 -42" stroke="#b8a67a" stroke-width="3"/>${templePic(3810, -80, 1.15)}${jg(3690, -80, .86, `<path d="M-14 0 L-12 -52 H12 L14 0 Z" fill="#e0b34a"/><circle cx="0" cy="-62" r="10" fill="#e8c88a"/><path d="M-11 -60 C-12 -82 14 -82 12 -60 Z M-4 -78 C0 -94 18 -90 18 -80 C10 -84 4 -82 -4 -78 Z" fill="#c9a14a"/><path d="M12 -44 L28 -50 M28 10 V-92" stroke-width="4"/><circle cx="-18" cy="-24" r="14" fill="#c9a14a"/>`)}</g>${tag(3800, JOG(3800, -190), 'Athens')}
       <g transform="translate(3520 ${JOG(3520)})" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round">${[0, 118].map(k => `<path d="M${k} 0 V-128 H${k + 44} V0 Z" fill="#e3d5b4"/><path d="M${k - 5} -128 v-14 h12 v8 h10 v-8 h12 v8 h10 v-8 h12 v14 Z" fill="#efe2c4"/><path d="M${k} -30 H${k + 44} M${k} -62 H${k + 44} M${k} -94 H${k + 44} M${k + 16} -30 V0 M${k + 28} -62 V-30 M${k + 14} -94 V-62" stroke-opacity=".35"/>`).join('')}<path d="M44 -84 H118 V-108 H44 Z" fill="#e3d5b4"/><path d="M44 -84 C52 -70 110 -70 118 -84" fill="none" stroke="#4f8a3a" stroke-width="8"/>${[52, 66, 81, 96, 110].map((k, i) => `<circle cx="${k}" cy="${-76 + Math.abs(i - 2) * -2}" r="5" fill="${['#e0517a', '#f3c94a', '#fff', '#f3c94a', '#e0517a'][i]}"/>`).join('')}</g>`;
   },
-  arrival: () => { const g = GROUND; return `${person(716, g, { robe: '#8a4a9a', sash: '#f3c94a', hair: '#8a8a8a', beard: '#8a8a8a', hat: crown('#f3c94a'), arms: 'offer', hold: '<g transform="translate(6 -4) scale(1.1)"><path d="M-12 0 C-12 -16 12 -16 12 0" fill="none" stroke="#4f8a3a" stroke-width="5"/></g>' })}
-    ${[[772, '#cfe6f5', 1], [822, '#f3ecd9', 0], [872, '#e7c3c3', 1], [922, '#d6e5c4', 0], [970, '#efe0b8', 1]].map(([x, c, l], k) => person(x, g, { robe: c, longHair: !!l, arms: 'up', cls: `athenian a${k + 1 > 1 ? k + 1 : 2}`, hold: '<path d="M0 0 L8 -24" stroke="#4f8a3a" stroke-width="3"/><path d="M4 -10 l8 -2 M2 -14 l-6 -4 M6 -18 l7 -3" stroke="#4f8a3a" stroke-width="3"/>' })).join('')}
+  arrival: () => { const g = GROUND; return `${kingElder(716, g, .52, { cloak: '#8a4a9a', trim: '#f3c94a', hair: '#8a8a8a', beard: '#8a8a8a', arms: GF_ARMS.offer, hold: [null, '<g transform="translate(10 -6) scale(2.2)"><path d="M-12 0 C-12 -16 12 -16 12 0" fill="none" stroke="#4f8a3a" stroke-width="5"/></g>'] })}
+    ${[[772, '#cfe6f5', 1], [822, '#f3ecd9', 0], [872, '#e7c3c3', 1], [922, '#d6e5c4', 0], [970, '#efe0b8', 1]].map(([x, c, l], k) => greekFolk(x, g, { k: [0, 1, 3, 2, 4][k] + 5, arms: 'up', cls: `athenian a${k + 1 > 1 ? k + 1 : 2}`, hold: [null, '<g transform="scale(2.4)"><path d="M0 0 L8 -24" stroke="#4f8a3a" stroke-width="3"/><path d="M4 -10 l8 -2 M2 -14 l-6 -4 M6 -18 l7 -3" stroke="#4f8a3a" stroke-width="3"/></g>'] })).join('')}
     ${tag(716, g + 26, 'King Aegeus')}${petalsSvg()}${bubbleSvg('Hail, hero of the road!', 800, 280)}`; },
   step: () => footsteps(),
 };

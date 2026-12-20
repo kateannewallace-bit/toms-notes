@@ -109,7 +109,7 @@ JOURNEYS.pegasus = {
     <path d="M${SEA_A - 40} 300 C${SEA_A - 10} 270 ${SEA_A + 20} 258 ${SEA_A + 60} 256 L${SEA_B - 60} 256 C${SEA_B - 20} 258 ${SEA_B + 10} 270 ${SEA_B + 40} 300 Z" fill="#3f8fc8" stroke="#2f6f9a" stroke-width="2.5"/>
     ${wavesRun(SEA_A + 80, SEA_B - 80, 270, '#bfe3f3')}${wavesRun(SEA_A + 120, SEA_B - 120, 288, '#8fc4e6')}${tag(2900, 296, 'The Aegean Sea', true)}
     <path d="M-200 292 C200 280 300 296 330 292" fill="none" stroke="#5aa0e0" stroke-width="7"/>
-    ${olive(220, 270, .6)}${sheep(150, 276, .7)}${shepherd(260, 282)}
+    ${olive(220, 270, .6)}${sheep(150, 276, .7)}${drumShepherd(262, 282, .27, { drum: 'back' })}${tag(262, 300, 'A shepherd')}
     ${helicon()}
     <g class="cranes">${[[0, 0], [46, 22], [92, 44], [46, -22], [92, -44], [138, 66], [138, -66]].map(([a, b], k) => crane(1100 + a, 92 + b * .7, .55, k)).join('')}${tag(1180, 160, 'Cranes')}</g>
     ${[1180, 1230, 1280].map((x, k) => `<g transform="translate(${x} ${262 + k * 4})" stroke="${BEAST_INK}" stroke-width="2"><rect x="0" y="0" width="34" height="22" fill="#efe6d2"/><path d="M-4 2 L17 -10 L38 2 Z" fill="#c8743c"/></g>`).join('')}

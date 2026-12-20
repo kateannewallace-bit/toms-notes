@@ -31,6 +31,51 @@ const worker = (x, y, s, o = {}) => { const skin = o.skin || '#d9a17a', L = o.le
   legs: `${elimb(L[0], 10, skin)}${elimb(L[1], 10, skin)}${o.feet ?? sandals(-13, skin) + sandals(13, skin)}`,
   gown: `<path d="M-20 -130 C-8 -122 8 -122 20 -130 L17 -94 L27 -52 C10 -46 -10 -46 -27 -52 L-17 -94 Z" fill="${o.tunic || '#c9b48a'}"/><path d="M-10 -86 L-14 -52 M2 -86 V-50 M11 -86 L16 -52" stroke="${BEAST_INK}" stroke-opacity=".3" stroke-width="2"/><path d="M-17 -93 H17" stroke="${o.belt || '#7a4a26'}" stroke-width="6"/><path d="M-26 -54 C-10 -48 10 -48 26 -54" fill="none" stroke="${o.trim || '#8a6a3a'}" stroke-width="4"/>${o.over || ''}`,
   hairFront: hFace(o) }); };
+/* ---------- Greek bystanders (Katie, 2026-12-20: "create four or five models of Greeks in appropriate costume inspired by historical
+   costume sources and replace the rather doll-like bystanders with them"). Five people, each dressed from a real source:
+   0 A citizen: a long linen chiton with a wool himation over the left shoulder, bearded (the Parthenon frieze; Attic red-figure vases).
+   1 A woman in a Doric peplos: heavy wool pinned at the shoulders, the overfold (apoptygma) falling to her hips, a belt, a painted
+     border, hair bound up with a fillet (the Peplos Kore, Acropolis Museum 679, with its painted colours; the Erechtheion Caryatids).
+   2 A woman in an Ionic chiton of finely pleated linen, her himation wrapped round her and drawn up over her head as a veil
+     (the Tanagra figurines, 4th century BC).
+   3 A young man in a short belted chiton, a chlamys cloak pinned at his right shoulder and a broad petasos sun hat
+     (the riders of the Parthenon frieze).
+   4 An old man in a himation alone, with a white beard and a walking staff (old men on red-figure vases).
+   greekFolk takes the same size as person() (s: 1 is about 100 tall), feet at (x, y); o.arms 'up' (cheering), 'side' or 'offer';
+   o.k picks the person (any whole number: k % 5) and changes their colours; o.cls for the crowd's hop. */
+const GF_WOOL = ['#6f7fa0', '#b8322a', '#c9a15a', '#5f7a4a', '#8a4a6a', '#a8763a'];
+const GF_ARMS = { up: ['M-18 -128 L-38 -158 L-40 -196', 'M18 -128 L38 -158 L40 -196'], side: ['M-18 -128 L-26 -98 L-24 -70', 'M18 -128 L26 -98 L24 -70'],
+  offer: ['M-18 -128 L-26 -98 L-24 -70', 'M18 -128 L40 -110 L54 -124'] };
+const gfHair = (c, fillet) => ({ hairBack: `<path d="M-19 -170 C-24 -150 -22 -134 -14 -126 L14 -126 C22 -134 24 -150 19 -170 Z" fill="${c}"/>`,
+  hairTop: `<path d="M-18 -162 C-22 -192 22 -192 18 -162 C14 -176 6 -178 0 -175 C-6 -178 -14 -176 -18 -162 Z" fill="${c}"/><ellipse cx="0" cy="-191" rx="10" ry="7" fill="${c}"/>${fillet ? `<path d="M-17 -174 C-8 -183 8 -183 17 -174" fill="none" stroke="${fillet}" stroke-width="3.5"/>` : ''}` });
+const gfFeet = skin => `${elimb('M-8 -22 L-9 -5', 7, skin)}${elimb('M8 -22 L9 -5', 7, skin)}${sandals(-10, skin)}${sandals(10, skin)}`;
+function greekFolk(x, y, o = {}) {
+  const k = o.k || 0, m = ((k % 5) + 5) % 5, v = Math.floor(k / 5), s = (o.s || 1) * .52, arms = GF_ARMS[o.arms || 'side'], cls = o.cls || 'athenian';
+  const skin = ['#e2a98a', '#d9a17a', '#c98a5a', '#e8b98c'][(k + v) % 4], wool = GF_WOOL[(k * 2 + v) % 6], wool2 = GF_WOOL[(k * 2 + v + 3) % 6];
+  const hair = ['#3b2a1d', '#1d1712', '#5b3922', '#7a4a26'][(k + 2 * v) % 4];
+  const fold = (dd, op = .3) => `<path d="${dd}" fill="none" stroke="${BEAST_INK}" stroke-opacity="${op}" stroke-width="2"/>`;
+  const hold = o.hold;
+  if (m === 0) return elder(x, y, s, { skin, robe: '#f3ecd9', cloak: wool, trim: wool2, hair, beard: hair, arms, cls, hold });
+  if (m === 4) return elder(x, y, s, { skin, robe: wool, cloak: wool, trim: '#3b2a1d', hair: '#eee8dc', beard: '#eee8dc', long: 14, bald: true, cls,
+    arms: o.arms === 'up' ? ['M-18 -128 L-38 -158 L-40 -196', 'M18 -128 L28 -98 L26 -70'] : GF_ARMS.side, hold: [null, '<path d="M0 64 V-64 C0 -72 6 -74 8 -68" fill="none" stroke="#8a5a2b" stroke-width="5"/>'] });
+  if (m === 3) return worker(x, y, s, { skin, tunic: '#efe6d2', belt: '#7a4a26', trim: wool2, arms, cls, hair, beard: false, hold,
+    over: `<path d="M18 -128 C6 -122 -12 -112 -22 -104 L-31 -58 C-22 -60 -14 -66 -8 -76 L8 -104 C12 -112 16 -120 18 -128 Z" fill="${wool}"/>${fold('M10 -116 C2 -104 -10 -90 -16 -74 M2 -110 C-8 -96 -18 -84 -24 -66')}<circle cx="16" cy="-126" r="4" fill="#f3c94a"/>`,
+    hat: `<path d="M-32 -180 C-22 -187 22 -187 32 -180 C22 -175 -22 -175 -32 -180 Z" fill="#b89a6a"/><path d="M-13 -182 C-13 -198 13 -198 13 -182 Z" fill="#b89a6a"/>` });
+  if (m === 1) { const h = gfHair(hair, '#b8322a');
+    return lady(x, y, s, { skin, cls, arms, hold, ...h, hairFront: hFace({ hairTop: h.hairTop, skin }), legs: gfFeet(skin),
+      gown: `<path d="M-20 -130 C-8 -124 8 -124 20 -130 L22 -96 L25 -8 C10 -4 -10 -4 -25 -8 L-22 -96 Z" fill="${wool}"/>${fold('M-14 -66 L-15 -8 M-5 -66 V-6 M5 -66 V-6 M14 -66 L15 -8', .28)}
+        <path d="M-24 -10 C-10 -6 10 -6 24 -10" fill="none" stroke="${wool2}" stroke-width="5"/>
+        <path d="M-21 -130 C-8 -124 8 -124 21 -130 L26 -72 C10 -66 -10 -66 -26 -72 Z" fill="${wool}"/>${fold('M-12 -120 L-15 -74 M0 -118 V-70 M12 -120 L15 -74', .3)}
+        <path d="M-26 -74 C-10 -68 10 -68 26 -74" fill="none" stroke="${wool2}" stroke-width="4"/><path d="M-26 -74 C-10 -68 10 -68 26 -74" fill="none" stroke="#f3e2b8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="M-20 -96 C-8 -92 8 -92 20 -96" fill="none" stroke="#5b3922" stroke-width="4"/><circle cx="-13" cy="-128" r="3" fill="#f3c94a"/><circle cx="13" cy="-128" r="3" fill="#f3c94a"/>` }); }
+  // m === 2: Ionic chiton with a himation round her and over her head
+  const veilBack = `<path d="M-24 -176 C-30 -150 -30 -132 -24 -118 L24 -118 C30 -132 30 -150 24 -176 C16 -196 -16 -196 -24 -176 Z" fill="${wool}"/>`;
+  const veilTop = `<path d="M-18 -164 C-20 -176 -12 -182 0 -182 C12 -182 20 -176 18 -164 C14 -172 6 -174 0 -172 C-6 -174 -14 -172 -18 -164 Z" fill="${hair}"/><path d="M-24 -176 C-16 -196 16 -196 24 -176 C20 -184 10 -188 0 -188 C-10 -188 -20 -184 -24 -176 Z" fill="${wool}"/>`;
+  return lady(x, y, s, { skin, cls, arms, hold, hairBack: veilBack, hairFront: hFace({ hairTop: veilTop, skin }), legs: gfFeet(skin),
+    gown: `<path d="M-20 -130 C-8 -124 8 -124 20 -130 L22 -96 L25 -8 C10 -4 -10 -4 -25 -8 L-22 -96 Z" fill="#f6f0e4"/>${fold('M-18 -40 L-19 -8 M-12 -40 V-6 M-6 -40 V-6 M0 -40 V-5 M6 -40 V-6 M12 -40 V-6 M18 -40 L19 -8', .22)}
+      <path d="M-22 -128 C-10 -118 6 -112 22 -116 L24 -96 L27 -40 C10 -34 -12 -34 -27 -44 L-23 -96 Z" fill="${wool}"/>${fold('M18 -112 C4 -100 -12 -90 -24 -88 M22 -96 C6 -80 -10 -70 -26 -68 M24 -70 C10 -56 -8 -50 -26 -50', .32)}
+      <path d="M-27 -44 C-12 -34 10 -34 27 -40" fill="none" stroke="${wool2}" stroke-width="3.5"/>` });
+}
 // the whole Note Beast with something extra drawn on him, in his own measurements (see beastFigure)
 const dressedBeast = (x, y, h, extra, pose = 'cheer') => hBeast(x, y, h, pose).replace('<svg ', '<svg overflow="visible" ').replace(/<\/svg>\s*$/, `${extra}</svg>`);
 // Note Beast from the side on his own feet at (x, y), about 165 × s tall
@@ -94,7 +139,7 @@ const miloSvg = (x, y, s, arms, face = 'happy') => brute(x, y, { s, tunic: '#fbf
 // the same animal as a calf and as a bull (no udder, and the bull gets big horns)
 const calfPic = (x, y, s, o = {}) => cowPic(x, y, s, { coat: '#d9925a', patch: '#fbf8f0', dark: '#a8683a', bell: true, ...o }).replace(/<path d="M28 -37[^>]*>\s*<path d="M33 -28[^>]*>/, '');
 const bullPic = (x, y, s) => calfPic(x, y, s, { bell: false, flower: true }).replace(/<path d="M-38 -124[^>]*>/, '<path d="M-38 -122 C-30 -150 -8 -160 4 -150 C-8 -146 -16 -134 -26 -114 Z M-66 -124 C-84 -138 -86 -160 -74 -170 C-74 -152 -64 -140 -52 -132 Z" fill="#efe6d2"/>');
-const crowd = (y, n, s, seed = 0) => Array.from({ length: n }, (_, k) => person(-260 + k * (1520 / n) + (seed % 2) * 22, y, { s, robe: ['#cfe6f5', '#f3d98a', '#f3c0c8', '#d6ecc0', '#e0d0f0', '#fbf5e6'][(k * 5 + seed) % 6], hair: ['#3b2a1d', '#1d1712', '#8a5a2b', '#d9d5c8'][(k * 3 + seed) % 4], arms: (k + seed) % 3 ? 'up' : 'side', cls: `fan f${(k + seed) % 3}` })).join('');
+const crowd = (y, n, s, seed = 0) => Array.from({ length: n }, (_, k) => greekFolk(-260 + k * (1520 / n) + (seed % 2) * 22, y, { s, k: k * 3 + seed, arms: (k + seed) % 3 ? 'up' : 'side', cls: `fan f${(k + seed) % 3}` })).join('');
 const flowerRain = (cls = 'flower-rain') => `<g class="${cls}">${Array.from({ length: 26 }, (_, k) => `<g style="animation-delay:${(k * .19).toFixed(2)}s" stroke="${BEAST_INK}" transform="translate(${-60 + (k * 173) % 1120} -20)">${k % 4 ? blossom(0, 0, ['#e0517a', '#f7a0c0', '#fff', '#9b6bd1'][k % 4], 5) : leafAt(0, 0, k * 40, '#5fa04a', .8)}</g>`).join('')}</g>`;
 // Note Beast riding on Milo's shoulders: his body goes behind Milo's head, his legs come down in front and Milo holds them
 const miloRide = (x, y, s) => { const a = (k, b) => [x + k * s, y + b * s]; return `${wholeBeast(x, y - 88 * s, 200 * s, 'ride')}${miloSvg(x, y, s, ['M-25 -119 L-48 -100 L-27 -82', 'M25 -119 L48 -100 L27 -82'])}${[-1, 1].map(k => `<g stroke="${BEAST_INK}" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">${elimb(`M${a(k * 15, -134).join(' ')} L${a(k * 25, -116).join(' ')} L${a(k * 25, -74).join(' ')}`, 13 * s, BEAST_FUR)}<path d="M${a(k * 25 - 9, -76).join(' ')} L${a(k * 25 + 9, -76).join(' ')} L${a(k * 25 + 11, -62).join(' ')} L${a(k * 25 - 11, -62).join(' ')} Z" fill="#2a1a10"/><path d="M${a(k * 34, -92).join(' ')} L${a(k * 18, -88).join(' ')}" stroke-width="${15 * s}"/><path d="M${a(k * 34, -92).join(' ')} L${a(k * 18, -88).join(' ')}" stroke="#d9a17a" stroke-width="${10 * s}"/></g>`).join('')}`; };
@@ -205,7 +250,7 @@ Object.assign(ENDINGS, {
   },
   milo: {
     vb: '0 -76 1000 476', ms: 15200, theseus: true, standard: true, ownBeast: true,
-    back: () => backdrop('milo', ['#7cc4ee', '#fff0cc'], `${jcloud(30, 20, 1.2)}${hills(150, '#8fb07a', 2)}${doric(150, 186, .7)}<path d="M-900 170 H1900 V350 H-900 Z" fill="#9cc46a"/><path d="M-900 218 H1900 M-900 266 H1900" stroke="#7aa44a" stroke-width="4"/>${crowd(216, 24, .42, 0)}${crowd(264, 22, .48, 1)}${crowd(312, 20, .54, 2)}${hground(316, '#ecd6a0', '#c9ae70')}<path d="M-900 336 H1900" stroke="#fff" stroke-width="5"/>`),
+    back: () => backdrop('milo', ['#7cc4ee', '#fff0cc'], `${jcloud(30, 20, 1.2)}${hills(150, '#8fb07a', 2)}${doric(150, 186, .7)}<path d="M-900 170 H1900 V350 H-900 Z" fill="#9cc46a"/><path d="M-900 218 H1900 M-900 266 H1900" stroke="#7aa44a" stroke-width="4"/>${crowd(216, 24, .42, 0)}${crowd(264, 22, .48, 1)}${crowd(312, 20, .54, 2)}${hground(316, '#ecd6a0', '#c9ae70')}${drumShepherd(160, 314, .3, { drum: 'play' })}${etag(160, 336, 'A shepherd with his drum')}<path d="M-900 336 H1900" stroke="#fff" stroke-width="5"/>`),
     UP: ['M-25 -119 L-54 -140 L-46 -184', 'M25 -119 L54 -140 L46 -184'],
     scene() { const top = HG - 190 * 1.22; return `${this.back()}<g class="mi-one">${miloSvg(600, HG, 1.22, this.UP)}<g class="lift-cow c1">${calfPic(602, top, .5)}</g><g class="lift-cow c2">${calfPic(602, top, .78)}</g><g class="lift-cow c3">${bullPic(606, top, 1.12)}</g></g><g class="mi-down">${miloSvg(600, HG, 1.22, ['M-25 -119 L-48 -96 L-78 -104', 'M25 -119 L46 -96 L40 -66'])}</g><g class="bull-down">${bullPic(850, HG, 1.14)}</g><g class="own-beast">${hBeast(250, HG, 320)}</g><g class="mi-ride">${miloRide(600, HG, 1.26)}</g>${flowerRain()}<g class="mi-tag">${htag(600, 'Milo of Croton')}</g><g class="hurrah2"><text x="150" y="110" text-anchor="middle">HOORAY!</text><text x="880" y="190" text-anchor="middle">HOORAY!</text></g>`; },
     play(at) {
@@ -227,7 +272,7 @@ Object.assign(ENDINGS, {
     clip: '<defs><clipPath id="tub-clip"><path d="M300 -80 H940 V262 C880 284 780 290 610 290 C440 290 340 284 300 262 Z"/></clipPath></defs>',
     runners: () => `<g class="dash d-a">${towelMan(660, HG, 1.5)}</g><g class="dash d-b">${towelBeast(330, HG, 320)}</g>${bubblesAt([[190, 300, 16], [150, 240, 10], [210, 200, 13], [110, 320, 12], [480, 330, 12], [500, 250, 15], [470, 180, 9], [800, 300, 14], [770, 220, 10], [60, 270, 15], [840, 250, 8]], 'suds fly-suds')}`,
     scene() { return `${this.clip}<g class="ar-bath">${this.back()}${kingsCrown}${eg(0, 0, 1, tubBack)}<g class="ar-calm">${archBath('')}</g><g class="ar-shout">${archBath('shout')}</g><g class="be-in">${beastBath}</g>${eg(0, 0, 1, tubFront)}${bubblesAt(SUDS)}<g class="slosh">${eg(0, 0, 1, '<path d="M386 264 C366 280 372 330 362 356 C352 372 400 376 404 360 C398 330 404 300 420 290 Z M834 264 C856 280 848 330 860 356 C872 372 820 376 816 360 C824 330 814 300 802 290 Z" fill="#8fcdf0" stroke="#3f86bc"/><path d="M300 368 C340 354 430 358 470 366 C560 356 700 356 760 366 C810 356 900 356 930 368 C900 384 340 384 300 368 Z" fill="#8fcdf0" stroke="#3f86bc"/>')}${[[370, 220, -30], [400, 190, -14], [846, 220, 30], [816, 190, 14], [350, 250, -44], [870, 250, 44]].map(([a, b, q]) => `<path class="drop" transform="translate(${a} ${b}) rotate(${q})" d="M0 -18 C10 -4 10 8 0 10 C-10 8 -10 -4 0 -18 Z" fill="#8fcdf0" stroke="#3f86bc" stroke-width="2.500"/>`).join('')}</g><g class="own-beast">${hBeast(190, HG, 320)}</g>${burst(610, 110, 'SPLOSH!', 'b-splosh', '#bfe6fa', 1.1)}<g class="ar-tag">${htag(486, 'Archimedes')}</g>${htag(905, 'The king’s crown')}</g>
-      <g class="ar-run">${this.street()}<g class="run-in">${this.runners()}${person(940, HG - 20, { s: .95, robe: '#cfe6f5', arms: 'up', longHair: true })}</g></g><g class="eureka"><text x="330" y="70" text-anchor="middle">EUREKA!</text></g>`; },
+      <g class="ar-run">${this.street()}<g class="run-in">${this.runners()}${greekFolk(940, HG - 20, { s: .95, k: 2, arms: 'up' })}</g></g><g class="eureka"><text x="330" y="70" text-anchor="middle">EUREKA!</text></g>`; },
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('Archimedes is thinking in his bath.');

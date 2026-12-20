@@ -37,7 +37,26 @@ const earthGlobe = `<g stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="r
   <text x="300" y="130" text-anchor="end" class="sky-tag">Alexandria</text><path d="M306 126 H500" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><text x="330" y="250" text-anchor="end" class="sky-tag">Syene</text><path d="M336 246 L524 202" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>${sunAt(800, -40, 40)}</g>`;
 
 /* ---------- Demosthenes and the pebbles ---------- */
-const demosthenes = (mood, arms, hold) => worker(620, HG, 1.46, { tunic: '#e8dcc2', trim: '#3f6fa8', belt: '#5b3418', hair: '#5b3418', beard: '#5b3418', mood, back: capeBack('#3f6fa8', 34), arms, hold });
+// Redrawn 2026-12-20 (Katie: "improve its detail and replace the old") from his portrait statue by Polyeuktos (280 BC; Roman copies
+// in the Ny Carlsberg Glyptotek, Copenhagen, and the Vatican): a himation of plain wool worn with no tunic under it, so his right
+// shoulder and chest are bare; a short full beard, a high receding hairline and a furrowed brow. He also comes into Beastly Rhythms
+// to say the counts (beastly.js).
+function demosthenesFig(x, y, s, o = {}) {
+  const skin = '#e2a98a', hair = '#5b3418', wool = '#e8dcc2', shade = '#cbbd9c', border = '#3f6fa8', ink = BEAST_INK;
+  const fold = (dd, op = .32) => `<path d="${dd}" fill="none" stroke="${ink}" stroke-opacity="${op}" stroke-width="2"/>`;
+  const hairTop = `<path d="M-18 -162 C-22 -176 -17 -185 -10 -187 C-14 -179 -15 -170 -14 -161 Z M18 -162 C22 -176 17 -185 10 -187 C14 -179 15 -170 14 -161 Z" fill="${hair}"/>
+    <path d="M-6 -188 C-2 -191 4 -191 7 -188" fill="none" stroke="${hair}" stroke-width="3"/>
+    <path d="M-9 -181 q9 -3 18 0 M-7 -177 q7 -2 14 0" fill="none" stroke="#a8714a" stroke-width="1.4"/><path d="M-13 -171 l8 1.5 M13 -171 l-8 1.5" stroke="${hair}" stroke-width="2.6"/>`;
+  return lady(x, y, s, { skin, cls: o.cls || '', arms: o.arms || ['M-18 -128 L-26 -98 L-24 -70', 'M18 -128 L26 -98 L24 -70'], hold: o.hold, armFill: skin,
+    legs: `${elimb('M-10 -30 L-11 -5', 8, skin)}${elimb('M10 -30 L11 -5', 8, skin)}${sandals(-12, skin)}${sandals(12, skin)}`,
+    gown: `<path d="M-20 -130 C-14 -126 -6 -124 2 -121 L20 -104 L22 -92 L28 -14 C12 -8 -12 -8 -28 -14 L-22 -92 Z" fill="${wool}"/>
+      ${fold('M-14 -84 L-17 -16 M-4 -80 L-5 -12 M8 -84 L10 -12 M18 -88 L22 -16')}
+      <path d="M-20 -130 C-8 -118 8 -104 22 -96" fill="none" stroke="${ink}" stroke-width="10" stroke-linecap="round"/><path d="M-20 -130 C-8 -118 8 -104 22 -96" fill="none" stroke="${shade}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-22 -128 C-31 -100 -33 -70 -31 -38 L-20 -44 C-21 -72 -19 -100 -15 -122 Z" fill="${shade}"/>${fold('M-24 -110 C-27 -90 -27 -70 -26 -50')}
+      <path d="M-28 -16 C-12 -10 12 -10 28 -16" fill="none" stroke="${border}" stroke-width="4"/><path d="M-31 -40 L-20 -45" stroke="${border}" stroke-width="3.5"/>`,
+    hairFront: hFace({ hairTop, beard: hair, long: -4, mood: o.mood, skin }) });
+}
+const demosthenes = (mood, arms, hold) => demosthenesFig(620, HG, 1.46, { mood, arms, hold });
 const bigWave = (cls) => `<g class="${cls}" stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round"><path d="M600 300 C620 200 700 150 800 150 C900 150 960 190 980 230 C940 210 900 214 880 240 C920 236 940 260 930 300 Z" fill="#3f86bc"/><path d="M640 300 C660 230 720 190 800 186 C850 184 880 200 900 214" fill="none" stroke="#bfe0f4" stroke-width="6"/><path d="M800 150 C900 150 960 190 980 230 C960 222 944 222 930 230 C940 214 920 200 900 196" fill="#fff" stroke-width="2.5"/>${[[830, 140], [870, 132], [910, 144], [950, 166]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="7" fill="#fff" stroke-width="2"/>`).join('')}</g>`;
 const athenianFan = (x, k, cheer) => (k % 2 ? dame : worker)(x, HG, 1.28, k % 2
   ? { gown: ['#f3c0c8', '#cfe6f5'][k >> 1], hair: ['#8a5a2b', '#1d1712'][k >> 1], trim: '#c9a14a', arms: cheer ? ['M-18 -128 L-42 -156 L-40 -196', 'M18 -128 L42 -156 L40 -196'] : ['M-18 -128 L-36 -104 L-28 -82', 'M18 -128 L36 -104 L28 -82'] }

@@ -433,6 +433,24 @@ const isKnown = wid => { const w = rec(wid); return !!w && (!!w.k || (w.r || 0) 
 const isSeen = wid => !!rec(wid);
 // Rhythm questions play against a metronome: a slow beat, a bar counted in first, and a bar after the music.
 const BEAT_BPM = 72;
+// Hear this rhythm: on its own, over a metronome (a bar of ticks first), or over a voice counting the beats.
+// r = { list (as written: 'q', 'h', 'rq', '|'), top (beats in a bar), unit (the beat in quarter notes: 2 for cut time, .5 for 6/8),
+// during (the buttons that don't give the answer away while the question is open) }. Once it's answered, all three show
+// (Katie, 2026-12-20: never spoil a question; show them on the right/wrong screen instead).
+// The red "bar line" arrows teach what a bar line is; by Bars and beats level 4 Tom knows, so they stop (Katie, 2026-12-20).
+const ARROWS_UNTIL = 3, barArrowsNow = () => levelNow('measure') <= ARROWS_UNTIL;
+const RHYTHM_BTNS = [['plain', 'Hear this rhythm'], ['metro', 'Hear this rhythm with metronome'], ['count', 'Hear this rhythm with counting']];
+function playRhythm(r, how) {
+  freeSpeaker();
+  const unit = r.unit || 1, seq = seqOf(r.list.filter(d => d !== '|')).map(n => ({ ...n, beats: n.beats / unit }));
+  playSeq(seq, unit === 2 ? 66 : unit === .5 ? 138 : BEAT_BPM, null, how === 'plain' ? null : { perBar: r.top, count: how === 'count' });
+}
+function rhythmBtns(p) {
+  const r = p.rhythm || (p.done && p.rhythmAfter);
+  if (!r) return '';
+  const show = RHYTHM_BTNS.filter(([k]) => p.done || !r.during || r.during.includes(k));
+  return show.length ? `<div class="rhythm-btns">${show.map(([k, t]) => `<button class="ghost" data-act="rhythm-${k}">♪ ${t}</button>`).join('')}</div>` : '';
+}
 const playHear = (list, onBeat) => playSeq(list, onBeat ? BEAT_BPM : undefined, null, onBeat ? { tail: true } : null);
 const knownNotes = () => new Set(ORDER.flatMap(k => allItems(k)).filter(i => i.note && !i.keyOnly && isKnown(i.wid)).map(i => `${i.clef}:${i.p}`));
 
@@ -491,6 +509,7 @@ function makeProblem(k, level, seed, kind = 'current', wid) {
   else if (item.keyTask) keyTaskProblem(p, item);
   else if (item.dur || item.rest || item.sum || item.hearRhythm || item.tie) rhythmProblem(p, item);
   else if (item.fact || item.fill || item.wrongBar || item.beatQ || item.timeSym) measureProblem(p, item);
+  else if (item.br) beastlyProblem(p, item);
   else if (item.accSym || item.enh || item.cancel || item.ks || item.ksPlay) accidentalProblem(p, item);
   else if (item.mark || item.markBack) markProblem(p, item);
   else if (item.ear || item.see) earProblem(p, item);
@@ -934,14 +953,16 @@ function measureProblem(p, it) {
     const bars = 2 + Math.floor(rng() * 3), bank = [['q', 'q', 'h'], ['h', 'h'], ['q', 'q', 'q', 'q'], ['w'], ['h', 'q', 'q']];
     const list = [];
     for (let i = 0; i < bars; i++) { list.push(...pick(bank)); list.push('|'); }
-    p.vis = smallRhythm(list, { width: 340, S: 10, time: [4, 4], barArrows: true, barBlocks: true });
+    p.vis = smallRhythm(list, { width: 340, S: 10, time: [4, 4], barArrows: barArrowsNow(), barBlocks: true });
+    p.rhythm = { list, top: 4, during: ['plain'] };  // ticks or counting would let the 'ones' be counted as bars
     p.prompt = 'How many bars are here? Bar lines separate them.';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 5].map(x => ({ t: String(x), ok: x === bars }));
     p.answerText = () => `${bars} bars.`;
   } else if (it.fact === 'top') {
-    const top = pick([2, 3, 4]);
-    p.vis = smallRhythm(top === 2 ? ['q', 'q', '|', 'h', '|'] : top === 3 ? ['q', 'q', 'q', '|', 'h', 'q', '|'] : ['q', 'q', 'h', '|', 'w', '|'], { width: 300, S: 12, time: [top, 4], barArrows: true });
+    const top = pick([2, 3, 4]), list = top === 2 ? ['q', 'q', '|', 'h', '|'] : top === 3 ? ['q', 'q', 'q', '|', 'h', 'q', '|'] : ['q', 'q', 'h', '|', 'w', '|'];
+    p.vis = smallRhythm(list, { width: 300, S: 12, time: [top, 4], barArrows: barArrowsNow() });
+    p.rhythm = { list, top, during: ['plain'] };  // the accent or the counting says how many beats
     p.prompt = 'How many beats fit in each bar?';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 6].map(x => ({ t: String(x), ok: x === top }));
@@ -955,6 +976,7 @@ function measureProblem(p, it) {
       6: { time: [6, 8], opts: [[['q.', 'e', 'e'], 'e'], [['q.'], 'q.'], [['q', 'e', 'q'], 'e'], [['e', 'e', 'e'], 'q.']], list: ['e', 'q', 'q.', 'h'] },
     }[it.fill];
     const [have, miss] = pick(set.opts), label = set.time.join('/');
+    p.rhythmAfter = { list: [...have, miss], top: set.time[0], unit: set.time[1] === 8 ? .5 : 1 };  // the finished bar, once answered
     p.vis = smallRhythm([...have, 'gap', '|'], { width: 300, S: 12, time: set.time });
     p.prompt = `Which note fills this ${label} bar?`;
     p.layout = 'vis';
@@ -977,6 +999,7 @@ function measureProblem(p, it) {
     const bar = pick(bars), at = it.beatQ === 1 ? Math.floor(rng() * 4) : 1 + Math.floor(rng() * (bar.length - 1));
     const beat = 1 + bar.slice(0, at).reduce((t, d) => t + BEATS[d], 0);
     p.vis = staffSvg({ clef: 't', S: 14, width: 320, time: [4, 4], lo: stepOf('E4'), hi: stepOf('F5'), even: true, items: [...bar.map((d, i) => ({ p: 'G4', d, cls: i === at ? 'now' : '' })), { bar: 1 }] });
+    p.rhythm = { list: bar, top: 4, during: ['plain', 'metro'] };  // counting would say the beat number
     p.prompt = 'Which beat does the blue note start on?';
     p.layout = 'nums';
     p.choices = [1, 2, 3, 4].map(x => ({ t: String(x), ok: x === beat }));
@@ -985,6 +1008,7 @@ function measureProblem(p, it) {
     const cut = rng() < .5, ans = cut ? 2 : 4;
     p.vis = staffSvg({ clef: 't', S: 14, width: 300, lead: 14 * 2.6, lo: stepOf('E4'), hi: stepOf('F5'), items: cut ? [{ p: 'G4', d: 'h' }, { p: 'A4', d: 'h' }, { bar: 1 }] : [{ p: 'G4', d: 'q' }, { p: 'A4', d: 'q' }, { p: 'G4', d: 'h' }, { bar: 1 }],
       extra: ({ S, yTop }) => glyph(cut ? 'tsCut' : 'tsC', S * 3.6, yTop + S * 2, S, 'timesig') });
+    p.rhythm = cut ? { list: ['h', 'h'], top: 2, unit: 2, during: ['plain'] } : { list: ['q', 'q', 'h'], top: 4, during: ['plain'] };
     p.prompt = 'How many big beats are in each bar?';
     p.layout = 'nums';
     p.choices = [2, 3, 4, 6].map(x => ({ t: String(x), ok: x === ans }));
@@ -1224,9 +1248,10 @@ function introFor(it) {
   if (it.mark) return { title: MARKS[it.mark].word, words: `${MARKS[it.mark].means}.`, vis: markSvg(it.mark, true), hear: markDemo(it.mark) };
   return null;
 }
-function buildSession() {
-  let on = ORDER.filter(k => state.on[k]);
-  on = on.filter(k => !waitingFor(k));
+// only: a round of one topic, from its corner button on the home screen (Katie, 2026-12-20). It plays even if that topic isn't switched on yet.
+function buildSession(only) {
+  let on = only ? [only] : ORDER.filter(k => state.on[k]);
+  if (!only) on = on.filter(k => !waitingFor(k));
   if (!on.length) on = [['basics', 'findc', 'clefnotes', 'path'].find(k => !waitingFor(k))];
   // At most two new chapters a round; a topic with a third waits for the next round.
   const unread = on.filter(k => !state.chapters[chapterKey(k, levelNow(k))]);
@@ -1250,7 +1275,7 @@ function buildSession() {
   };
   // Missed questions coming back (a grown-up setting): from any topic, only from the topics picked for this round, or not at all.
   const review = state.reviewMissed || 'all';
-  const comesBack = c => !held.has(c.topic) && (review === 'all' || (review === 'selected' && on.includes(c.topic)));
+  const comesBack = c => !held.has(c.topic) && (only ? c.topic === only : review === 'all' || (review === 'selected' && on.includes(c.topic)));
   for (const c of (review === 'off' ? [] : dueCards().filter(comesBack)).slice(0, Math.ceil(n * .3))) take(c.topic, c.level, 'again', findItem(c.topic, c.wid), c.box === 0 ? c.seed : newSeed(), c.id);
   // The path from Middle C is the point right now, so it gets a double turn in the rotation when on.
   const rotation = shuffle(on.flatMap(k => k === 'path' && on.length > 1 ? [k, k] : [k]));
@@ -1289,7 +1314,7 @@ function buildSession() {
   });
   return { probs: [...slides, ...out], i: 0, results: [], cleared: 0, learned: [] };
 }
-function startSession() { audioReady(); if (listenMode()) startMic(); sess = buildSession(); screen = 'play'; render(); enterSlide(); }
+function startSession(only) { audioReady(); if (listenMode()) startMic(); sess = buildSession(only); screen = 'play'; render(); enterSlide(); }
 
 /* Quick check: placement. Two notes from each early level, one try each. A level with no misses is marked known, up to the first miss. */
 const CHECK_LEVELS = { path: [0, 1, 2, 3, 4, 5, 6, 7, 8] };
@@ -1516,6 +1541,7 @@ function next() {
   state.sessions = state.sessions.slice(0, 40);
   save();
   screen = 'done'; render();
+  if (roundHadBeastly()) setTimeout(playVictory, 600);  // Beastly Rhythms: Note Beast's victory tune
 }
 // Up: 5 in a row or 7 of the last 8 on the first try, or every note in the set known. Down: 4 misses in the last 6.
 // Finishing the top level masters the topic and turns on the next one.
@@ -1625,7 +1651,7 @@ function renderHome() {
   const caught = knownNotes().size, total = ORDER.flatMap(k => allItems(k)).filter(i => i.note && !i.keyOnly).length;
   const today = new Date().toDateString();
   const todayCount = state.sessions.filter(s => new Date(s.d).toDateString() === today).reduce((t, s) => t + s.n, 0);
-  const chip = k => `<button class="chip ${TOPIC[k].star ? 'star-chip' : ''}" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${esc(TOPIC[k].name)}</strong><small>${waitingFor(k) ? `Starts after ${esc(TOPIC[waitingFor(k)].name)}` : `${esc(TOPIC[k].note)} · level ${levelNow(k)}`}</small>${levelBar(k)}</button>`;
+  const chip = k => `<div class="chip-wrap"><button class="chip ${TOPIC[k].star ? 'star-chip' : ''}" data-act="chip" data-k="${k}" aria-pressed="${!!state.on[k]}"><strong>${esc(TOPIC[k].name)}</strong><small>${waitingFor(k) ? `Starts after ${esc(TOPIC[waitingFor(k)].name)}` : `${esc(TOPIC[k].note)} · level ${levelNow(k)}`}</small>${levelBar(k)}</button><button class="chip-go" data-act="play-only" data-k="${k}" aria-label="Play only ${esc(TOPIC[k].name)} now" title="Play only this now"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4 L16 10 L6 16 Z"/></svg></button></div>`;
   return `
   <header class="top"><div class="home-id"><div class="home-face">${beastSvg('happy')}</div><div class="app-name"><h1>Note Beast</h1><p class="hello">${esc(greet('Hello'))} <button class="link switch-player" data-act="who">${family.order.length > 1 ? 'Switch player' : 'Add a player'}</button></p></div></div><button class="link" data-act="parent">For grown-ups</button></header>
   ${dailyButtonHtml()}
@@ -1800,6 +1826,7 @@ function chapterShow(c) {
   const s = c.show || {};
   const labelled = (clef, ps) => staffSvg({ clef, S: 13, width: 340, items: ps.map(x => ({ p: x, d: 'w', acc: parseP(x).acc || undefined })), extra: ({ x, Y, S }) => ps.map((pp, i) => `<text class="walk final" x="${x[i]}" y="${stepOf(pp) >= CLEF[clef].bottom + 4 ? Y(stepOf(pp)) - S * 1.1 - (ledgersFor(clef, stepOf(pp)) ? 0 : 0) : Y(stepOf(pp)) + S * 1.9}" text-anchor="middle" font-size="${S * 1.15}">${prettySym(pp)}</text>`).join('') });
   if (s.basic) return basicShow(s.basic);
+  if (s.beastly) return beastlyShow(s.beastly);
   if (s.pair) {
     const pairLo = Math.min(stepOf(s.pair[0]), CLEF.t.bottom) - 1, pairHi = Math.max(stepOf(s.pair[1]), topOf('b')) + 1;
     return `<div class="pair">${staffSvg({ clef: 't', S: 12, width: 170, lo: pairLo, items: [{ p: s.pair[0], d: 'w' }] })}${staffSvg({ clef: 'b', S: 12, width: 170, hi: pairHi, items: [{ p: s.pair[1], d: 'w' }] })}</div>`;
@@ -1879,7 +1906,7 @@ function renderPlay() {
     else if (p.hl != null) vis = pianoSvg({ from: p.from, whites: p.whites, marks: { [p.hl]: 'hl' }, letters: false, star: false });
     else if (p.keyStrip) vis = pianoSvg(p.keyStrip);
     const hearBtn = p.autoHear ? `<div class="next-row"><button class="ghost" data-act="replay">♪ Play it again</button></div>` : '';
-    body = promptRow(p.prompt) + vis + hearBtn;
+    body = p.custom === 'beastly' ? promptRow(p.prompt) + beastlyBody(p) : promptRow(p.prompt) + vis + rhythmBtns(p) + hearBtn;
     controls = choicesHtml(p);
   }
   const hearAfter = p.done && (p.hearP || p.hear || p.hearMidi) && !p.autoHear ? `<button class="ghost" data-act="replay">♪ Hear it</button>` : '';
@@ -1901,6 +1928,7 @@ function renderDone() {
   <p class="story left">${esc(sess.cheer.line)}</p>
   <p class="meta">${score} of ${n} all right on the first try.${sess.learned.length ? ` ${sess.learned.length} newly learned.` : ''}</p>
   <div class="stars">${sess.results.map(starSvg).join('')}</div>
+  ${roundHadBeastly() ? `<div class="bv-wrap">${beastlyVictory()}<button class="ghost" data-act="bv-play">♪ Play the tune again</button></div>` : ''}
   ${ups.length ? `<section><h2>Next level</h2><ul class="ups">${ups.map(([k]) => `<li>${esc(TOPIC[k].name)}: ${esc(LEVELS[k][state.levels[k] - 1].name)}</li>`).join('')}</ul></section>` : ''}
   ${sess.daily ? dailyDoneHtml() : ''}
   <div class="row-btns">${sess.daily ? '' : '<button class="start" data-act="start">Again!</button>'}<button class="ghost" data-act="home">Home</button></div>`;
@@ -2131,6 +2159,7 @@ const ACTIONS = {
   home() { if (screen === 'play' && sess) commitHelped(sess.probs[sess.i]); if (game) { cancelAnimationFrame(game.raf); game = null; } hush(); stopMic(); stopSpeechTest(); micTest = false; screen = 'home'; song = null; render(); window.scrollTo?.({ top: 0 }); },
   chip(d) { state.on[d.k] = !state.on[d.k]; save(); render(); },
   start() { startSession(); window.scrollTo?.({ top: 0 }); },
+  'play-only'(d) { startSession(d.k); window.scrollTo?.({ top: 0 }); },
   check() { startCheck(); window.scrollTo?.({ top: 0 }); },
   next() { next(); },
   helped() { const p = sess?.probs[sess.i]; if (!p || p.committed) return; p.helped = !p.helped; render(); },
@@ -2139,6 +2168,13 @@ const ACTIONS = {
   pick(d) { answer(+d.i); },
   'speak-again'() { stopSpeech(); startSpeech(); drawSpeakBar(); },
   say() { const p = sess?.probs[sess.i]; if (p) say(slideWords(p)); },
+  'bv-play'() { playVictory(); },
+  'br-plain'() { brPlay(sess.probs[sess.i], 'plain'); },
+  'br-metro'() { brPlay(sess.probs[sess.i], 'metro'); },
+  'br-count'() { brPlay(sess.probs[sess.i], 'count'); },
+  'rhythm-plain'() { const p = sess.probs[sess.i]; playRhythm(p.rhythm || p.rhythmAfter, 'plain'); },
+  'rhythm-metro'() { const p = sess.probs[sess.i]; playRhythm(p.rhythm || p.rhythmAfter, 'metro'); },
+  'rhythm-count'() { const p = sess.probs[sess.i]; playRhythm(p.rhythm || p.rhythmAfter, 'count'); },
   replay() { const p = sess.probs[sess.i]; if (p.done) freeSpeaker(); if (p.hear) playHear(p.hear, p.onBeat); else if (p.hearP) playP(p.hearP); else if (p.hearMidi) tone(p.hearMidi); },
   'hear-intro'() { const p = sess.probs[sess.i]; if (p.intro.hear) playHear(p.intro.hear, p.intro.onBeat); else if (p.item.note) playP(p.item.p); },
   'check-place'() { checkPlaced(); },

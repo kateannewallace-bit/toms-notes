@@ -109,7 +109,7 @@ JOURNEYS.wine = {
     ${wjOak(2780, 1.4)}
     ${foe(3, `${wjStand(satyr(3110, .74))}${pine(3150, onWJ(), 170)}<text class="wj-sniff" x="3060" y="${onWJ(-150)}">sniff sniff</text>${tag(3110, onWJ(32), 'A satyr')}`, `${pine(3150, onWJ(), 170)}<g class="wj-run">${wjStand(satyr(3110, .74, { armUp: true }))}${tag(3110, onWJ(32), 'A satyr')}</g>`)}
     ${wjOak(3300, 1.5)}${[0, 1, 2, 3].map(k => noteFloat(3420 + k * 40, onWJ(-120 - (k % 2) * 30), k)).join('')}${pine(3460, onWJ(), 150)}`,
-  arrival: () => `${torch(500, onWJ())}${torch(985, onWJ())}${wjStand(`${satyr(565, .74, { cup: true })}`)}${wjStand(centaur(700, .7, { coat: '#a8764a', cup: true }))}${wjStand(centaur(840, .7, { coat: '#d9c9a8', hair: '#cfc8ba', armUp: true }), true, 840)}${wjStand(satyr(950, .74, { armUp: true }))}
+  arrival: () => `${torch(500, onWJ())}${torch(985, onWJ())}${wjStand(`<g class="wj-dance">${drumShepherd(440, EGROUND, .8, { drum: 'play', tipsy: true })}</g>`)}${tag(440, onWJ(32), 'A shepherd')}${wjStand(`${satyr(565, .74, { cup: true })}`)}${wjStand(centaur(700, .7, { coat: '#a8764a', cup: true }))}${wjStand(centaur(840, .7, { coat: '#d9c9a8', hair: '#cfc8ba', armUp: true }), true, 840)}${wjStand(satyr(950, .74, { armUp: true }))}
     <g class="wj-dance">${tag(565, onWJ(32), 'Satyrs')}</g>${tag(700, onWJ(32), 'Pholus the centaur')}${tag(840, onWJ(32), 'Chiron')}
     ${petalsSvg(['#8a4aa0', '#4f9a45', '#f3c94a', '#e0517a'])}${bubbleSvg('The wine is here! PARTY!', 760, 250)}`,
   front: () => `<rect width="1000" height="300" fill="#5a2a6a" class="wj-light" style="opacity:calc(var(--wjd,0) * .16)"/><rect width="1000" height="300" fill="#ffb060" class="wj-light" style="opacity:calc(.07 + var(--wjd,0) * .05)"/>`,

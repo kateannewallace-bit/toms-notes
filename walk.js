@@ -238,12 +238,7 @@ function worldSvg() {
 }
 // The Athenians on the dock: cheering, arms up, one holding out a kylix of wine.
 function athensCrowdSvg() {
-  const ink = BEAST_INK, robes = ['#f3ecd9', '#cfe6f5', '#e7c3c3', '#f3ecd9', '#d6e5c4', '#efe0b8'];
-  const person = (x, i) => `<g class="athenian a${i}" transform="translate(${x} 0)" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M-16 ${SEA_Y - 14} L-12 ${SEA_Y - 64} L12 ${SEA_Y - 64} L16 ${SEA_Y - 14} Z" fill="${robes[i % robes.length]}"/>
-    ${i === 1 ? '' : `<path class="cheer-arm" d="M-10 ${SEA_Y - 60} L-22 ${SEA_Y - 86}" stroke="#e8b98c" stroke-width="6"/><path class="cheer-arm r" d="M10 ${SEA_Y - 60} L22 ${SEA_Y - 86}" stroke="#e8b98c" stroke-width="6"/>`}
-    <circle cx="0" cy="${SEA_Y - 76}" r="11" fill="#e8b98c"/><path d="M-11 ${SEA_Y - 78} C-10 ${SEA_Y - 92} 10 ${SEA_Y - 92} 11 ${SEA_Y - 78} C6 ${SEA_Y - 84} -6 ${SEA_Y - 84} -11 ${SEA_Y - 78} Z" fill="#3b2a1d"/>
-    <path d="M-4 ${SEA_Y - 72} Q0 ${SEA_Y - 68} 4 ${SEA_Y - 72}" fill="none" stroke-width="2"/></g>`;
+  const ink = BEAST_INK;  // the Athenians are greekFolk (endings2.js), 2026-12-20
   // the one in front holds out a kylix: a wide, shallow two-handled cup, black with an orange band, full of red wine
   const kylix = `<g class="kylix" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round">
     <path d="M-10 ${SEA_Y - 54} L-44 ${SEA_Y - 70}" stroke="#e8b98c" stroke-width="6" stroke-linecap="round"/>
@@ -251,7 +246,7 @@ function athensCrowdSvg() {
     <path d="M-78 ${SEA_Y - 74} L-32 ${SEA_Y - 74}" stroke="#c8743c" stroke-width="3"/><ellipse cx="-55" cy="${SEA_Y - 80}" rx="25" ry="4" fill="#7a1f2b"/>
     <path d="M-80 ${SEA_Y - 78} C-90 ${SEA_Y - 78} -90 ${SEA_Y - 70} -80 ${SEA_Y - 72} M-30 ${SEA_Y - 78} C-20 ${SEA_Y - 78} -20 ${SEA_Y - 70} -30 ${SEA_Y - 72}" fill="none"/>
     <path d="M-55 ${SEA_Y - 62} L-55 ${SEA_Y - 54} M-63 ${SEA_Y - 52} L-47 ${SEA_Y - 52}" stroke-width="3"/></g>`;
-  return `<g class="crowd">${[730, 780, 830, 880, 930, 975].map((x, i) => person(x, i)).join('')}<g transform="translate(780 0)">${kylix}</g></g>`;
+  return `<g class="crowd">${[1, 2, 3, 4, 5].map(i => greekFolk([730, 780, 830, 880, 930, 975][i], SEA_Y - 14, { s: .78, k: [0, 1, 3, 2, 5, 6][i], arms: i === 1 ? 'side' : 'up', cls: `athenian a${i}` })).join('')}<g transform="translate(780 0)">${kylix}</g></g>`;
 }
 /* ---------- the journeys (Katie, 2026-11-28: Tom loves the High Seas, so there are several, taken in turn at random) ---------- */
 // Each journey: title, the sky, a world 4000 wide that slides left (and, for climbs and descents, down or up by `rise`),

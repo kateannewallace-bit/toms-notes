@@ -102,6 +102,13 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
   const sign = placard ? `<rect x="-44" y="190" width="328" height="206" rx="10" fill="#fff" stroke="${ink}" stroke-width="5"/>${placard.replace('<svg ', '<svg x="-36" y="196" width="312" height="194" preserveAspectRatio="xMidYMid meet" ')}` : '';
   let arms, front = '';
   if (pose === 'cheer' || pose === 'ride') arms = arm('52 228', '8 160', '-6 70') + arm('188 228', '232 160', '246 70') + fist(-6, 64) + fist(246, 64);
+  else if (pose === 'aulos') {
+    // Beastly Rhythms' victory: the two pipes of the aulos in a V from his mouth, a hand on each, and the phorbeia strapped round his muzzle
+    arms = arm('52 228', '18 270', '74 282') + arm('188 228', '222 270', '166 282');
+    const pipe = (x2, y2) => `<path d="M120 180 L${x2} ${y2}" stroke="${ink}" stroke-width="13"/><path d="M120 180 L${x2} ${y2}" stroke="#d8b878" stroke-width="8"/><path d="M${x2 - 9} ${y2 + 4} L${x2 + 9} ${y2 + 4}" stroke="${ink}" stroke-width="9"/><path d="M${x2 - 8} ${y2 + 4} L${x2 + 8} ${y2 + 4}" stroke="#d8b878" stroke-width="5"/>`;
+    front = `<g transform="translate(0 14)"><path d="M84 160 C100 172 140 172 156 160 L156 170 C140 182 100 182 84 170 Z" fill="#7a4a26" stroke="${ink}" stroke-width="3"/><path d="M86 166 C80 160 76 152 73 144 M154 166 C160 160 164 152 167 144 M88 72 C102 56 138 56 152 72" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round"/><path d="M86 166 C80 160 76 152 73 144 M154 166 C160 160 164 152 167 144 M88 72 C102 56 138 56 152 72" fill="none" stroke="#6b3e1e" stroke-width="4.5"/>`
+      + `</g><g class="aulos-pipes">${pipe(62, 330)}${pipe(178, 330)}</g>${fist(76, 284)}${fist(164, 284)}<circle cx="120" cy="182" r="6" fill="#e0707a" stroke="${ink}" stroke-width="2.5"/>`;
+  }
   else if (pose === 'sit') arms = arm('52 228', '34 288', '74 322') + arm('188 228', '206 288', '166 322') + fist(78, 324) + fist(162, 324);
   else if (pose === 'thumbs') {
     arms = arm('52 228', '-14 250', '-42 290');
@@ -111,7 +118,20 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
     arms = arm('52 228', '-14 250', '-42 290') + arm('188 228', '254 250', '282 290');
     front = sign + fist(-44, 292) + fist(284, 292);
   }
+  // The aulos pose (the Beastly Rhythms victory) wears his question-screen outfit (Katie, 2026-12-20): a red cloak pinned at the
+  // shoulder with a gold brooch, a linen tunic to mid-thigh with a red and gold neckline, and a belt with a gold buckle.
+  const robed = pose === 'aulos';
+  const cloak = robed ? `<g stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"><path d="M44 214 C20 260 8 340 2 430 C40 444 70 440 92 430 L120 240 L148 430 C170 440 200 444 238 430 C232 340 220 260 196 214 C170 200 70 200 44 214 Z" fill="#c8382e"/>
+    <path d="M22 300 C16 340 12 380 10 420 M218 300 C224 340 228 380 230 420" fill="none" stroke="#8a2019" stroke-width="3"/></g>` : '';
+  const tunic = robed ? `<g stroke="${ink}" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M44 226 C50 206 84 196 120 196 C156 196 190 206 196 226 L204 300 L210 372 C170 384 70 384 30 372 L36 300 Z" fill="#efe2c6"/>
+    <path d="M86 210 C96 238 112 252 120 254 C128 252 144 238 154 210 Z" fill="${fur}"/>
+    <path d="M86 210 C96 238 112 252 120 254 C128 252 144 238 154 210" fill="none" stroke="#b8322a" stroke-width="9"/><path d="M86 210 C96 238 112 252 120 254 C128 252 144 238 154 210" fill="none" stroke="#f3c94a" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M70 316 C66 336 66 354 68 372 M120 318 V378 M170 316 C174 336 174 354 172 372" fill="none" stroke="#c4b087" stroke-width="3"/>
+    <path d="M36 288 C90 300 150 300 204 288 L205 302 C150 314 90 314 35 302 Z" fill="#7a4a26"/><path d="M110 290 h20 v22 h-20 Z" fill="#f3c94a"/><path d="M115 295 h10 v12 h-10 Z" fill="#7a4a26"/>
+    <path d="M30 222 C40 200 62 196 76 210 C64 226 46 236 30 238 Z" fill="#c8382e"/><circle cx="50" cy="220" r="11" fill="#f3c94a"/><circle cx="50" cy="220" r="5" fill="#e08a2a"/></g>` : '';
   return `<svg class="beast-figure" viewBox="-60 0 360 468" role="img" aria-label="The Note Beast${placard ? ', holding up a note' : ''}">
+  ${cloak}
   ${pose === 'sit' || placard ? '' : `<path d="M172 300 C214 318 236 300 226 268" fill="none" stroke="${ink}" stroke-width="13"/><path d="M172 300 C214 318 236 300 226 268" fill="none" stroke="${fur}" stroke-width="7"/><path d="M227 274 C210 262 212 240 226 232 C240 242 244 262 227 274 Z" fill="${dark}" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>`}
   ${pose === 'sit'
     ? `${beastColumn()}${sitLeg(82)}${sitLeg(132)}`
@@ -124,8 +144,9 @@ function beastFigure(mood, pose, placard = '', opts = {}) {
     <path d="M86 214 C96 236 144 236 154 214 C150 252 136 270 120 272 C104 270 90 252 86 214 Z" fill="${tan}"/>
     <path d="M60 316 L180 316 L186 352 L172 342 L161 356 L149 342 L137 356 L125 342 L113 356 L101 342 L89 356 L77 342 L66 356 L60 352 Z" fill="${dark}"/>
   </g>
+  ${tunic}
   ${arms}
-  <g transform="translate(20 0)">${beastHead(mood)}${opts.laurel ? beastLaurel() : ''}</g>
+  <g transform="translate(20 ${pose === 'aulos' ? 14 : 0})">${beastHead(mood)}${opts.laurel ? beastLaurel() : ''}</g>
   ${front}${opts.stabbed ? beastStabbed() : ''}
 </svg>`;
 }

@@ -118,6 +118,26 @@ function drawNote(c, x, s, d, S, Y, o = {}) {
   if (d && d.endsWith('.')) out += `<circle class="n-head ${cls}" cx="${x + S * 1.05}" cy="${(s - bottom) % 2 === 0 ? y - S / 2 : y}" r="${S * .17}"/>`;
   return { svg: out, stem };
 }
+// Two notes sounding together on one stem: a harmonic interval (Beastly Rhythms, Katie 2026-12-20).
+// lo and hi are staff steps. A 2nd can't share a column, so its upper head sits on the right of an up stem
+// and its lower head on the left of a down stem, as engravers do.
+function drawDyad(c, x, lo, hi, d, S, Y, o = {}) {
+  const base = (d || 'q').replace('.', ''), mid = CLEF[c].bottom + 4, cls = o.cls || '';
+  const up = o.up ?? (lo + hi) / 2 < mid, second = hi - lo === 1, shift = S * 1.12;
+  const hx = second && up ? x + shift : x, lx = second && !up ? x - shift : x;
+  let out = drawNote(c, lx, lo, d, S, Y, { cls, noStem: true }).svg + drawNote(c, hx, hi, d, S, Y, { cls, noStem: true }).svg;
+  let stem = null;
+  if (base !== 'w') {
+    const sx = up ? x + S * .55 : x - S * .55, from = up ? Y(lo) : Y(hi);
+    let end = up ? Y(hi) - S * 3.4 : Y(lo) + S * 3.4;
+    if (up ? end > Y(mid) : end < Y(mid)) end = Y(mid);
+    if (o.stemTo != null) end = o.stemTo;
+    out += `<line class="n-stem ${cls}" x1="${sx}" x2="${sx}" y1="${from}" y2="${end}" stroke-width="${S * .1}"/>`;
+    stem = { x: sx, end, up };
+    if (base === 'e' && !o.beamed) out += glyph('flag', sx - S * .06, up ? end + (1009 / 250) * S : end - (1009 / 250) * S, S, cls, !up);
+  }
+  return { svg: out, stem };
+}
 // A note you can tap to hear. it.sound overrides the written pitch, for a note changed by a key signature.
 const tapNote = (svg, it, x, y, S) => `<g class="tap-note" data-play="${it.sound || it.p}"><rect class="note-hit" x="${x - S * 1.1}" y="${y - S * 1.1}" width="${S * 2.2}" height="${S * 2.2}"/>${svg}</g>`;
 function drawRest(d, x, S, Y, c, cls = '') {
@@ -143,7 +163,7 @@ function timeSig(t, cx, yTop, S) {
 function staffSvg(o) {
   const c = o.clef || 't', S = o.S || 14, top = topOf(c), bottom = CLEF[c].bottom;
   const notes = (o.items || []).filter(i => i.p);
-  const steps = notes.map(i => stepOf(i.p)).concat(o.lo ?? [], o.hi ?? []);
+  const steps = notes.flatMap(i => i.p2 ? [stepOf(i.p), stepOf(i.p2)] : [stepOf(i.p)]).concat(o.lo ?? [], o.hi ?? []);
   // tight: only as much room as the clef and the notes need, for a staff that should fill its space (the Challenge sign)
   const maxS = o.tight ? Math.max(top + 2, ...steps) : Math.max(top + (c === 't' ? 3 : 0), ...steps), minS = o.tight ? Math.min(bottom - (c === 't' ? 3 : 1), ...steps) : Math.min(bottom - (c === 't' ? 4 : 0), ...steps);
   const pad = o.tight ? S * 1.1 : S * 2.2;
@@ -165,7 +185,7 @@ function staffSvg(o) {
   const groups = new Map(), inGroup = new Set();
   for (let i = 0; i < items.length; i++) {
     if (!(items[i].p && items[i].d === 'e')) continue;
-    let j = i; while (j + 1 < items.length && items[j + 1].p && items[j + 1].d === 'e') j++;
+    let j = i; while (j + 1 < items.length && items[j + 1].p && items[j + 1].d === 'e' && !items[j].beamBreak) j++;  // beamBreak: 6/8 beams in threes
     const run = []; for (let k = i; k <= j; k++) run.push(k);
     if (run.length === 3) groups.set(i, run);
     else for (let k = 0; k + 1 < run.length; k += 2) groups.set(run[k], [run[k], run[k + 1]]);
@@ -199,13 +219,15 @@ function staffSvg(o) {
     else if (it.gap) out += `<rect class="gap-box" x="${at - S * 1.1}" y="${yTop + S * .3}" width="${S * 2.2}" height="${staffH - S * .6}" rx="5"/>`;
     else if (groups.has(i)) {
       const g = groups.get(i), ss = g.map(k => stepOf(items[k].p)), mid = bottom + 4;
-      const up = ss.reduce((t, x) => t + x, 0) / ss.length < mid;
-      const end = up ? Math.min(...ss.map(Y)) - S * 3.2 : Math.max(...ss.map(Y)) + S * 3.2;
-      const drawn = g.map((k, n) => drawNote(c, placed[k], ss[n], 'e', S, Y, { cls: items[k].cls, up, stemTo: end, beamed: true, acc: items[k].acc }));
+      const hs = g.map((k, n) => items[k].p2 ? stepOf(items[k].p2) : ss[n]), all = ss.concat(hs);
+      const up = all.reduce((t, x) => t + x, 0) / all.length < mid;
+      const end = up ? Math.min(...hs.map(Y)) - S * 3.2 : Math.max(...ss.map(Y)) + S * 3.2;
+      const drawn = g.map((k, n) => items[k].p2 ? drawDyad(c, placed[k], ss[n], hs[n], 'e', S, Y, { cls: items[k].cls, up, stemTo: end, beamed: true })
+        : drawNote(c, placed[k], ss[n], 'e', S, Y, { cls: items[k].cls, up, stemTo: end, beamed: true, acc: items[k].acc }));
       out += g.map((k, n) => tapNote(drawn[n].svg, items[k], placed[k], Y(ss[n]), S)).join('');
       const x0 = drawn[0].stem.x, x1 = drawn.at(-1).stem.x;
       out += `<rect class="n-head" x="${Math.min(x0, x1) - S * .07}" y="${up ? end : end - S * .45}" width="${Math.abs(x1 - x0) + S * .14}" height="${S * .45}"/>`;
-    } else if (!pairs.has(i)) out += tapNote(drawNote(c, at, stepOf(it.p), it.d, S, Y, { cls: it.cls, acc: it.acc, noStem: it.noStem }).svg, it, at, Y(stepOf(it.p)), S);
+    } else if (!pairs.has(i)) out += tapNote((it.p2 ? drawDyad(c, at, stepOf(it.p), stepOf(it.p2), it.d, S, Y, { cls: it.cls }) : drawNote(c, at, stepOf(it.p), it.d, S, Y, { cls: it.cls, acc: it.acc, noStem: it.noStem })).svg, it, at, Y(stepOf(it.p)), S);
   });
   // the walk: notes climbing from the landmark to the note, each with its letter just above it; hint mode hides the last one.
   // Every letter sits on a real notehead (Katie: floating letters confused beginners).
@@ -353,6 +375,7 @@ function audioReady() {
     masterGain = actx.createGain(); masterGain.gain.value = 0.7; masterGain.connect(actx.destination);
     loadPiano(actx);
     loadBull(actx);
+    loadCounts(actx);
   }
   // an iPad can leave sound 'interrupted', not just suspended, after the microphone starts
   if (actx.state !== 'running') actx.resume();
@@ -551,21 +574,42 @@ function click(when = 0, accent = false) {
   os.start(t0); os.stop(t0 + .05);
   liveNodes.push(os);
 }
+// A voice counting the beats: one short clip per number, made with macOS's Samantha voice (say -v Samantha -r 200),
+// scheduled on the beat through Web Audio, since live speech on an iPad starts too late to keep time.
+const COUNT_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'and'];
+const countBuffers = [];
+function loadCounts(a) {
+  COUNT_WORDS.forEach((w, i) => fetch(`sounds/count-${w}.m4a`).then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => a.decodeAudioData(d, ok, no))).then(b => { countBuffers[i] = b; }).catch(() => {}));
+}
+function countWord(n, when = 0) {
+  const a = audioReady(), b = countBuffers[n - 1];
+  if (!a) return;
+  if (!b) return click(when, n === 1);  // not loaded yet: a tick stands in
+  const src = a.createBufferSource(), g = a.createGain(), t0 = a.currentTime + when + .01;
+  src.buffer = b; g.gain.value = 1.1;
+  src.connect(g); g.connect(masterGain); src.start(t0);
+  liveNodes.push(src);
+  soundingUntil = Math.max(soundingUntil, performance.now() + (when + .5) * 1000);
+}
 // Plays [{ midi, beats, vol }]; rests have no midi. onNote(i) fires as each one sounds.
 // With metro, a metronome counts in for a bar and keeps ticking under the music, so lengths can be heard against the beat.
 // metro.tail adds a full bar of ticks after the bar the music ends in, so the beat carries on past the last note.
+// metro.count: a voice counts 1, 2, 3… in each bar instead of the ticks; metro.ands adds "and" halfway through each beat.
 function playSeq(list, bpm = 96, onNote, metro) {
   hush();
   const beat = 60 / bpm, perBar = metro?.perBar || 4, lead = metro ? perBar * beat : 0;
   let t = lead;
   list.forEach((n, i) => {
-    if (n.midi != null) tone(n.midi, t, n.len ?? n.beats * beat * .92, n.vol ?? .6);
+    const play = n.reed ? reedTone : tone, len = n.len ?? n.beats * beat * (n.reed ? .86 : .92);
+    if (n.midi != null) play(n.midi, t, len, n.vol ?? .6);
+    if (n.midi2 != null) play(n.midi2, t, len, n.vol ?? .6);
     if (onNote) seqTimers.push(setTimeout(() => onNote(i), t * 1000));
     t += n.beats * beat;
   });
   if (metro) {
     const bars = Math.ceil(t / beat / perBar - .001) + (metro.tail ? 1 : 0);
-    for (let b = 0; b < bars * perBar; b++) click(b * beat, b % perBar === 0);
+    for (let b = 0; b < bars * perBar; b++) metro.count ? (countWord(b % perBar + 1, b * beat), metro.said?.(b % perBar + 1, b * beat)) : metro.hit ? metro.hit(b * beat, b % perBar === 0, b) : click(b * beat, b % perBar === 0);
+    if (metro.ands) for (let b = 0; b < bars * perBar; b++) { countWord(7, (b + .5) * beat); metro.said?.(7, (b + .5) * beat); }
   }
   if (onNote) seqTimers.push(setTimeout(() => onNote(-1), t * 1000));
   return t;

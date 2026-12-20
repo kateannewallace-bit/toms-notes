@@ -303,7 +303,7 @@ JOURNEYS.polyphemus = {
   },
   wrong: () => { sayIn('giant-roar', 'ROAR!'); giantRoar(.2); },
   arrival: () => `<g transform="translate(720 182) scale(.8)" stroke="${BEAST_INK}" stroke-width="3"><path d="M0 40 L240 40 C230 60 210 70 180 70 L40 70 C18 68 6 56 0 40 Z" fill="#5b3922"/><path d="M120 40 L120 -60" stroke-width="5"/><path d="M76 -56 L170 -56 L164 20 L82 20 Z" fill="#f3ecd9"/><path d="M82 -14 L164 -14" stroke="#b8322a" stroke-width="6"/></g>
-    ${person(750, 216, { s: .6, robe: '#e7c3c3', hair: '#3b2a1d', beard: '#3b2a1d', arms: 'up', cls: 'athenian a2' })}${person(890, 216, { s: .6, robe: '#cfe6f5', arms: 'up', cls: 'athenian a3' })}
+    ${greekFolk(750, 216, { s: .6, k: 0, arms: 'up', cls: 'athenian a2' })}${greekFolk(890, 216, { s: .6, k: 3, arms: 'up', cls: 'athenian a3' })}
     ${bubbleSvg('We escaped!', 820, 200)}`,
   arrive: () => { sayIn('giant-roar', 'Come back!', 4000); giantRoar(1); },
   step: () => {},
