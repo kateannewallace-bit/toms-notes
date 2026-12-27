@@ -188,54 +188,19 @@ function rowerSvg() {
     <g class="arm">${elimb('M316 116 L324 142 L352 136', 11, BEAST_FUR)}<circle cx="354" cy="136" r="8" fill="${BEAST_FUR}"/></g>
   </g>`;
 }
-// The world the boat passes through, Crete on the left and Athens on the right; it slides left as the round goes on.
-function worldSvg() {
-  const ink = BEAST_INK;
-  const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 30 Q-8 14 10 12 Q16 -4 36 4 Q52 -6 64 10 Q84 8 82 26 Q86 36 72 36 L8 36 Q-4 36 0 30 Z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/></g>`;
-  const ship = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M0 40 L170 40 C164 56 150 64 130 64 L30 64 C14 62 4 52 0 40 Z" fill="#5b3922"/><path d="M170 40 C180 30 188 22 196 22 C190 34 182 44 172 52 Z" fill="#5b3922"/>
-    <path d="M-6 36 C-14 24 -12 14 -6 8 C-4 20 0 28 6 38 Z" fill="#5b3922"/><ellipse cx="158" cy="48" rx="6" ry="4" fill="#fff"/><circle cx="159" cy="48" r="2" fill="${ink}"/>
-    <path d="M86 40 L86 -40" stroke-width="4"/><path d="M50 -36 L122 -36 L118 20 L54 20 Z" fill="#f3ecd9"/><path d="M54 -6 L118 -6" stroke="#b8322a" stroke-width="5"/>
-    ${Array.from({ length: 7 }, (_, k) => `<path d="M${30 + k * 18} 58 L${22 + k * 18} 78" stroke="#8a5a2b" stroke-width="3"/>`).join('')}</g>`;
-  const dolphin = (x, y, s = 1, flip = false) => `<g class="dolphin" transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M0 20 C10 0 40 -8 66 2 C74 4 82 8 88 10 C80 12 74 12 70 12 C66 20 54 26 40 26 C30 26 22 24 16 22 L4 32 L6 20 Z" fill="#7d93a8"/><path d="M34 2 L42 -10 L46 4 Z" fill="#7d93a8"/><circle cx="72" cy="7" r="2" fill="${ink}"/></g>`;
-  const island = (x, temple) => `<g stroke="${ink}" stroke-width="2.5"><path d="M${x} ${SEA_Y} C${x + 30} ${SEA_Y - 60} ${x + 150} ${SEA_Y - 70} ${x + 200} ${SEA_Y} Z" fill="#cdb98a"/>
-    <path d="M${x + 50} ${SEA_Y - 40} q10 -16 20 0 M${x + 120} ${SEA_Y - 44} q12 -18 24 0" fill="#6b8e3a"/>
-    ${temple ? `<g transform="translate(${x + 72} ${SEA_Y - 92})"><path d="M0 22 L28 6 L56 22 Z" fill="#f3ecd9"/><rect x="2" y="22" width="52" height="5" fill="#f3ecd9"/><path d="M8 27 V46 M20 27 V46 M36 27 V46 M48 27 V46" stroke-width="3"/><rect x="0" y="46" width="56" height="5" fill="#f3ecd9"/></g>` : ''}</g>`;
-  const mermaid = (x, y) => `<g class="mermaid" transform="translate(${x} ${y})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M10 0 C30 4 46 18 52 30 C60 24 70 24 74 28 C66 30 60 36 58 40 C48 36 34 34 20 30 Z" fill="#3fa38f"/><path d="M8 -26 C18 -26 20 -8 12 0 C6 4 2 -6 2 -14 Z" fill="#e8b98c"/>
-    <circle cx="8" cy="-34" r="10" fill="#e8b98c"/><path d="M-2 -38 C0 -52 22 -50 20 -34 C26 -20 24 -6 18 2 C14 -10 12 -24 -2 -38 Z" fill="#d9534f"/><circle cx="12" cy="-35" r="1.8" fill="${ink}"/></g>`;
-  const nymph = (x, y) => `<g class="nymph" transform="translate(${x} ${y})" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round">
-    <circle cx="0" cy="-46" r="10" fill="#e8b98c"/><path d="M-10 -50 C-8 -62 10 -62 10 -50 L12 -36 L-12 -36 Z" fill="#3b2a1d"/><circle cx="4" cy="-47" r="1.8" fill="${ink}"/>
-    <path d="M-12 -36 L12 -36 L18 6 L-18 6 Z" fill="#cfe6f5"/><path d="M12 -30 L28 -44" stroke="#e8b98c" stroke-width="6"/><path d="M28 -44 L30 -60" stroke="#c9a14a" stroke-width="3"/>
-    <path d="M-30 6 C-20 -4 20 -4 32 6 C20 14 -20 14 -30 6 Z" fill="#7d93a8"/></g>`;
-  const gull = (x, y) => `<path d="M${x} ${y} q8 -8 16 0 q8 -8 16 0" fill="none" stroke="${ink}" stroke-width="2.5"/>`;
-  const amphora = (x) => `<g transform="translate(${x} ${SEA_Y - 8}) rotate(-25)" stroke="${ink}" stroke-width="2"><path d="M-6 -20 L6 -20 L6 -14 C16 -8 16 10 0 20 C-16 10 -16 -8 -6 -14 Z" fill="#c8743c"/><path d="M-8 -6 L8 -6" stroke="#3b2a1d" stroke-width="3"/></g>`;
-  // Crete: Knossos palace with its red columns, on the island where the labyrinth was
-  const crete = `<g stroke="${ink}" stroke-width="2.5"><path d="M-40 ${SEA_Y} C40 ${SEA_Y - 120} 260 ${SEA_Y - 130} 380 ${SEA_Y} Z" fill="#d9c79a"/>
+// The two ends of the High Seas voyage; everything in between is in journeys11.js.
+// Crete: Knossos palace with its red columns, on the island where the labyrinth was
+const cretePic = () => { const ink = BEAST_INK; return `<g stroke="${ink}" stroke-width="2.5"><path d="M-40 ${SEA_Y} C40 ${SEA_Y - 120} 260 ${SEA_Y - 130} 380 ${SEA_Y} Z" fill="#d9c79a"/>
     <g transform="translate(70 ${SEA_Y - 112})"><rect x="0" y="0" width="150" height="10" fill="#e9dfc8"/><rect x="0" y="36" width="150" height="8" fill="#e9dfc8"/>${Array.from({ length: 6 }, (_, k) => `<path d="M${10 + k * 26} 10 L${14 + k * 26} 36 L${22 + k * 26} 36 L${26 + k * 26} 10 Z" fill="#b8322a"/>`).join('')}
     <path d="M0 -8 L10 0 M20 -8 L30 0 M120 -8 L130 0 M140 -8 L150 0" stroke-width="3"/></g>
-    <text x="140" y="${SEA_Y - 16}" text-anchor="middle" class="place-name">Crete</text></g>`;
-  // Athens: the Acropolis with the Parthenon on its hill, the city below, and the harbor with its dock
-  const athens = `<g stroke="${ink}" stroke-width="2.5">
+    <text x="140" y="${SEA_Y - 16}" text-anchor="middle" class="place-name">Crete</text></g>`; };
+// Athens: the Acropolis with the Parthenon on its hill, the city below, and the harbor with its dock
+const athensPic = () => { const ink = BEAST_INK; return `<g stroke="${ink}" stroke-width="2.5">
     <path d="M3330 ${SEA_Y} C3380 ${SEA_Y - 50} 3420 ${SEA_Y - 92} 3520 ${SEA_Y - 96} C3620 ${SEA_Y - 96} 3680 ${SEA_Y - 60} 3760 ${SEA_Y} Z" fill="#d9c79a"/>
     <g transform="translate(3460 ${SEA_Y - 162})"><path d="M0 26 L60 4 L120 26 Z" fill="#f3ecd9"/><rect x="2" y="26" width="116" height="7" fill="#f3ecd9"/>${Array.from({ length: 8 }, (_, k) => `<path d="M${8 + k * 15} 33 V62" stroke-width="4"/>`).join('')}<rect x="0" y="62" width="120" height="7" fill="#f3ecd9"/></g>
     ${[3360, 3600, 3660].map((x, k) => `<g transform="translate(${x} ${SEA_Y - 44 + k * 6})"><rect x="0" y="10" width="40" height="30" fill="#efe6d2"/><path d="M-4 12 L20 0 L44 12 Z" fill="#c8743c"/></g>`).join('')}
     <rect x="3640" y="${SEA_Y - 14}" width="360" height="22" fill="#a87b3a"/>${Array.from({ length: 8 }, (_, k) => `<path d="M${3650 + k * 45} ${SEA_Y + 8} V${SEA_Y + 30}" stroke="#5b3922" stroke-width="6"/>`).join('')}
-    <text x="3420" y="${SEA_Y - 22}" text-anchor="middle" class="place-name">Athens</text></g>`;
-  return `<g id="world" class="world">
-    ${[[160, 30, 1], [520, 50, .8], [900, 24, 1.1], [1260, 46, .9], [1640, 28, 1], [2020, 52, .8], [2400, 22, 1.2], [2780, 44, .9], [3160, 30, 1], [3820, 40, .9]].map(([x, y, s]) => cloud(x, y, s)).join('')}
-    ${gull(620, 70)}${gull(660, 84)}${gull(1720, 64)}${gull(2950, 80)}${gull(3000, 66)}
-    ${crete}
-    ${island(1320, true)}${island(2560, false)}${island(2980, true)}
-    ${ship(600, SEA_Y - 54, .9)}${ship(1880, SEA_Y - 60, 1)}${ship(3080, SEA_Y - 50, .8)}
-    ${athens}
-    <rect x="-200" y="${SEA_Y}" width="${WORLD_W + 400}" height="120" fill="#4f8fc4"/>
-    ${dolphin(1060, SEA_Y - 30)}${dolphin(1140, SEA_Y - 20, .8)}${dolphin(2280, SEA_Y - 28, 1, true)}${dolphin(3260, SEA_Y - 24, .9)}
-    ${mermaid(1500, SEA_Y + 4)}${nymph(2160, SEA_Y + 2)}${mermaid(2720, SEA_Y + 4)}${nymph(3360, SEA_Y + 2)}
-    ${amphora(840)}${amphora(2440)}
-  </g>`;
-}
+    <text x="3420" y="${SEA_Y - 22}" text-anchor="middle" class="place-name">Athens</text></g>`; };
 // The Athenians on the dock: cheering, arms up, one holding out a kylix of wine.
 function athensCrowdSvg() {
   const ink = BEAST_INK;  // the Athenians are greekFolk (endings2.js), 2026-12-20
@@ -253,14 +218,7 @@ function athensCrowdSvg() {
 // the traveler (which may change partway, like leaving the cave for the ship), the welcome at the end, and its sounds.
 // More are added in journeys.js.
 const JOURNEYS = {
-  sea: {
-    title: 'Note Beast On The High Seas', aria: 'Note Beast rowing a boat from Crete to Athens',
-    sky: ['#bfe0f5', '#eaf5fb'], skyH: SEA_Y, sight: 'Athens is in sight!', done: 'Note Beast made it to Athens!',
-    world: worldSvg, traveler: () => rowerSvg(),
-    front: () => `<path class="waves" d="${Array.from({ length: 30 }, (_, k) => `M${k * 40 - 40} ${SEA_Y + 14} q10 -8 20 0 t20 0`).join(' ')}" fill="none" stroke="#cfe6f5" stroke-width="3"/>`,
-    arrival: () => `${athensCrowdSvg()}${petalsSvg()}${bubbleSvg('Welcome to Athens!')}`,
-    step: () => splash(.35),
-  },
+  sea: {},  // its place in the list; the voyage is in journeys11.js
 };
 const petalsSvg = (colors = ['#f3c94a', '#e0517a', '#fff', '#8fae55']) => `<g class="petals">${Array.from({ length: 24 }, (_, k) => `<circle cx="${700 + (k * 37) % 290}" cy="${20 + (k * 53) % 90}" r="5" fill="${colors[k % colors.length]}" style="animation-delay:${(k % 8) * .15}s"/>`).join('')}</g>`;
 const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - w / 2}" y="16" width="${w}" height="44" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="${x}" y="45" text-anchor="middle" class="bubble-text">${text}</text></g>`;
@@ -362,7 +320,7 @@ function renderWalk() {
   const head = `<header class="top"><h1>${J().title}</h1><button class="ghost" data-act="home">Home</button></header>`;
   // the title card (Katie, 2026-11-28): what Note Beast is setting out to do, with a picture of him on the way (covers.js), before the first note
   if (w.phase === 'intro') {
-    return `${head}<div class="labor-intro"><div class="scene-wrap">${coverSvg(w.j)}</div>
+    return `${head}<div class="labor-intro">${J().sub ? `<p class="labor-sub">${J().sub}</p>` : ''}<div class="scene-wrap">${coverSvg(w.j)}</div>
       <p class="lesson">${esc(J().intro || '')}</p><div class="next-row"><button class="start big" data-act="walk-begin">Let’s go!</button></div></div>`;
   }
   if (w.phase === 'done') {

@@ -1340,7 +1340,6 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 @keyframes hc-spurt { from { transform: scaleY(.75); } to { transform: scaleY(1.1); } }
 .voyage .pg-sfx { font: 900 26px var(--font); fill: #f7d14a; stroke: #2a1a10; stroke-width: 1.5; text-anchor: middle; opacity: 0; }
 .voyage.pg1 .pg-sfx { animation: crash-once 1.8s .1s linear 1 both; }
-.voyage .cranes { transition: translate 9s linear; } .voyage.pg2 .cranes { translate: -900px 20px; }
 .voyage .ic-feather { animation: ic-fall 2.4s ease-in infinite; }
 @keyframes ic-fall { from { translate: 0 0; rotate: 0deg; opacity: 1; } to { translate: -30px 110px; rotate: 40deg; opacity: 0; } }
 .voyage.pg4 .sun-glow circle:first-child { animation: sun-pulse .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
@@ -1356,7 +1355,7 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 @keyframes gust-run { to { stroke-dashoffset: 90; } }
 .voyage .pg-leap { animation: pg-leap 2.4s ease-in-out infinite; }
 @keyframes pg-leap { 0%, 100% { translate: 0 20px; } 50% { translate: 0 -24px; } }
-@media (prefers-reduced-motion: reduce) { .voyage .hc-spurt, .voyage .ic-feather, .voyage .sun-glow circle, .voyage .storm-flash, .voyage .pg-fizz, .voyage .pg-tumble, .voyage .gust path, .voyage .pg-leap { animation: none !important; } .voyage .cranes { transition: none; } .voyage.pg6 .storm-flash { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .voyage .hc-spurt, .voyage .ic-feather, .voyage .sun-glow circle, .voyage .storm-flash, .voyage .pg-fizz, .voyage .pg-tumble, .voyage .gust path, .voyage .pg-leap { animation: none !important; } .voyage.pg6 .storm-flash { opacity: 1; } }
 
 /* Note Beast Brings Wine to the Centaurs (journeys8.js) */
 .voyage .wj-rustle { animation: buzz .25s ease-in-out infinite alternate; }
@@ -1411,9 +1410,9 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .arrived .voyage .cb-hera, .arrived .voyage .cb-kind, .arrived .voyage .cb-bulltag { opacity: 0; }
 .voyage .arrival .cb-carry { opacity: 0; }
 .arrived .voyage .arrival .cb-wrestle { animation: cb-wrestle 3.4s .6s ease-in-out forwards; } @keyframes cb-wrestle { 0%, 80% { opacity: 1; translate: 0 0; } 20%, 60% { translate: 8px 0; } 40% { translate: -8px 0; } 100% { opacity: 0; } }
-.arrived .voyage .arrival .cb-carry { animation: cb-carry 5s 3.8s ease-in-out forwards; } @keyframes cb-carry { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 1; translate: 230px 0; } }
-.walk-done .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .walk-done .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 230px 0; }
-@media (prefers-reduced-motion: reduce) { .voyage .sp-snow circle, .voyage .sp-lamb, .voyage .bull-fire { animation: none; } .arrived .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .arrived .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 230px 0; } }
+.arrived .voyage .arrival .cb-carry { animation: cb-carry 5s 3.8s ease-in-out forwards; } @keyframes cb-carry { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 1; translate: 150px 0; } }
+.walk-done .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .walk-done .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 150px 0; }
+@media (prefers-reduced-motion: reduce) { .voyage .sp-snow circle, .voyage .sp-lamb, .voyage .bull-fire { animation: none; } .arrived .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .arrived .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 150px 0; } }
 
 /* bar blocks: pale bricks of color, one per bar, to count (Katie, 2026-12-20) */
 .bar-block { stroke: none; }
@@ -1503,3 +1502,93 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .aulos-scene .br-say-t { font: 800 40px var(--font, Georgia); fill: #2a1a10; }
 .aulos-scene .br-say-t.small { font-size: 30px; font-style: italic; }
 @media (prefers-reduced-motion: reduce) { .aulos-scene.count .br-orator { animation: none; } }
+
+/* Pegasus's scares (Katie, 2026-12-27): the bronze birds and their feathers, the gadfly and the fall, Typhon's grab */
+.voyage .pg-dark { opacity: 0; transition: opacity 1.2s; } .voyage.pg6:not(.pg9) .pg-dark { opacity: .55; } .voyage.ty1:not(.hit5) .pg-dark { opacity: .7; }
+.voyage .st-flock { translate: 260px -30px; opacity: 0; } .voyage.st1 .st-flock { translate: 0 0; opacity: 1; transition: translate 1.6s ease-out, opacity .5s; }
+/* whoever has had their turn flies off, so the next scare has the sky to itself */
+.voyage .ic-off, .voyage .zeus-off, .voyage .bo-off { transition: translate 2s ease-in, opacity 1.6s .3s; } .voyage.gf1 .ic-off { translate: 420px -120px; opacity: 0; } .voyage.pg10 .zeus-off { translate: 0 -160px; opacity: 0; } .voyage.ty1 .bo-off { translate: 300px -180px; opacity: 0; }
+.voyage .st-dart { animation: st-dart 1.4s linear infinite; } @keyframes st-dart { from { translate: 260px -40px; } to { translate: -760px 70px; } }
+.voyage .pg-duck { animation: pg-duck .5s ease-in-out infinite alternate; } @keyframes pg-duck { from { translate: 0 -10px; } to { translate: -8px 14px; } }
+.voyage .pg-rattle { transform-box: fill-box; transform-origin: 50% 100%; animation: pg-rattle .12s linear infinite alternate; } @keyframes pg-rattle { from { rotate: -22deg; } to { rotate: 22deg; } }
+.voyage .gf-buzz { animation: gf-buzz .3s ease-in-out infinite alternate; } @keyframes gf-buzz { from { translate: -5px 4px; } to { translate: 6px -6px; } }
+.voyage .gf-buck { transform-box: view-box; transform-origin: 320px 176px; animation: gf-buck .35s ease-in-out infinite alternate; } @keyframes gf-buck { from { rotate: -9deg; } to { rotate: 8deg; } }
+.voyage .gf-fall { animation: gf-fall 1s ease-out 1 both; } @keyframes gf-fall { from { translate: -230px -110px; } to { translate: 0 0; } }
+.voyage .gf-spin { transform-box: fill-box; transform-origin: center; animation: gf-spin 1.5s linear infinite; } @keyframes gf-spin { to { rotate: 360deg; } }
+.voyage .ty-hold { animation: ty-hold .28s ease-in-out infinite alternate; } @keyframes ty-hold { from { translate: 0 -3px; } to { translate: 0 5px; } }
+.voyage .ty-snake { animation: ty-snake 1.1s ease-in-out infinite alternate; } @keyframes ty-snake { from { translate: -3px 2px; } to { translate: 4px -4px; } }
+.voyage .ty-boil { opacity: 0; } .voyage.ty1:not(.ty2) .ty-boil { opacity: 1; transition: opacity .5s; }
+.voyage .ty-boil > circle { animation: ty-boil .5s ease-in-out infinite alternate; } @keyframes ty-boil { from { translate: 0 5px; } to { translate: 0 -9px; } }
+.voyage .ty-ow { opacity: 0; } .voyage.hit5 .ty-ow { opacity: 1; }
+.voyage.hit5 .ty-ow { clip-path: inset(-400px -400px 24px -400px); } .voyage.hit5 .ty-sink { translate: 0 340px; transition: translate 2.8s 1.1s ease-in; }
+.voyage.hit5 .foe5 .after { opacity: 0; transition: opacity 1s 3.6s; } .voyage .foe5 .ty-foam { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .voyage .st-dart, .voyage .pg-duck, .voyage .pg-rattle, .voyage .gf-buzz, .voyage .gf-buck, .voyage .gf-fall, .voyage .gf-spin, .voyage .ty-hold, .voyage .ty-snake, .voyage .ty-boil > circle { animation: none; } }
+
+/* Note Beast On The High Seas (journeys11.js, Katie, 2026-12-27) */
+.voyage .ts-stomp { animation: hop .4s ease-in-out infinite alternate; }
+.voyage .ts-rain, .voyage .th-rain { opacity: 0; } .voyage.hs2:not(.hit1) .ts-rain { opacity: 1; } .voyage.hs4:not(.hs6) .th-rain { opacity: 1; }
+.voyage .ts-boulder { animation: ts-boulder 1.65s ease-in infinite both; } @keyframes ts-boulder { 0% { translate: 260px -110px; opacity: 1; } 35% { translate: 130px -170px; } 60% { translate: 0 30px; opacity: 1; } 62%, 100% { translate: 0 60px; opacity: 0; } }
+.voyage .ts-splash { animation: ts-splash 1.65s linear infinite both; } @keyframes ts-splash { 0%, 5% { opacity: 1; } 40%, 100% { opacity: 0; } }
+.voyage .th-puff { animation: bob-slow 1.4s ease-in-out infinite alternate; } .voyage .th-plume, .voyage .th-blast { opacity: 0; transition: opacity .4s; } .voyage.hs4 .th-plume, .voyage.hs4 .th-blast { opacity: 1; } .voyage.hs4 .th-puff { opacity: 0; }
+.voyage.hs4 .th-blast { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker .3s ease-in-out infinite alternate; }
+.voyage .th-bomb { animation: th-bomb 1.7s ease-in infinite; } @keyframes th-bomb { from { translate: 60px -260px; } to { translate: -20px 40px; } }
+.voyage .hs-ash { opacity: 0; transition: opacity 1s; } .voyage.hs4:not(.hs7) .hs-ash { opacity: 1; }
+.voyage .hs-surf { animation: hs-surf .9s ease-in-out infinite alternate; } @keyframes hs-surf { from { translate: 0 6px; } to { translate: 10px -8px; } }
+.voyage .hs-swim { animation: hs-swim 1.1s ease-in-out infinite alternate; } @keyframes hs-swim { from { translate: 0 8px; } to { translate: 6px -4px; } }
+.voyage .hs-squeeze { animation: buzz .35s ease-in-out infinite alternate; }
+.voyage .as-isle, .voyage .as-peek, .voyage .as-glad { transition: opacity .2s; }
+.voyage .as-peek, .voyage .as-glad { opacity: 0; } .voyage.hs8 .as-isle { opacity: 0; } .voyage.hs8:not(.hs9) .as-peek { opacity: 1; } .voyage.hit2 .as-glad { opacity: 1; }
+.voyage.hit2 .as-sink { translate: 0 260px; transition: translate 4s 2.6s ease-in; }
+.voyage .ss-eyes { opacity: 0; transition: opacity .8s; } .voyage.hs11:not(.hs12) .ss-eyes { opacity: 1; }
+.voyage .ss-flee, .voyage .ss-foam { opacity: 0; } .voyage.hit3 .ss-flee { opacity: 1; } .voyage.hit3 .ss-sink { translate: 120px 330px; transition: translate 1.8s .9s ease-in; }
+.voyage.hit3:not(.fx-dawn) .ss-foam { opacity: 1; transition: opacity .3s 1.4s; }
+.voyage .hs-dolphins { opacity: 0; transition: opacity 1s; } .voyage.fx-dawn .hs-dolphins { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .voyage .ts-stomp, .voyage .ts-boulder, .voyage .ts-splash, .voyage .th-puff, .voyage .th-blast, .voyage .th-bomb, .voyage .hs-surf, .voyage .hs-swim, .voyage .hs-squeeze { animation: none !important; } }
+/* night on the High Seas: dark enough for stars, light enough to see the serpent */
+.voyage.journey-sea.fx-night:not(.fx-dawn) .j6-dim { opacity: .16; }
+
+/* A Little Note Beast Adventure (journeys12.js, Katie, 2026-12-27) */
+.voyage .calf-ear { transform-box: fill-box; transform-origin: 90% 10%; animation: calf-ear 1.8s ease-in-out infinite alternate; } @keyframes calf-ear { from { rotate: -4deg; } to { rotate: 9deg; } }
+.voyage .calf-tail { transform-box: fill-box; }
+.voyage .calf-a, .voyage .calf-b { transform-box: fill-box; transform-origin: 50% 0; }
+.voyage .rowing .calf-a { animation: calf-step .7s ease-in-out 1; } .voyage .rowing .calf-b { animation: calf-step .7s ease-in-out 1 reverse; }
+.voyage .calf-run .calf-a { animation: calf-step .32s linear infinite; } .voyage .calf-run .calf-b { animation: calf-step .32s linear infinite reverse; }
+@keyframes calf-step { 0%, 100% { rotate: 0deg; } 25% { rotate: 24deg; } 75% { rotate: -24deg; } }
+.voyage .rowing .uncle-walk { animation: uncle-walk .7s ease-in-out 1; } @keyframes uncle-walk { 0%, 100% { translate: 0 0; } 25% { translate: 0 -5px; } 50% { translate: 3px 0; } 75% { translate: 0 -5px; } }
+.voyage .lnb-roll { transform-box: fill-box; transform-origin: center; animation: lnb-roll 1s linear infinite; } @keyframes lnb-roll { to { rotate: 360deg; } }
+.voyage .lnb-bounce { animation: lnb-bounce .55s cubic-bezier(.3, 0, .6, 1) infinite alternate; } @keyframes lnb-bounce { from { translate: 0 0; } to { translate: 12px -34px; } }
+.voyage .lnb-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: lnb-wobble .4s ease-in-out infinite alternate; } @keyframes lnb-wobble { from { rotate: -9deg; } to { rotate: 9deg; } }
+.voyage .lnb-dust { animation: lnb-dust .5s linear infinite; } @keyframes lnb-dust { from { opacity: 1; translate: 0 0; } to { opacity: .2; translate: -30px -8px; } }
+.voyage .lnb-stomp { animation: lnb-stomp .32s ease-in-out infinite alternate; } .voyage .lnb-stomp.late { animation-delay: -.32s; } @keyframes lnb-stomp { from { translate: 0 0; } to { translate: 0 -20px; } }
+.voyage .lnb-slide { animation: hs-surf .25s ease-in-out infinite alternate; }
+.voyage .jar-kick { transform-box: fill-box; transform-origin: 50% 100%; animation: lnb-wobble .2s ease-in-out infinite alternate; }
+.voyage .gr-splash { animation: gr-splash .64s ease-out infinite; } @keyframes gr-splash { from { translate: 0 20px; opacity: 1; } to { translate: 0 -34px; opacity: 0; } }
+.voyage .ch-first { transition: opacity .15s; } .voyage.hit1 .ch-first { opacity: 0; }
+.voyage.ch4 .goat-hop { translate: 60px 0; transition: translate 1s; } .voyage.ch4:not(.ch6) .goat-spin { animation: goat-spin .9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes goat-spin { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -90px; rotate: -24deg; } }
+.voyage .ch-wash { transition: opacity .2s; } .voyage.ch6 .ch-wash { opacity: 0; }
+.voyage .ch-splash, .voyage .ch-stopped, .voyage .ch-bear, .voyage .ch-half { opacity: 0; } .voyage.ch7:not(.ch8) .ch-splash { opacity: 1; }
+.voyage.ch8:not(.ch10) .ch-stopped { opacity: 1; } .voyage.ch9:not(.ch10) .ch-bear { opacity: 1; transition: opacity .3s; } .voyage.hit2:not(.ch12) .ch-half { opacity: 1; }
+.voyage .gr-bush { animation: buzz .25s ease-in-out infinite alternate; } .voyage.gr6 .gr-run { translate: 900px 0; transition: translate 3.4s ease-in; }
+.voyage .gr-back { opacity: 0; transition: opacity .4s; } .voyage.hit3 .gr-back { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .voyage .calf *, .voyage .uncle-walk, .voyage .lnb-roll, .voyage .lnb-bounce, .voyage .lnb-wobble, .voyage .lnb-dust, .voyage .lnb-stomp, .voyage .lnb-slide, .voyage .jar-kick, .voyage .gr-splash, .voyage .goat-spin, .voyage .gr-bush { animation: none !important; } }
+
+.voyage.gr6 .gr-run { opacity: 0; transition: translate 3.4s ease-in, opacity .5s 2.8s; }
+.voyage .lnb-roll.fast { animation-duration: .6s; } .voyage .lnb-rattle { animation: lnb-rattle .16s linear infinite alternate; } @keyframes lnb-rattle { from { translate: 0 0; } to { translate: 2px -7px; } }
+.voyage .lnb-float { animation: hs-swim 1.2s ease-in-out infinite alternate; } .voyage .lnb-wobble.slow { animation-duration: 1.4s; }
+.voyage .lnb-fly { animation: lnb-fly 1.6s ease-in-out infinite alternate; } @keyframes lnb-fly { from { translate: 0 20px; } to { translate: 40px -30px; } }
+.voyage .ol-drops { opacity: 0; } .voyage.ol1:not(.ol3) .ol-drops { opacity: 1; } .voyage .ol-drop { animation: ol-drop .9s ease-in infinite; } @keyframes ol-drop { from { translate: 0 0; } to { translate: 0 80px; } }
+.voyage .ol-shot { animation: ol-shot .9s linear infinite; } @keyframes ol-shot { from { translate: 420px -130px; } to { translate: -120px 60px; } }
+.voyage.ol5 .ol-boar { opacity: 0; } .voyage .ol-boarstop { opacity: 0; } .voyage.ol6 .ol-boarstop { opacity: 1; }
+.voyage .ol-hollow2, .voyage .ol-chick, .voyage .ol-fam, .voyage .ol-press2, .voyage .ol-oil { opacity: 0; } .voyage.hit2 .ol-hollow { opacity: 0; } .voyage.hit2 .ol-hollow2 { opacity: 1; } .voyage.hit2:not(.hit3) .ol-chick { opacity: 1; } .voyage.hit3 .ol-fam { opacity: 1; transition: opacity .4s; }
+.voyage .ol-mum { opacity: 0; translate: 400px -200px; } .voyage.ol9:not(.ol10) .ol-mum { opacity: 1; translate: 0 0; transition: translate 1.8s ease-out; }
+.voyage.ol12 .ol-press1 { opacity: 0; } .voyage.ol12 .ol-press2 { opacity: 1; } .voyage.ol13 .ol-oil { opacity: 1; transition: opacity .8s; }
+.voyage .mk-wave { opacity: 0; } .voyage.mk-by .mk-wave { opacity: 1; } .voyage.hit2 .mk-flee { translate: 700px 0; opacity: 0; transition: translate 3.4s 1.2s ease-in, opacity .5s 4s; }
+.voyage .wo-blink { animation: wo-blink 3s linear infinite; } @keyframes wo-blink { 0%, 90%, 100% { opacity: 1; } 94% { opacity: 0; } }
+.voyage .wo-eyes, .voyage .wo-pack, .voyage .wo-pup, .voyage .wo-pup2 { opacity: 0; } .voyage.wo10:not(.wo11) .wo-eyes { opacity: 1; transition: opacity .8s; } .voyage.wo11 .wo-pack { opacity: 1; transition: opacity .4s; } .voyage.wo14 .wo-wtag { opacity: 0; }
+.voyage .wo-close { translate: 60px 0; transition: translate 2s ease-in-out; } .voyage.wo12 .wo-close { translate: 0 0; }
+.voyage.wo14:not(.fx-dawn) .wo-pup { opacity: 1; transition: opacity .6s; } .voyage.hit4 .wo-pup2 { opacity: 1; }
+.voyage .pup-wag { transform-box: fill-box; transform-origin: 0 100%; animation: calf-step .4s linear infinite; }
+.voyage .wo-fireglow { opacity: 0; } .voyage.hit3.journey-wolf:not(.wo14) .wo-fireglow { opacity: .2; animation: wo-glow .2s infinite alternate; } @keyframes wo-glow { from { opacity: .12; } to { opacity: .28; } }
+.voyage.journey-wolf.fx-night:not(.fx-dawn) .j6-dim { opacity: .2; } .voyage.journey-wolf .far-night { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .voyage .lnb-rattle, .voyage .lnb-float, .voyage .lnb-fly, .voyage .ol-drop, .voyage .ol-shot, .voyage .wo-blink, .voyage .pup-wag, .voyage .wo-fireglow { animation: none !important; } }
+.labor-sub { margin: 0; font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-style: italic; font-weight: 700; color: #9a3f22; }

@@ -46,18 +46,20 @@ const sunPath = (sun = [860, 62]) => `<g class="j9-glint">${Array.from({ length:
 // the ship waiting at the pier before they sail, and the same ship pulled up after they land
 const shipWaiting = (S, o) => `<g class="moored-start" transform="translate(${S - 350} 0)">${deckShip(o)}</g>`;
 const shipLanded = (L, o) => `<g class="moored-end" transform="translate(${L - 600} 0)">${deckShip(o)}</g>`;
-// a Phoenician ship: a round-bellied hull with a horse's head on the prow (the Greeks called these ships "horses"), a square sail
-// with purple stripes and a curling stern. Facing right, waterline at y = 0, about 380 long; o.crew draws people standing aboard.
+// a Phoenician ship, from the Assyrian palace reliefs: a round hull with a horse's head on the prow (Khorsabad; the Greeks called these
+// ships hippoi, "horses"), a fishtail stern, two rows of oars and round shields hung along the rail (Luli's fleet, Nineveh), and a sail
+// gathered by ropes. Facing right, waterline at y = 0, about 380 long; o.crew draws people standing aboard. o.eye === false makes a plain curved prow, for the Etruscans.
 const phoenShip = (x, y, s, o = {}) => jg(x, y, s, `
-  <path d="M0 -40 V-210" stroke-width="10"/><path d="M0 -40 V-210" stroke="#a87b4a" stroke-width="5"/><path d="M-96 -198 H96" stroke-width="8"/><path d="M-96 -198 H96" stroke="#a87b4a" stroke-width="4"/>
-  <path d="M-92 -194 H92 C88 -150 88 -110 92 -70 H-92 C-88 -110 -88 -150 -92 -194 Z" fill="${o.sail || '#efe2c4'}"/><path d="M-56 -194 V-70 M0 -194 V-70 M56 -194 V-70" stroke="${o.stripe || '#7a2a6a'}" stroke-width="12"/>
-  ${o.crew || ''}
-  <path d="M-172 -48 C-196 -70 -192 -110 -166 -116 C-180 -96 -176 -70 -160 -56 Z" fill="${o.hull || '#6a3a24'}"/>
+  <path d="M0 -40 V-210" stroke-width="10"/><path d="M0 -40 V-210" stroke="#a87b4a" stroke-width="5"/><path d="M0 -206 L-160 -54 M0 -206 L156 -54" stroke-width="1.6"/><path d="M-96 -198 H96" stroke-width="8"/><path d="M-96 -198 H96" stroke="#a87b4a" stroke-width="4"/>
+  <path d="M-92 -194 H92 C86 -150 86 -116 96 -84 C50 -68 -50 -68 -96 -84 C-86 -116 -86 -150 -92 -194 Z" fill="${o.sail || '#efe2c4'}"/><path d="M-56 -194 C-52 -150 -52 -116 -58 -75 M0 -194 V-72 M56 -194 C52 -150 52 -116 58 -75" fill="none" stroke="${o.stripe || '#7a2a6a'}" stroke-width="12"/><path d="M-28 -194 V-73 M28 -194 V-73 M-76 -194 C-70 -150 -70 -116 -78 -79 M76 -194 C70 -150 70 -116 78 -79" fill="none" stroke="#8a7a5a" stroke-width="1.5"/>
+  ${o.crew || ''}${[-150, -138].map(a => `<path d="M${a} -52 L${a - 34} 12" stroke-width="8"/><path d="M${a} -52 L${a - 34} 12" stroke="#c99a5a" stroke-width="4"/><path d="M${a - 28} 2 L${a - 40} 24" stroke-width="13"/><path d="M${a - 28} 2 L${a - 40} 24" stroke="#c99a5a" stroke-width="8"/>`).join('')}
+  <path d="M-170 -50 C-194 -74 -192 -104 -178 -122 L-206 -140 L-180 -140 L-168 -158 L-164 -126 C-174 -104 -172 -76 -152 -56 Z" fill="${o.hull || '#6a3a24'}"/>
   <path d="M-170 -50 H150 C162 -50 168 -56 172 -66 L182 -62 C178 -32 164 -2 128 4 H-124 C-150 0 -168 -22 -170 -50 Z" fill="${o.hull || '#6a3a24'}"/>
-  <path d="M-160 -36 H166 M-150 -20 H158" stroke="${o.trim || '#f3c94a'}" stroke-width="3"/>
-  <path d="M168 -62 C164 -88 170 -110 184 -120 L186 -132 L194 -120 C210 -118 222 -106 224 -94 C222 -86 212 -86 206 -90 C198 -88 192 -82 188 -72 L178 -60 Z" fill="${o.horse || '#c9a05a'}"/>
-  <path d="M176 -100 C172 -88 172 -76 176 -66 M182 -112 l-8 4 M180 -100 l-8 4 M178 -88 l-8 4" fill="none" stroke="#6a4424" stroke-width="3"/><circle cx="204" cy="-106" r="3.4" fill="${BEAST_INK}" stroke="none"/><circle cx="218" cy="-94" r="1.8" fill="${BEAST_INK}" stroke="none"/>
-  ${o.eye !== false ? '<circle cx="140" cy="-28" r="7" fill="#fff"/><circle cx="140" cy="-28" r="3" fill="#1d1712" stroke="none"/>' : ''}`, o.cls || '');
+  <path d="M-164 -34 H166 M-152 -12 H152" stroke="${o.trim || '#f3c94a'}" stroke-width="3"/>
+  <g class="oars">${[0, 1].map(r => Array.from({ length: 9 }, (_, k) => { const a = -104 + k * 25 + r * 10, b = [-26, -18][r], l = [46, 38][r]; return `<path d="M${a} ${b} L${a - l * .5} ${b + l}" stroke-width="6"/><path d="M${a} ${b} L${a - l * .5} ${b + l}" stroke="${r ? '#a87b4a' : '#d9ac6a'}" stroke-width="3"/>`; }).join('')).join('')}</g>
+  ${Array.from({ length: 10 }, (_, k) => `<circle cx="${-136 + k * 29}" cy="-50" r="12" fill="${[o.stripe || '#7a2a6a', '#d9a43a', '#f3ecd9'][k % 3]}"/><circle cx="${-136 + k * 29}" cy="-50" r="4" fill="#d9a43a" stroke-width="2"/>`).join('')}
+  ${o.eye === false ? `<path d="M158 -46 C176 -58 180 -84 170 -112 C186 -120 200 -112 198 -100 C206 -70 196 -44 178 -30 Z" fill="${o.hull || '#6a3a24'}"/>` : `<path d="M168 -62 C164 -88 170 -110 184 -120 L186 -132 L194 -120 C210 -118 222 -106 224 -94 C222 -86 212 -86 206 -90 C198 -88 192 -82 188 -72 L178 -60 Z" fill="${o.horse || '#c9a05a'}"/>
+  <path d="M176 -100 C172 -88 172 -76 176 -66 M182 -112 l-8 4 M180 -100 l-8 4 M178 -88 l-8 4" fill="none" stroke="#6a4424" stroke-width="3"/><circle cx="204" cy="-106" r="3.4" fill="${BEAST_INK}" stroke="none"/><circle cx="218" cy="-94" r="1.8" fill="${BEAST_INK}" stroke="none"/><circle cx="150" cy="-24" r="7" fill="#fff"/><circle cx="150" cy="-24" r="3" fill="#1d1712" stroke="none"/>`}`, o.cls || '');
 // a Phoenician sailor: a pointed cap, a short beard and a long fringed tunic
 const phoenSailor = (x, y, s, arms) => worker(x, y, s, { tunic: '#e9dcc0', trim: '#7a2a6a', belt: '#7a2a6a', skin: '#c98a5a', hair: '#1d1712', beard: '#1d1712', arms,
   hat: '<path d="M-19 -168 C-16 -196 -2 -214 8 -220 C6 -204 16 -186 19 -168 C8 -174 -8 -174 -19 -168 Z" fill="#e9dcc0"/><path d="M-19 -168 C-8 -174 8 -174 19 -168" fill="none" stroke="#7a2a6a" stroke-width="3"/>' });

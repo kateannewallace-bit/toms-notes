@@ -588,4 +588,3 @@ JOURNEYS.underworld = {
   step: () => footsteps(.35, true),
 };
 
-JOURNEYS.sea.intro = 'Note Beast must row from the island of Crete all the way to Athens.';

@@ -229,23 +229,36 @@ JOURNEYS.circe = colonyVoyage({ sail: -2000, land: CI.land,
   } });
 
 /* ========== Note Beast and Uncle Cretan Bull ========== */
-// little Note Beast: the same walker, smaller, standing on the same spot
-const littleBeast = (svg) => `<g transform="translate(324 252) scale(.7) translate(-324 -252)">${svg}</g>`;
-// Uncle Cretan Bull: Poseidon's great white bull, facing left. o.mood 'fierce' or 'kind', o.fire for flames from his nose.
-const uncleBull = (x, y, s, o = {}) => jg(x, y, s, `
-  <path d="M112 -128 C136 -116 138 -80 128 -48" fill="none" stroke-width="9"/><path d="M112 -128 C136 -116 138 -80 128 -48" fill="none" stroke="#e8e0d2" stroke-width="5"/><path d="M128 -52 C120 -40 124 -30 132 -28 C140 -34 138 -46 128 -52 Z" fill="#8a7a6a"/>
-  ${[[78, '#d8d0c2'], [-52, '#d8d0c2']].map(([lx, c]) => `<path d="M${lx} -70 L${lx + 4} -6" stroke-width="20"/><path d="M${lx} -70 L${lx + 4} -6" stroke="${c}" stroke-width="14"/><path d="M${lx - 8} -6 H${lx + 14} L${lx + 12} 2 H${lx - 8} Z" fill="#2a1a10"/>`).join('')}
-  <path d="M-100 -150 C-80 -190 -30 -180 10 -170 C60 -168 104 -150 116 -126 C126 -100 118 -72 98 -62 L-78 -60 C-104 -74 -112 -120 -100 -150 Z" fill="#f4efe6"/>
-  <path d="M-60 -100 C-40 -90 20 -88 60 -96 M-20 -150 C-10 -140 10 -140 20 -146" fill="none" stroke="#d8d0c2" stroke-width="4"/>
-  ${[[100, '#f4efe6'], [-30, '#f4efe6']].map(([lx, c]) => `<path d="M${lx} -70 L${lx - 4} -6" stroke-width="22"/><path d="M${lx} -70 L${lx - 4} -6" stroke="${c}" stroke-width="16"/><path d="M${lx - 16} -6 H${lx + 8} L${lx + 6} 2 H${lx - 16} Z" fill="#2a1a10"/>`).join('')}
-  <path d="M-96 -146 C-110 -150 -130 -150 -146 -140 C-170 -126 -182 -102 -176 -84 C-170 -70 -150 -66 -136 -72 C-120 -80 -106 -100 -98 -118 Z" fill="#f4efe6"/>
-  <path d="M-150 -140 C-150 -174 -176 -190 -196 -182 C-184 -176 -170 -166 -164 -138 Z" fill="#efe2bc"/><path d="M-118 -146 C-112 -180 -132 -200 -152 -196 C-140 -188 -130 -176 -130 -146 Z" fill="#efe2bc"/>
-  <path d="M-110 -138 C-96 -150 -84 -150 -78 -144 C-86 -136 -98 -132 -110 -136 Z" fill="#e8d8c8"/>
-  <ellipse cx="-168" cy="-84" rx="16" ry="12" fill="#e8b8b0"/><ellipse cx="-172" cy="-86" rx="3" ry="4" fill="${BEAST_INK}" stroke="none"/><ellipse cx="-160" cy="-82" rx="3" ry="4" fill="${BEAST_INK}" stroke="none"/>
-  <circle cx="-142" cy="-118" r="6" fill="${o.mood === 'kind' ? '#3b2a1d' : '#e0502a'}"/><circle cx="-143" cy="-118" r="2.4" fill="${BEAST_INK}" stroke="none"/>
-  ${o.mood === 'kind' ? '<path d="M-154 -128 C-148 -132 -140 -132 -134 -128" fill="none" stroke-width="3"/><path d="M-164 -72 C-156 -66 -146 -66 -140 -72" fill="none" stroke-width="3"/>' : '<path d="M-156 -132 L-132 -122" stroke-width="5"/><path d="M-166 -70 L-148 -74" stroke-width="3"/>'}
-  ${o.fire ? `<g class="bull-fire"><path d="M-182 -88 C-214 -112 -250 -98 -290 -122 C-270 -96 -250 -88 -300 -74 C-256 -68 -226 -66 -182 -78 Z" fill="#f3a33a"/><path d="M-184 -86 C-206 -98 -228 -92 -250 -100 C-236 -86 -226 -80 -184 -80 Z" fill="#ffe27a" stroke="none"/></g>` : ''}
-  ${o.smoke ? `<g class="bob-slow"><circle cx="-196" cy="-100" r="8" fill="#c9c4bc"/><circle cx="-212" cy="-116" r="11" fill="#d8d4cc"/><circle cx="-226" cy="-136" r="14" fill="#e4e0d8"/></g>` : ''}`, o.cls || '');
+// Little Note Beast himself is calf() in journeys12.js
+// Uncle Cretan Bull: Poseidon's great white bull, facing left, feet at y 0. Redrawn 2026-12-27 (Katie: "imposing and strong, but also seem like
+// a gentle and friendly uncle to Note Beast, and have more detail"): a real bull's hump, deep chest, dewlap and heavy haunches, sweeping
+// ridged horns like the bulls of Minoan Crete, a curly forelock and cloven hooves, with soft eyes and a smile.
+// o.mood 'kind' or 'fierce'; o.fire for flames from his nose, o.smoke for puffs, o.bell for a bronze bell like Little Note Beast's, o.feet for stained feet
+const uncleBull = (x, y, s, o = {}) => {
+  const coat = '#f5f0e6', shade = '#ddd4c4', far = '#cfc5b4', line = '#c3b7a3', kind = o.mood === 'kind';
+  const hoof = (a, b, c) => `${o.feet ? `<path d="M${a + 1} -34 H${b - 1} L${b - 2} -9 H${a + 1} Z" fill="${o.feet}" stroke="none"/>` : ''}<path d="M${a + 1} -10 H${b} L${b + 3} 2 H${a - 9} C${a - 9} -3 ${a - 4} -7 ${a + 1} -10 Z" fill="${c}"/><path d="M${a + 5} -8 L${a + 2} 2" stroke="#8a7460" stroke-width="2"/><path d="M${b - 1} -15 l5 3 l-5 2 Z" fill="${c}" stroke-width="2"/>`;
+  const fore = (d, c, h) => `<g transform="translate(${d} 0)"><path d="M-108 -108 C-110 -84 -100 -66 -96 -52 C-98 -44 -96 -38 -92 -34 L-91 -9 H-65 L-65 -34 C-60 -40 -60 -48 -60 -54 C-50 -68 -42 -88 -48 -112" fill="${c}"/>${hoof(-91, -65, h)}<path d="M-92 -46 q10 6 22 2" fill="none" stroke="${line}" stroke-width="3"/></g>`;
+  const hind = (d, c, h) => `<g transform="translate(${d} 0)"><path d="M44 -108 C44 -84 60 -68 78 -60 C88 -54 90 -48 88 -42 L80 -9 H106 L110 -36 C118 -44 122 -52 120 -62 C130 -82 130 -108 120 -128" fill="${c}"/>${hoof(80, 106, h)}<path d="M94 -50 q8 -2 14 -8" fill="none" stroke="${line}" stroke-width="3"/></g>`;
+  return jg(x, y, s, `
+  <path d="M116 -142 C140 -128 142 -88 132 -56" fill="none" stroke-width="11"/><path d="M116 -142 C140 -128 142 -88 132 -56" fill="none" stroke="${shade}" stroke-width="6"/><path d="M132 -62 C120 -48 120 -30 128 -20 L132 -28 L136 -18 C146 -30 146 -50 132 -62 Z" fill="#8a7a6a"/><path d="M131 -52 C128 -42 128 -34 130 -28" fill="none" stroke="#6a5a4a" stroke-width="2"/>
+  ${hind(-28, far, '#3a2a1e')}${fore(30, far, '#3a2a1e')}
+  <path d="M-118 -166 C-106 -192 -78 -206 -50 -198 C-26 -190 -10 -172 20 -170 C52 -168 78 -178 100 -166 C124 -152 132 -122 124 -94 C120 -80 108 -72 92 -72 C64 -66 40 -60 10 -60 C-20 -60 -44 -54 -72 -54 C-92 -50 -112 -52 -120 -66 C-130 -78 -136 -92 -138 -104 Z" fill="${coat}"/>
+  <path d="M-116 -64 C-98 -76 -70 -72 -40 -78 C0 -84 40 -82 88 -90 C70 -68 40 -60 10 -60 C-20 -60 -44 -54 -72 -54 C-92 -50 -108 -52 -116 -64 Z" fill="${shade}" stroke="none"/>
+  <path d="M-92 -186 C-72 -176 -56 -160 -48 -136 M-26 -176 C-14 -160 -10 -140 -14 -118 M6 -152 C12 -134 12 -118 6 -102 M26 -152 C32 -134 32 -120 26 -106 M70 -166 C54 -150 46 -130 46 -108" fill="none" stroke="${line}" stroke-width="3.500"/>
+  ${hind(0, coat, '#2a1a10')}${fore(0, coat, '#2a1a10')}<path d="M-86 -118 C-76 -128 -62 -126 -56 -116 M-90 -92 C-82 -84 -70 -82 -60 -88 M66 -116 C78 -128 98 -126 106 -110" fill="none" stroke="${line}" stroke-width="3.500"/>
+  <path d="M-138 -104 C-140 -86 -132 -66 -120 -58 C-114 -52 -106 -56 -108 -66 C-104 -76 -104 -92 -108 -106 Z" fill="${coat}"/><path d="M-130 -96 C-130 -82 -124 -72 -118 -66 M-120 -100 C-120 -88 -116 -78 -112 -72" fill="none" stroke="${line}" stroke-width="3"/>
+  ${o.bell ? `<path d="M-104 -178 C-90 -150 -92 -108 -112 -80" fill="none" stroke-width="10"/><path d="M-104 -178 C-90 -150 -92 -108 -112 -80" fill="none" stroke="#c8382e" stroke-width="5.500"/><g class="uncle-bell"><path d="M-118 -84 C-120 -70 -128 -62 -128 -54 H-98 C-98 -62 -106 -70 -108 -84 Z" fill="#e0a83a"/><path d="M-124 -61 H-102" stroke="#a8741c" stroke-width="2.500"/><circle cx="-113" cy="-50" r="4.500" fill="#8a5a1a" stroke-width="2"/></g>` : ''}
+  <path d="M-150 -152 C-152 -176 -164 -192 -190 -200 C-160 -208 -132 -190 -132 -158 Z" fill="#dccda2"/><path d="M-190 -200 C-178 -204 -168 -202 -160 -197 L-170 -189 C-176 -194 -182 -198 -190 -200 Z" fill="#6a5a44"/>
+  <path d="M-102 -152 C-114 -166 -140 -164 -152 -150 C-164 -138 -172 -122 -181 -107 C-193 -101 -198 -85 -190 -74 C-181 -63 -160 -61 -146 -67 C-126 -74 -106 -92 -96 -114 C-92 -130 -94 -144 -102 -152 Z" fill="${coat}"/>
+  <path d="M-181 -107 C-193 -101 -198 -85 -190 -74 C-181 -63 -160 -61 -148 -66 C-146 -84 -158 -102 -181 -107 Z" fill="#ecd8c8" stroke-width="2.500"/><path d="M-187 -103 C-178 -106 -168 -100 -168 -92 C-172 -84 -186 -82 -194 -88 C-195 -94 -192 -100 -187 -103 Z" fill="#cf968a" stroke-width="2.500"/><ellipse cx="-188" cy="-93" rx="2.600" ry="3.600" fill="${BEAST_INK}" stroke="none"/><ellipse cx="-175" cy="-92" rx="2.800" ry="3.600" fill="${BEAST_INK}" stroke="none"/><path d="M-178 -78 l1 1 M-170 -76 l1 1 M-162 -80 l1 1" stroke="#b08a7a" stroke-width="2.500"/>
+  <path d="M-122 -92 C-116 -98 -110 -108 -108 -118 M-164 -118 C-160 -112 -156 -108 -152 -106" fill="none" stroke="${line}" stroke-width="3"/>
+  <path d="M-106 -144 C-94 -158 -70 -158 -56 -144 C-66 -130 -90 -124 -104 -132 Z" fill="${coat}"/><path d="M-98 -142 C-88 -150 -74 -150 -66 -143 C-76 -136 -90 -132 -98 -137 Z" fill="#e2b0a2" stroke="none"/><path d="M-96 -140 l10 -3 M-92 -136 l10 -3" stroke="${coat}" stroke-width="2.500"/>
+  <path d="M-124 -156 C-120 -182 -128 -204 -156 -220 C-122 -226 -94 -202 -98 -156 Z" fill="#efe2bc"/><path d="M-123 -164 C-116 -160 -106 -160 -99 -164 M-122 -176 C-116 -172 -107 -172 -100 -177 M-124 -188 C-118 -184 -110 -185 -105 -190" fill="none" stroke="#b8a274" stroke-width="3"/><path d="M-156 -220 C-144 -223 -132 -220 -123 -213 L-133 -203 C-140 -210 -148 -216 -156 -220 Z" fill="#6a5a44"/>
+  <path d="M-150 -146 C-160 -152 -154 -166 -144 -162 C-144 -172 -128 -174 -126 -164 C-118 -172 -104 -166 -108 -156 C-98 -152 -104 -140 -112 -142 C-114 -134 -126 -134 -128 -141 C-132 -134 -146 -136 -150 -146 Z" fill="#e6d9c0"/><path d="M-144 -150 q4 -6 8 0 M-130 -154 q5 -6 9 0 M-120 -147 q4 -5 8 0 M-137 -142 q3 -4 6 -1" fill="none" stroke="#a8987c" stroke-width="2.500"/>
+  ${kind ? `<path d="M-156 -118 C-152 -127 -138 -128 -132 -119 C-137 -111 -150 -110 -156 -118 Z" fill="#fff" stroke-width="2.500"/><circle cx="-145" cy="-118.500" r="5.500" fill="#5a3a22" stroke="none"/><circle cx="-146" cy="-118.500" r="2.800" fill="${BEAST_INK}" stroke="none"/><path d="M-158 -118 C-152 -129 -138 -130 -130 -119" fill="none" stroke-width="4"/><path d="M-154 -109 C-148 -105 -141 -105 -135 -109" fill="none" stroke="${line}" stroke-width="2.500"/><path d="M-158 -132 C-150 -139 -138 -138 -131 -131" fill="none" stroke-width="3.500" stroke="#8a7a62"/><path d="M-184 -78 C-172 -68 -156 -70 -147 -84" fill="none" stroke-width="3.500"/><path d="M-151 -88 q6 0 7 6" fill="none" stroke-width="2.500"/>`
+    : `<path d="M-157 -120 L-133 -112 C-138 -106 -150 -107 -157 -120 Z" fill="#fff" stroke-width="2.500"/><circle cx="-145" cy="-113.500" r="4" fill="#d8482a" stroke="none"/><circle cx="-146" cy="-113.500" r="2" fill="${BEAST_INK}" stroke="none"/><path d="M-162 -127 L-130 -114" stroke-width="6"/><path d="M-184 -76 C-172 -80 -162 -80 -150 -74" fill="none" stroke-width="3.500"/><path d="M-172 -112 l8 -2 M-168 -118 l7 0" stroke="${line}" stroke-width="3"/>`}
+  ${o.fire ? `<g ${o.fire === 'up' ? 'transform="rotate(32 -190 -86)"' : ''}><g class="bull-fire"><path d="M-190 -92 C-222 -120 -262 -104 -306 -132 C-284 -102 -266 -96 -320 -78 C-292 -76 -290 -66 -312 -54 C-262 -52 -224 -62 -190 -80 Z" fill="#e8622a"/><path d="M-190 -90 C-220 -110 -250 -98 -282 -112 C-264 -92 -256 -86 -290 -74 C-256 -68 -224 -68 -190 -82 Z" fill="#f7a93a" stroke="none"/><path d="M-190 -88 C-212 -98 -232 -92 -252 -98 C-240 -86 -230 -78 -190 -83 Z" fill="#ffec9a" stroke="none"/></g></g>` : ''}
+  ${o.smoke ? `<g class="bob-slow"><circle cx="-206" cy="-102" r="8" fill="#c9c4bc"/><circle cx="-222" cy="-118" r="11" fill="#d8d4cc"/><circle cx="-236" cy="-138" r="14" fill="#e4e0d8"/></g>` : ''}`, o.cls || ''); };
 const scorch = (x) => `<ellipse cx="${x}" cy="${GROUND + 6}" rx="46" ry="9" fill="#3a2a1a" opacity=".75" stroke="none"/><path d="M${x - 20} ${GROUND} l-4 -12 M${x + 6} ${GROUND} l2 -14 M${x + 24} ${GROUND} l5 -10" stroke="#3a2a1a" stroke-width="3"/>`;
 const hoofPrint = (x, y) => `<path d="M${x - 14} ${y} C${x - 16} ${y - 10} ${x - 4} ${y - 12} ${x - 2} ${y} Z M${x + 2} ${y} C${x + 4} ${y - 12} ${x + 16} ${y - 10} ${x + 14} ${y} Z" fill="#5b4a3a" stroke="none"/>`;
 const bullFresco = (x) => jg(x, GROUND, 1, `<path d="M-130 0 V-170 H130 V0 Z" fill="#e8d8b8"/><path d="M-120 -160 H120 V-30 H-120 Z" fill="#7ab0c8"/><path d="M-120 -160 H120 V-30 H-120 Z" fill="none" stroke="#b8322a" stroke-width="6"/>
@@ -260,7 +273,7 @@ JOURNEYS.cretanbull = {
   title: 'Note Beast and Uncle Cretan Bull', aria: 'Little Note Beast walking across Crete past Talos, olive groves, the palace of Knossos and the Dikte cave to meet his fierce uncle, the fire-breathing Cretan Bull',
   sky: ['#7cc4ee', '#fbecc8'], sight: 'Smoke ahead! Is that Uncle?', done: 'Little Note Beast met Uncle Cretan Bull!', mood: 'happy',
   travelerKey: p => p >= 1 ? 'home' : travelerX(p) >= 2300 && travelerX(p) < 2850 ? 'shy' : 'walk',
-  traveler: p => { const k = JOURNEYS.cretanbull.travelerKey(p); return littleBeast(k === 'home' ? walkerSvg('', { pose: 'up' }) : k === 'shy' ? walkerSvg('', { pose: 'shake' }) : walkerSvg()); },
+  traveler: p => { const k = JOURNEYS.cretanbull.travelerKey(p); return calf(330, GROUND, 1, { pose: k === 'home' ? 'up' : k === 'shy' ? 'reach' : 'walk', mood: k === 'shy' ? 'scared' : 'happy' }); },
   beats: [[320, 'cb1', 'Little Note Beast is off to visit his uncle, the Cretan Bull!', () => footsteps(.1)],
     [560, 'cb2', 'Talos! The bronze giant walks all the way around Crete, three times a day.', () => { const a = audioReady(); if (a) noiseBurst(a.currentTime, .3, 200, 90, .5, .8, 'lowpass'); }],
     [840, 'cb3', 'Olive trees, and giant jars full of olive oil. They’re called pithoi.'],
@@ -283,13 +296,13 @@ JOURNEYS.cretanbull = {
     ${scorch(2380)}${scorch(2490)}${scorch(2600)}${pine(2540, GROUND, 120)}
     ${[2660, 2720, 2780, 2840].map((x, k) => hoofPrint(x, GROUND + 14 + (k % 2) * 6)).join('')}
     ${foe(1, `${rock(3000, GROUND, 4, '#a99f8f')}${smoke(3010, 60, .5, '#c9c4bc')}`, '', POW(2850, 70, 'FWOOSH!', '#ffd060'))}
-    <g class="cb-fierce">${uncleBull(3000, GROUND, 1.05, { mood: 'fierce', fire: true })}</g><g class="cb-kind">${uncleBull(3000, GROUND, 1.05, { mood: 'kind', smoke: true })}</g>
+    <g class="cb-fierce">${uncleBull(3000, GROUND, 1.05, { mood: 'fierce', fire: 'up' })}</g><g class="cb-kind">${uncleBull(3000, GROUND, 1.05, { mood: 'kind', smoke: true })}</g>
     <g class="cb-bulltag">${tag(3000, GROUND + 28, 'Uncle Cretan Bull')}</g>
     <g class="cb-hera">${heraklesSvg(3330, GROUND, { arms: ['M-25 -119 L-46 -100 L-40 -70', 'M25 -119 L46 -140 L60 -160'] })}${tag(3330, GROUND + 28, 'Herakles')}</g>
-    <path d="M3700 ${GROUND - 4} H4400 V${GROUND + 80} H3700 Z" fill="#3f86bc" stroke="#2a6a9a" stroke-width="3"/>${glints(3720, 4300, GROUND + 8, GROUND + 40, '#8cc0de')}`,
-  arrival: () => `<g class="cb-wrestle">${uncleBull(790, GROUND, .8, { mood: 'fierce', smoke: true })}${heraklesSvg(630, GROUND, { arms: ['M-25 -119 L10 -126 L32 -142', 'M25 -119 L50 -100 L44 -120'] })}${POW(710, 60, 'HEAVE!', '#fff6c4')}</g>
-    <g class="cb-ship"><g transform="translate(930 ${GROUND + 10}) scale(.42) translate(-360 -252)">${deckShip({ sail: '#fbf3dc', stripe: '#b8322a' })}</g>${tag(930, GROUND + 34, 'A ship to Athens', true)}</g>
-    <g class="cb-carry">${uncleBull(630, GROUND - 176, .56, { mood: 'kind' })}${heraklesSvg(630, GROUND, { arms: ['M-25 -119 L-40 -150 L-30 -180', 'M25 -119 L40 -150 L30 -180'] })}</g>
+    <path d="M3812 ${GROUND - 4} H4400 V${GROUND + 80} H3812 Z" fill="#3f86bc" stroke="#2a6a9a" stroke-width="3"/>${glints(3830, 4300, GROUND + 8, GROUND + 40, '#8cc0de')}`,
+  arrival: () => `<g class="cb-wrestle">${uncleBull(738, GROUND, .72, { mood: 'fierce', smoke: true })}${heraklesSvg(596, GROUND, { arms: ['M-25 -119 L10 -126 L32 -142', 'M25 -119 L50 -100 L44 -120'] })}${POW(660, 60, 'HEAVE!', '#fff6c4')}</g>
+    <g class="cb-ship"><g transform="translate(930 ${GROUND + 10}) scale(.42) translate(-360 -252)">${deckShip({ kind: 'minoan', sail: '#fbf3dc', stripe: '#3f6fa8' })}</g>${tag(930, GROUND + 34, 'A ship to Athens', true)}</g>
+    <g class="cb-carry"><g transform="translate(630 ${GROUND}) scale(.82) translate(-630 ${-GROUND})">${uncleBull(630, GROUND - 176, .56, { mood: 'kind' })}${heraklesSvg(630, GROUND, { arms: ['M-25 -119 L-40 -150 L-30 -180', 'M25 -119 L40 -150 L30 -180'] })}</g></g>
     ${bubbleSvg('Bye, Uncle! See you in Athens!', 420, 300)}`,
   arrive: () => { if (!hearing()) { grunt('happy', .1); cheerSnd(3.5); } },
   step: () => footsteps(.25),

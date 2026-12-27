@@ -122,7 +122,7 @@ JOURNEYS.olympia = {
 const PH_RUN = 700, PH_WALLS = 2780;
 const phPath = x => 252 - 120 * Math.sin(Math.PI * Math.max(0, Math.min(1, (x - 1000) / 1300))) - 26 * Math.sin(Math.PI * Math.max(0, Math.min(1, (x - 2350) / 400)));
 const pheidippides = (x, y, s, o = {}) => worker(x, y, s, { tunic: '#f3ecd9', trim: '#3f6fa8', belt: '#7a4a26', hair: '#3b2a1d', beard: '#3b2a1d', hat: '<path d="M-19 -176 C-8 -180 8 -180 19 -176" fill="none" stroke="#3f6fa8" stroke-width="5"/>', arms: o.arms || RUN_ARMS, legs: o.legs || RUN_LEGS, feet: o.feet ?? runFeet('#d9a17a') });
-const persianShip = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${trireme(0, 0, 1, { hull: '#5b3418', trim: '#e0812a' })}</g>`;
+const persianShip = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${trireme(0, 0, 1, { hull: '#5b3418', trim: '#e0812a', shields: true })}</g>`;
 const athOwl = (x, y, s = 1) => jg(x, y, s, '<path d="M-6 0 V8 M6 0 V8" stroke="#c9a14a" stroke-width="3"/><ellipse cx="0" cy="-14" rx="14" ry="18" fill="#a68a64"/><path d="M-10 -18 C-6 -6 6 -6 10 -18" fill="none" stroke="#7a6444" stroke-width="2"/><circle cx="-6" cy="-24" r="6" fill="#fff"/><circle cx="6" cy="-24" r="6" fill="#fff"/><circle cx="-6" cy="-24" r="3" fill="#2a1a10"/><circle cx="6" cy="-24" r="3" fill="#2a1a10"/><path d="M-2 -20 L2 -20 L0 -15 Z" fill="#e0a83a"/><path d="M-14 -30 L-12 -38 L-6 -32 M14 -30 L12 -38 L6 -32" fill="#a68a64"/>');
 const spring = (x, y) => jg(x, y, 1, `<path d="M-50 0 V-60 H50 V0 Z" fill="#d9cdb4"/><path d="M-56 -60 H56 V-70 H-56 Z" fill="#efe4cc"/><path d="M-10 -40 h20 l-4 10 h-12 Z" fill="#c9b48a"/><g class="drip"><path d="M0 -30 V-4" stroke="#6fc0f0" stroke-width="6"/></g><path d="M-60 0 C-40 12 40 12 60 0 Z" fill="#6fc0f0"/>`);
 
