@@ -257,15 +257,15 @@ JOURNEYS.tin = {
     [1450, 'fx-day', 'Out onto the great Ocean. The waves are HUGE!', () => splash(.1)], [1760, 'ti6', 'A whale! Even bigger than the ship!', () => giantRoar(.1)],
     [2120, 'fx-fog', 'Fog! Where are we? Pytheas checks the sun and the stars…', () => [0, 1.2].forEach(t => eTone(110, t, 1, .3, 'sawtooth'))],
     [2560, 'fx-clear', 'The fog lifts. Britain! Green hills and rocky cliffs!'],
-    [TI.land, 'ti-land', 'Cornwall, where the tin miners live.'], [3220, 'ti10', 'They wash the tin out of the streams and melt it into ingots.'],
-    [3360, 'ti-tide', 'At low tide, you can walk across to the island!', () => splash(.1)]],
+    [TI.land, 'ti-land', 'Cornwall, where the tin miners live.'], [3150, 'ti10', 'They wash the tin out of the streams and melt it into ingots.'],
+    [3260, 'ti-tide', 'At low tide, you can walk across to the island!', () => splash(.1)]],
   back: () => fxBack({ sun: [900, 70] }),
   far: () => `<path d="M-200 214 C0 150 200 160 380 200 C520 170 600 180 700 212 H-200 Z" fill="#a9c48a" stroke="#86a066" stroke-width="3"/><path d="M1380 214 C1440 186 1520 186 1580 214 Z" fill="#b4bcd0" stroke="#98a2ba" stroke-width="2.5"/>`,
   world: () => { const [s1, s2] = seas(TI.sail - 120, 4400, '#7fb0d0', '#2f6f9f'), t = (x, s, y = GROUND + 28) => tag(x, y, s);
     return `${jcloud(400, 24)}${jcloud(1300, 18, .9)}${jcloud(2300, 26)}${jcloud(3400, 20, .9)}${gullPic(1050, 70)}${gullPic(3200, 80)}${gullPic(3260, 96, .8)}${s1}
       ${pillar(1280, 220, 150, '#a89a88')}${tag(1340, 56, 'The Pillars of Heracles')}${pillar(1440, 160, 120, '#b8ac98')}
-      ${stMichael(3700)}<g class="ti-cause"><path d="M3440 250 C3500 236 3580 232 3600 228" fill="none" stroke="#d9c79a" stroke-width="16"/></g>${tag(3700, 104, 'The tin island')}
-      ${s2}<g class="ti-sea-hi"><rect x="3360" y="226" width="400" height="30" fill="#2f6f9f"/></g>
+      ${stMichael(3700)}
+      ${s2}<g class="ti-cause"><path d="M3380 256 C3440 240 3510 238 3562 230 C3600 224 3790 224 3850 238 C3800 248 3680 246 3630 247 C3580 249 3560 252 3540 256 Z" fill="#dcc99a" stroke="#a8905a" stroke-width="3"/>${[[3450, 247], [3496, 243], [3540, 243], [3588, 238], [3630, 238]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="3.500" fill="#b8ac98" stroke="#7a7268" stroke-width="2"/>`).join('')}</g>
       ${landTo(TI.sail - 300, '#c9c48a', '#9a9a5a')}${jg(160, GROUND, 1, `<path d="M-120 0 C-100 -60 -40 -80 20 -80 C80 -80 120 -50 140 0 Z" fill="#c9c48a"/>`)}${templePic(150, GROUND - 70, .9)}${tag(150, GROUND - 160, 'Massalia')}
       ${[300, 400].map((x, k) => jg(x, GROUND, 1, `<path d="M-36 0 V-58 H36 V0 Z" fill="${['#f3e2c0', '#e7c3b3'][k]}"/><path d="M-44 -58 H44 L0 -84 Z" fill="#c8643a"/><path d="M-8 0 V-26 H8 V0 Z" fill="#5b3418"/>`)).join('')}
       ${pytheas(560, GROUND, .84, ['M-18 -126 L-36 -104 L-30 -84', 'M18 -126 L40 -150 L60 -176'], [null, '<path d="M0 0 V-40" stroke-width="5"/><circle cx="0" cy="-44" r="6" fill="#f3c94a"/>'])}${t(560, 'Pytheas the explorer')}
@@ -274,7 +274,7 @@ JOURNEYS.tin = {
       ${dolLeap(1650, 214, .6)}<g class="spout">${whale(1980, 240, .9)}</g>${tag(2020, 160, 'A whale')}
       ${landFrom(TI.land, '#8fae62', '#6a8a42')}<path d="M${TI.land - 60} ${GROUND} C${TI.land} 200 ${TI.land + 60} 186 ${TI.land + 120} 190 H${TI.land + 160} V${GROUND} Z" fill="#a8a090" stroke="${BEAST_INK}" stroke-width="3"/><g class="moored-end" transform="translate(${TI.land - 600} 0)">${deckShip({ kind: 'merchant', sail: '#e8e0c8', stripe: true })}</g>
       ${roundhouse(3240, GROUND)}${roundhouse(3390, GROUND, .9)}${t(3310, 'Round houses')}
-      <path d="M3150 ${GROUND} C3170 ${GROUND - 8} 3200 ${GROUND - 4} 3220 ${GROUND}" fill="none" stroke="#6fc0f0" stroke-width="8"/>${briton(3150, GROUND, .8, ['M-18 -126 L-36 -104 L-20 -70', 'M18 -126 L36 -104 L20 -70'], [null, '<path d="M-20 0 C-20 12 20 12 20 0 Z" fill="#a87b4a"/>'], 0)}${tinRow(3, 3470, GROUND, (a, b) => tinIngot(a, b))}${t(3500, 'Tin ingots')}`; },
+      <path d="M3150 ${GROUND} C3170 ${GROUND - 8} 3200 ${GROUND - 4} 3220 ${GROUND}" fill="none" stroke="#6fc0f0" stroke-width="8"/>${briton(3150, GROUND, .8, ['M-18 -126 L-36 -104 L-20 -70', 'M18 -126 L36 -104 L20 -70'], [null, '<path d="M-20 0 C-20 12 20 12 20 0 Z" fill="#a87b4a"/>'], 0)}${tinRow(3, 3470, GROUND, (a, b) => tinIngot(a, b))}${t(3500, 'Tin ingots')}<g class="ti-name">${tag(3700, 200, 'The tin island')}</g>`; },
   near: () => `${wavesRun(TI.sail - 100, TI.land - 120, 268)}<g class="ti-big-waves">${wavesRun(1450, 2100, 250, '#fff')}</g>`,
   front: () => fxFront(),
   arrival: () => `${briton(660, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], null, 1)}${briton(760, GROUND, .82, ['M-18 -126 L-40 -110 L-50 -96', 'M18 -126 L40 -110 L50 -96'], [`<g transform="translate(46 -6)">${tinIngot(0, 0, 1.1)}</g>`, null], 2)}${tag(710, 280, 'Britons')}${tinRow(4, 860, GROUND, (a, b) => tinIngot(a, b))}${tag(910, 296, 'Tin for bronze')}${petalsSvg()}${bubbleSvg('We made it to Britain!', 650, 270)}`,

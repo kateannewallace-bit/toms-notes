@@ -1256,7 +1256,7 @@ body.iv-mode .top h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); }
 .voyage .moored-start { transition: opacity .3s; } .voyage.cu-sail .moored-start, .voyage.bs-sail .moored-start, .voyage.ti-sail .moored-start, .voyage.gr4 .moored-start { opacity: 0; }
 .voyage .moored-end { opacity: 0; } .voyage.cu-land .moored-end, .voyage.bs-land .moored-end, .voyage.ti-land .moored-end, .voyage.gr-land .moored-end { opacity: 1; }
 .voyage.pu-go .pu-camp { opacity: 0; }
-.voyage .ti-cause { opacity: 0; transition: opacity 2s; } .voyage.ti-tide .ti-cause { opacity: 1; } .voyage .ti-sea-hi { transition: opacity 2s; } .voyage.ti-tide .ti-sea-hi { opacity: 0; }
+.voyage .ti-cause { opacity: 0; transition: opacity 2s; } .voyage.ti-tide .ti-cause { opacity: 1; } .arrived .voyage .ti-name { opacity: 0; } .voyage .ti-sea-hi { transition: opacity 2s; } .voyage.ti-tide .ti-sea-hi { opacity: 0; }
 .voyage .ti-big-waves { opacity: 0; } .voyage.fx-day:not(.fx-fog) .ti-big-waves { opacity: 1; }
 .voyage .etna-glow { animation: etna 1.2s ease-in-out infinite alternate; } @keyframes etna { from { opacity: .7; } to { opacity: 1; } }
 .voyage .dolphin-leap { animation: hop .6s ease-in-out infinite alternate; }
