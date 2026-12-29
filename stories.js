@@ -52,7 +52,7 @@ function startStoryGame() {
   }
   story.qs = order.slice(0, STORY_QUESTIONS).map((n, k) => ({ n, kind: k % 2 ? 'name' : 'tap', tries: 0, done: false, wrong: [], msg: '' }));
   story.i = 0; story.score = 0; story.phase = 'play';
-  hush(); render();
+  hush(); listenHere(); render();
 }
 
 // The staff for a story: its notes, each with its word underneath (the first letter in bold).
@@ -99,7 +99,7 @@ function renderStory() {
   const ticks = `<div class="ticks">${story.qs.map((x, k) => `<span class="${k < story.i ? 'done' : k === story.i ? 'now' : ''}"></span>`).join('')}</div>`;
   let body, controls = '';
   if (q.kind === 'tap') {
-    body = `${promptRow(`Tap the note for ${wordFor(s, q.n).replace(/[“”]/g, '')}.`)}${sayingHtml(q.done ? q.n : -1)}
+    body = `${promptRow(`${hearing() ? 'Play' : 'Tap'} the note for ${wordFor(s, q.n).replace(/[“”]/g, '')}.`)}${sayingHtml(q.done ? q.n : -1)}
     <div class="staff-wrap">${storyStaff({ words: q.done, cls: i => q.done && i === q.n ? 'ok' : q.wrong.includes(i) ? 'try' : '' })}</div>`;
   } else {
     body = `${promptRow('What note is this?')}
@@ -107,7 +107,7 @@ function renderStory() {
     ${q.tries || q.done ? sayingHtml(q.done ? q.n : -1) : ''}`;
     controls = `<div class="choices letters">${LETTERS_AG.map(L => `<button class="choice ${q.wrong.includes(L) ? 'no' : q.done && L === letterOf(stepOf(s.notes[q.n])) ? 'ok' : ''}" data-act="story-letter" data-v="${L}" ${q.done || q.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('')}</div>`;
   }
-  return `${head}${ticks}<div class="problem" id="problem">${body}</div>${controls}
+  return `${head}${ticks}<div class="problem" id="problem">${body}</div>${hearing() && !q.done ? listenPanel('Listening to your piano.') : (q.done ? '' : micProblem()) + controls}
   <div class="feedback">${q.msg ? `<span class="${q.done ? 'big ' + (q.tries ? 'try' : 'good') : 'how try-line'}">${esc(q.msg)}</span>` : ''}</div>
   ${q.done ? `<div class="next-row"><button class="start" data-act="story-next">${last ? 'My stars' : 'Next'}</button></div>` : ''}`;
 }
@@ -123,7 +123,7 @@ function storyRight(q) {
   q.done = true;
   if (q.tries === 0) story.score++;
   q.msg = q.tries === 0 ? `${pick(PRAISE)} ${s.spells ? `${L}, in ${s.spells}.` : `${s.words[q.n]} is ${L}.`}` : `There it is: ${s.spells ? L : `${s.words[q.n]}, ${L}`}.`;
-  playP(s.notes[q.n], 1.2);
+  if (!hearing()) playP(s.notes[q.n], 1.2);
   render();
 }
 function storyWrong(q, msg) {
@@ -151,9 +151,22 @@ function storyLetter(L) {
   q.wrong.push(L);
   storyWrong(q, `Not ${L}.`);
 }
+// At the real piano, both kinds of question are answered by playing the note.
+function storyHeard(midi) {
+  const s = story?.s, q = story?.phase === 'play' ? story.qs[story.i] : null;
+  if (!q || q.done) return;
+  const want = midiOf(s.notes[q.n]), right = midi % 12 === want % 12, me = story, L = keyName(midi);
+  if (right) { heardRight(midi); storyRight(q); }
+  else {
+    if (isTail(midi) || q.heard?.includes(L)) return;
+    (q.heard = q.heard || []).push(L);
+    storyWrong(q, `You played ${L}.`);
+  }
+  if (q.done) setTimeout(() => { if (story === me && me.phase === 'play' && me.qs[me.i] === q && hearing()) storyNext(); }, right ? 2400 : 5000);
+}
 function storyNext() {
   if (story.i < story.qs.length - 1) { story.i++; render(); window.scrollTo?.({ top: 0 }); return; }
-  story.phase = 'done';
+  story.phase = 'done'; freeSpeaker();
   state.stories = state.stories || {};
   state.stories[story.s.id] = Math.max(state.stories[story.s.id] ?? 0, story.score);
   save(); render();
@@ -165,7 +178,7 @@ function storySing() {
 }
 
 Object.assign(ACTIONS, {
-  stories() { hush(); story = null; screen = 'stories'; render(); window.scrollTo?.({ top: 0 }); },
+  stories() { hush(); freeSpeaker(); story = null; screen = 'stories'; render(); window.scrollTo?.({ top: 0 }); },
   story(d) { audioReady(); openStory(d.id); },
   'story-play'() { audioReady(); startStoryGame(); window.scrollTo?.({ top: 0 }); },
   'story-learn'() { story.phase = 'learn'; story.lit = -1; render(); },

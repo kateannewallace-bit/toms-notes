@@ -20,7 +20,7 @@ function flashNotes(L) {
 const flashDone = () => FLASH_ORDER.filter(L => state.flash?.[L]);
 
 function openFlash(L) {
-  hush();
+  hush(); freeSpeaker();
   flash = { L, step: 'meet', found: [], msg: '' };
   screen = 'flash';
   render();
@@ -60,6 +60,7 @@ function renderFlash() {
     return `${head}${rotate}<p class="flash-prompt">${all ? `You found them all!` : `All of these notes are ${L}s. Find each one on the piano!`}</p>
     <div class="staff-wrap flash-every">${flashStaff(notes, { S: 13, width: 600, cls: i => f.found.includes(midiOf(notes[i][1])) ? 'ok' : '' })}</div>
     <div class="key-wrap live flash-keys">${pianoSvg({ from: FLASH_LO, whites: FLASH_HI - FLASH_LO + 1, letters: false, star: false, marks })}</div>
+    ${hearing() && !all ? listenPanel('Play them on your piano, or tap the keys.') : all ? '' : micProblem()}
     <div class="feedback">${f.msg ? `<span class="how ${all ? '' : 'try-line'}">${esc(f.msg)}</span>` : ''}</div>
     ${all ? `<div class="next-row"><button class="start" data-act="flash-review">Play a quick game →</button></div>` : ''}`;
   }
@@ -68,7 +69,8 @@ function renderFlash() {
     return `${head}<div class="ticks">${f.qs.map((x, k) => `<span class="${k < f.qi ? 'done' : k === f.qi ? 'now' : ''}"></span>`).join('')}</div>
     <div class="flash-cards one"><div class="flash-card">${flashStaff([[c, p]], { S: 18, width: 300, cls: () => q.done ? 'ok' : '' })}</div></div>
     <p class="flash-prompt">What note is this?</p>
-    <div class="choices letters">${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(x => `<button class="choice ${q.wrong.includes(x) ? 'no' : q.done && x === right ? 'ok' : ''}" data-act="flash-letter" data-v="${x}" ${q.done || q.wrong.includes(x) ? 'disabled' : ''}>${x}</button>`).join('')}</div>
+    ${hearing() && !q.done ? listenPanel('Play it on your piano.') : q.done ? '' : micProblem()}
+    <div class="choices letters" ${hearing() && !q.done ? 'hidden' : ''}>${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(x => `<button class="choice ${q.wrong.includes(x) ? 'no' : q.done && x === right ? 'ok' : ''}" data-act="flash-letter" data-v="${x}" ${q.done || q.wrong.includes(x) ? 'disabled' : ''}>${x}</button>`).join('')}</div>
     <div class="feedback">${f.msg ? `<span class="${q.done ? 'big good' : 'how try-line'}">${esc(f.msg)}</span>` : ''}</div>
     ${q.done ? `<div class="next-row"><button class="start" data-act="flash-next">${f.qi === f.qs.length - 1 ? 'Done' : 'Next'}</button></div>` : ''}`;
   }
@@ -97,7 +99,7 @@ function flashWhere(c, p) {
 function flashKey(midi) {
   const f = flash;
   if (!f || f.step !== 'every') return;
-  tone(midi, 0, .9, .7);
+  if (!hearing()) tone(midi, 0, .9, .7);
   const notes = flashNotes(f.L).map(([, p]) => midiOf(p));
   if (notes.includes(midi)) {
     if (!f.found.includes(midi)) f.found.push(midi);
@@ -109,6 +111,24 @@ function flashKey(midi) {
     f.msg = isBlack(midi) ? `That’s a black key. ${f.L} is a white key.` : `That’s ${withA(keyName(midi))}. Look for ${withA(f.L)}.`;
   }
   render();
+}
+// At the real piano. Here the octave matters, and the microphone can mistake it, so the keys on screen can still be tapped too.
+function flashHeard(midi) {
+  const f = flash;
+  if (f?.step === 'every') {
+    const notes = flashNotes(f.L).map(([, p]) => midiOf(p)), pc = midiOf(f.L + '4') % 12;
+    if (f.found.length === notes.length) return;
+    if (midi % 12 === pc && !notes.includes(midi)) { f.wrongKey = null; f.msg = `That’s ${withA(f.L)}, but it’s off this keyboard. Try one nearer the middle.`; return render(); }
+    if (f.found.includes(midi)) { f.msg = `You found that ${f.L} already. Find another one!`; return render(); }
+    return flashKey(midi);
+  }
+  const q = f?.step === 'review' ? f.qs[f.qi] : null;
+  if (!q || q.done) return;
+  const right = midi % 12 === midiOf(q.note[1]) % 12;
+  if (!right && isTail(midi)) return;
+  if (right) heardRight(midi);
+  flashLetter(keyName(midi));
+  if (q.done) setTimeout(() => { if (flash === f && f.step === 'review' && f.qs[f.qi] === q && hearing()) flashNext(); }, right ? 2000 : 4000);
 }
 function startFlashReview() {
   const f = flash, letters = flashDone().includes(f.L) ? flashDone() : [...flashDone(), f.L];
@@ -122,7 +142,7 @@ function startFlashReview() {
   }
   f.qs = qs; f.qi = 0; f.step = 'review'; f.msg = '';
   render();
-  playP(qs[0].note[1], 1.2);
+  if (!hearing()) playP(qs[0].note[1], 1.2);
 }
 function flashLetter(x) {
   const f = flash, q = f?.qs?.[f.qi];
@@ -132,26 +152,27 @@ function flashLetter(x) {
     if (x !== right) q.wrong.push(x);
     q.done = true;
     f.msg = x === right ? `${q.tries ? 'Yes!' : pick(['Yes!', 'Right!', 'Good job!', 'You got it!'])} It’s ${withA(right)}. It sits ${flashSpot(c, p)}.` : `This one is ${withA(right)}. It sits ${flashSpot(c, p)}.`;
-    playP(p, 1.2);
+    if (!hearing()) playP(p, 1.2);
   } else { q.tries++; q.wrong.push(x); f.msg = `Not ${x}. Look again!`; }
   render(!q.done);
 }
 function flashNext() {
   const f = flash;
-  if (f.qi < f.qs.length - 1) { f.qi++; f.msg = ''; render(); playP(f.qs[f.qi].note[1], 1.2); return; }
+  if (f.qi < f.qs.length - 1) { f.qi++; f.msg = ''; render(); if (!hearing()) playP(f.qs[f.qi].note[1], 1.2); return; }
   state.flash = state.flash || {};
   state.flash[f.L] = true;
   save();
   f.step = 'done';
+  freeSpeaker();
   render();
 }
 
 Object.assign(ACTIONS, {
   // the flashcard menu is now on the Note Map page
-  'flash-menu'() { hush(); flash = null; screen = 'map'; render(); window.scrollTo?.({ top: 0 }); },
+  'flash-menu'() { hush(); freeSpeaker(); flash = null; screen = 'map'; render(); window.scrollTo?.({ top: 0 }); },
   flash(d) { audioReady(); openFlash(d.l); },
   'flash-hear'() { audioReady(); playP(FLASH_MEET[flash.L][1], 1.4); },
-  'flash-every'() { flash.step = 'every'; flash.found = []; flash.msg = ''; render(); window.scrollTo?.({ top: 0 }); },
+  'flash-every'() { hush(); flash.step = 'every'; flash.found = []; flash.msg = ''; listenHere(); render(); window.scrollTo?.({ top: 0 }); },
   'flash-review'() { startFlashReview(); },
   'flash-letter'(d) { flashLetter(d.v); },
   'flash-next'() { flashNext(); },

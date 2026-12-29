@@ -558,7 +558,7 @@ function grunt(kind, when = 0) {
     liveNodes.push(src);
   }
 }
-function hush() { for (const n of liveNodes) { try { n.stop(); } catch (e) {} } liveNodes = []; clearSeqTimers(); }
+function hush() { for (const n of liveNodes) { try { n.stop(); } catch (e) {} } liveNodes = []; clearSeqTimers(); soundingUntil = Math.min(soundingUntil, performance.now() + 300); }
 let seqTimers = [];
 const clearSeqTimers = () => { seqTimers.forEach(clearTimeout); seqTimers = []; };
 // One metronome tick. The first beat of each bar is higher, so the bar can be felt.

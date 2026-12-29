@@ -332,6 +332,7 @@ function renderWalk() {
   return `${head}<div class="scene-wrap" id="scene">${sceneSvg()}</div>
     <div class="walk-top"><span class="walk-count" id="walk-count"></span><span class="walk-say" id="walk-say"></span></div>
     <div class="staff-wrap walk-wrap" id="walk-staff"></div>
+    <div id="walk-mic"></div>
     <div class="choices letters" id="walk-keys"></div>
     <div class="feedback" id="walk-msg"></div>`;
 }
@@ -341,9 +342,10 @@ function drawWalk() {
   if (!el('walk-staff')) return;
   el('walk-staff').innerHTML = walkStaffSvg();
   el('walk-count').textContent = (w.phase === 'play' ? `Note ${w.i + 1} of ${WALK_LEN}` : `All ${WALK_LEN} notes!`) + (w.song ? ` · ${w.song.title}` : '');
-  el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? J().sight + ' ' : '') + (w.back.has(w.i) ? 'One you missed! ' : '') + (state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
-  el('walk-keys').classList.toggle('walk-piano', state.walkAnswer === 'keys');
-  el('walk-keys').innerHTML = w.phase !== 'play' ? '' : state.walkAnswer === 'keys' ? walkPiano(el('walk-keys')) : (w.sharps ? `<div class="acc-row">${[['b', '♭', 'Flat'], ['', '♮', 'No sharp or flat'], ['#', '♯', 'Sharp']].map(([v, t, n]) => `<button class="choice acc-pick ${w.pickAcc === v ? 'on' : ''}" data-act="walk-acc" data-v="${v}" aria-label="${n}" aria-pressed="${w.pickAcc === v}">${t}</button>`).join('')}</div>` : '') + ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(L => `<button class="choice ${w.wrong.includes(L) ? 'no' : ''}" data-act="walk-letter" data-v="${L}" ${w.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('');
+  el('walk-say').textContent = w.phase === 'play' ? (w.i >= WALK_LEN - 5 ? J().sight + ' ' : '') + (w.back.has(w.i) ? 'One you missed! ' : '') + (hearing() || state.walkAnswer === 'keys' ? 'Play the blue note.' : 'Name the blue note.') : '';
+  el('walk-keys').classList.toggle('walk-piano', hearing() || state.walkAnswer === 'keys');
+  if (el('walk-mic')) el('walk-mic').innerHTML = w.phase === 'play' ? micProblem() : '';
+  el('walk-keys').innerHTML = w.phase !== 'play' ? '' : hearing() ? listenPanel('Listening to your piano.') : state.walkAnswer === 'keys' ? walkPiano(el('walk-keys')) : (w.sharps ? `<div class="acc-row">${[['b', '♭', 'Flat'], ['', '♮', 'No sharp or flat'], ['#', '♯', 'Sharp']].map(([v, t, n]) => `<button class="choice acc-pick ${w.pickAcc === v ? 'on' : ''}" data-act="walk-acc" data-v="${v}" aria-label="${n}" aria-pressed="${w.pickAcc === v}">${t}</button>`).join('')}</div>` : '') + ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(L => `<button class="choice ${w.wrong.includes(L) ? 'no' : ''}" data-act="walk-letter" data-v="${L}" ${w.wrong.includes(L) ? 'disabled' : ''}>${L}</button>`).join('');
   if (el('walk-keys').querySelector('.keys-moved')) el('walk-say').textContent = 'The keyboard moved! Play the blue note.';
   el('walk-msg').innerHTML = w.msg ? `<span class="${w.msgCls || 'how'}">${esc(w.msg)}</span>` : '';
   placeWorld();
@@ -439,11 +441,26 @@ function walkLetter(L) {
   drawWalk();
   document.getElementById('walk-staff')?.classList.add('shake');
 }
+// At the real piano: the note's name counts in any octave, black keys included.
+function walkHeard(midi) {
+  const w = walk;
+  if (!w || w.phase !== 'play') return;
+  const want = walkMidi(w.i), pc = midi % 12, right = walkName(w.i);
+  if (pc === want % 12) { heardRight(midi); return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`); }
+  if (isTail(midi) || w.wrong.some(m => m % 12 === pc)) return;  // a note still ringing isn't a new answer
+  w.tries++; w.wrong.push(midi);
+  if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${right}.`);
+  const s = w.steps[w.i];
+  w.msg = `You played ${keyName(midi)}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${(state.walkMode || 'steps') !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? fromLastNote(w.steps[w.i - 1], s) : ''}`;
+  w.msgCls = 'how try-line';
+  drawWalk();
+  document.getElementById('walk-staff')?.classList.add('shake');
+}
 function walkNext(result, msg) {
   const w = walk, s = w.steps[w.i];
   w.results[w.i] = result;
   // Only a first-try answer counts as knowing the note (Katie, 2026-11-28); its time is kept, for the slowest notes.
-  noteStat(w.clefs[w.i], pitchOf(s), result === 'ok', performance.now() - w.shownAt);
+  noteStat(w.clefs[w.i], pitchOf(s), result === 'ok', hearing() ? 0 : performance.now() - w.shownAt);  // finding a key takes longer than naming a note, so it isn't timed
   // A missed note comes back 3 notes later, and again 8 notes later (it replaces the note that was there).
   // (not in a song: that would change the tune)
   if (result !== 'ok' && !w.song) for (const gap of [3, 8]) {
@@ -466,6 +483,7 @@ function walkNext(result, msg) {
 function walkArrive() {
   const w = walk;
   w.phase = 'arrive'; w.i = WALK_LEN;
+  freeSpeaker();  // the notes are done: the microphone goes off, so the welcome can be heard
   drawWalk();
   rowStroke();
   const scene = document.getElementById('scene');
@@ -508,5 +526,5 @@ Object.assign(ACTIONS, {
   walk() { audioReady(); startWalk(); },
   'walk-letter'(d) { walkLetter(d.v); },
   'walk-acc'(d) { if (!walk) return; walk.pickAcc = d.v || ''; drawWalk(); },
-  'walk-begin'() { if (!walk) return; walk.phase = 'play'; walk.shownAt = performance.now(); render(); window.scrollTo?.({ top: 0 }); },
+  'walk-begin'() { if (!walk) return; walk.phase = 'play'; walk.shownAt = performance.now(); listenHere(); render(); window.scrollTo?.({ top: 0 }); },
 });

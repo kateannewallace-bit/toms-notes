@@ -133,8 +133,8 @@ function startStones(L) {
   const s = ivState(), want = s.clef || 'both', clef = want === 'both' ? (s.lastClef === 't' ? 'b' : 't') : want;
   s.lastClef = clef; save();
   iv = { game: 'stones', level: L, phase: 'play', clef, ...makeStones(L, clef), i: 0, sel: null, acc: '', tries: 0, first: [], msg: null, hop: false, sink: null, help: false, hsPlan: hsPlan(), hs: null };
-  clearTimeout(ivTimer); hsStop(); render();
-  ivTimer = setTimeout(() => { if (iv?.phase === 'play' && iv.game === 'stones') tone(midiOf(iv.line[0]), 0, 1); }, 350);
+  clearTimeout(ivTimer); hsStop(); listenHere(); render();
+  ivTimer = setTimeout(() => { if (iv?.phase === 'play' && iv.game === 'stones' && !hearing()) tone(midiOf(iv.line[0]), 0, 1); }, 350);
   ivSayPrompt(true);
 }
 // A natural sign goes in front of a plain note when the same line or space was just sharp or flat
@@ -161,7 +161,7 @@ function stoneCheck() {
     : size !== n ? `${size > 7 ? 'That’s more than an octave.' : `That’s ${sizeOf(size)}.`} ${size > n ? 'Too far!' : 'Not far enough!'} Count the letters: ${Array.from({ length: n + 1 }, (_, k) => letterOf(stepOf(q.from) + q.dir * k)).join(', ')}.`
     : `The right letter! But ${prettySym(q.from)} to ${prettySym(got)} is ${halfSteps(Math.abs(semis))}, and ${ivThe(q.id)} is ${halfSteps(IVS[q.id][1])}.`;
   iv.sink = got; iv.help = true;
-  playSeq([{ midi: midiOf(q.from), beats: 1 }, { midi: midiOf(got), beats: 1.2 }], 110);
+  if (!hearing()) playSeq([{ midi: midiOf(q.from), beats: 1 }, { midi: midiOf(got), beats: 1.2 }], 110);
   if (iv.tries >= 3 || (iv.tries >= 2 && size === n && !wrongWay && !STONES[iv.level].acc)) {
     ivRecord('stones', q.id, false); save();
     iv.msg = { text: `${why} Here’s the one: ${prettySym(q.to)}.` };
@@ -172,21 +172,38 @@ function stoneCheck() {
   iv.msg = { text: why };
   render();
 }
+// At the real piano: the note played is placed on the staff and checked at once. The letter counts in any octave,
+// except that an octave itself has to be a different key from the one he's standing on.
+function stoneHeard(midi) {
+  if (iv?.game !== 'stones' || iv.phase !== 'play' || iv.busy || iv.i >= IV_N) return;
+  const q = stonesAsk(), want = midiOf(q.to), from = midiOf(q.from);
+  if (midi % 12 === want % 12 && !(q.id === 'P8' && midi === from)) { heardRight(midi); iv.sel = stepOf(q.to); iv.acc = parseP(q.to).acc; return stoneCheck(); }
+  if (isTail(midi)) return;
+  // the octave nearest to where he's standing, so the answer talks about the jump that was meant
+  while (midi - from > 12) midi -= 12;
+  while (from - midi > 12) midi += 12;
+  // a black key is spelled with the letter that's wanted if it can be
+  const sharp = isBlack(midi), low = sharp ? midi - 1 : midi, step = 7 * (Math.floor(low / 12) - 1) + SEMIS.indexOf(low % 12), flat = sharp && letterOf(step + 1) === letterOf(stepOf(q.to));
+  const key = midi % 12; if (iv.heard?.i === iv.i && iv.heard.keys.includes(key)) return;
+  iv.heard = { i: iv.i, keys: [...(iv.heard?.i === iv.i ? iv.heard.keys : []), key] };
+  iv.sel = flat ? step + 1 : step; iv.acc = !sharp ? '' : flat ? 'b' : '#';
+  stoneCheck();
+}
 // The stone rises, Note Beast hops across, and both notes sound
 function stoneHop() {
   const q = stonesAsk();
   iv.busy = true; iv.sink = null; iv.i++; iv.hop = true; iv.sel = null; iv.acc = ''; iv.tries = 0; iv.help = false;
-  playSeq([{ midi: midiOf(q.from), beats: 1 }, { midi: midiOf(q.to), beats: 1.6 }], 120);
+  if (!hearing()) playSeq([{ midi: midiOf(q.from), beats: 1 }, { midi: midiOf(q.to), beats: 1.6 }], 120);
   hsMaybeStart(); render(); iv.hop = false;
   clearTimeout(ivTimer);
   ivTimer = setTimeout(() => {
     if (!iv || iv.game !== 'stones' || iv.phase !== 'play') return;
     iv.busy = false;
-    if (iv.i >= IV_N) { iv.hop = 'land'; render(); iv.hop = false; grunt('happy', .5); ivTimer = setTimeout(() => iv?.game === 'stones' && iv.phase === 'play' && startStoneEnd(), 1900); } else { render(); ivSayPrompt(true); }
+    if (iv.i >= IV_N) { freeSpeaker(); iv.hop = 'land'; render(); iv.hop = false; grunt('happy', .5); ivTimer = setTimeout(() => iv?.game === 'stones' && iv.phase === 'play' && startStoneEnd(), 1900); } else { render(); ivSayPrompt(true); }
   }, 1500);
 }
 const ivPrompt = () => {
-  if (iv.game === 'stones') { const q = stonesAsk(); return `Place a note ${ivThe(q.id)} ${q.dir > 0 ? 'UP' : 'DOWN'} from ${prettySym(q.from)}.`; }
+  if (iv.game === 'stones') { const q = stonesAsk(); return `${hearing() ? 'Play' : 'Place'} a note ${ivThe(q.id)} ${q.dir > 0 ? 'UP' : 'DOWN'} from ${prettySym(q.from)}.`; }
   return iv.q.compare ? 'Two friends are calling. Which one makes the bigger jump?' : 'Who is calling in the dark?';
 };
 function ivSayPrompt(auto) { if (auto && !state.autoSpeak) return; if (iv?.phase === 'play' && !(iv.game === 'stones' && iv.i >= IV_N)) say(ivSpoken(ivPrompt()).replace('UP', 'up').replace('DOWN', 'down').replace(/from A\b/, 'from ay')); }
@@ -270,7 +287,7 @@ function renderStones() {
     <div class="iv-work"><div class="iv-left">${over ? `<p class="prompt center">${iv.hop === 'land' ? 'He made it across!' : 'One more hop to the shore!'}</p>` : ivPromptRow()}
       <div class="staff-wrap iv-staff">${stonesStaff()}</div></div>
     <div class="iv-right"><div class="feedback"><span class="${iv.msg?.good ? 'good' : 'try'}">${iv.msg ? esc(iv.msg.text) : ''}</span></div>
-      ${over ? '' : `${lv.acc ? `<div class="iv-accs" role="group" aria-label="Sharp or flat">${[['b', '♭', 'flat'], ['', '♮', 'plain'], ['#', '♯', 'sharp']].map(([v, t, n]) => `<button data-act="iv-acc" data-v="${v}" aria-pressed="${iv.acc === v}" ${iv.sel == null || iv.busy ? 'disabled' : ''}><b>${t}</b><small>${n}</small></button>`).join('')}</div>` : ''}
+      ${over ? '' : `${hearing() ? listenPanel('Play it on your piano, or use the staff.') : micProblem()}${lv.acc ? `<div class="iv-accs" role="group" aria-label="Sharp or flat">${[['b', '♭', 'flat'], ['', '♮', 'plain'], ['#', '♯', 'sharp']].map(([v, t, n]) => `<button data-act="iv-acc" data-v="${v}" aria-pressed="${iv.acc === v}" ${iv.sel == null || iv.busy ? 'disabled' : ''}><b>${t}</b><small>${n}</small></button>`).join('')}</div>` : ''}
       <div class="next-row"><button class="start" data-act="iv-check" ${iv.sel == null || iv.busy ? 'disabled' : ''}>Place it!</button>${iv.help || iv.busy ? '' : '<button class="ghost" data-act="iv-help">Show the piano</button>'}</div>
       ${iv.help && q ? halfStepPiano() : ''}`}</div></div>`;
 }
@@ -499,7 +516,7 @@ function ivAfter() {
   if (a.cam !== a.camWas) world.animate([{ transform: `translateX(${-a.camWas}px)` }, { transform: `translateX(${-a.camWas}px)`, offset: .4 }, { transform: `translateX(${-a.cam}px)` }], { duration: 1250, easing: 'ease-in-out', fill: 'backwards' });
 }
 function ivLeave() { clearTimeout(ivTimer); seStop(); ivHush(); iv = null; }
-function openIv(game) { clearTimeout(ivTimer); seStop(); hsStop(); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
+function openIv(game) { clearTimeout(ivTimer); freeSpeaker(); seStop(); hsStop(); ivHush(); iv = { game, phase: 'menu' }; screen = 'iv'; render(); window.scrollTo?.({ top: 0 }); }
 const ivHomeCards = () => [['stones', 'Place the next note: a 2nd up, a 3rd down, and farther. Each right note raises a stone for Note Beast to hop on.'], ['voices', 'Note Beast’s friends are lost in the dark. Listen to the two notes each one sings, and name the interval to find them.'], ['which', 'Two notes on the staff: is it an ascending 3rd, a descending 5th? Listen, look, and name the jump.']].map(([g, t]) => { const L = ivNow(g), shut = g === 'which' && !ivOpen(g, L); return `<section class="challenge-card"><div><h2>${IV_TITLE[g]}</h2><p class="note">${t} ${shut ? `${esc(whNeeds(L))} to open it.` : `Level ${L + 1}: ${esc(IV_LEVELS[g][L].name)}.`}</p></div><button class="start" data-act="iv-open" data-v="${g}">Go</button></section>`; }).join('');
 // The grown-ups page: which intervals are solid, and a switch that opens every level
 function ivParentHtml() {

@@ -1603,3 +1603,15 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .voyage.journey-wolf.fx-night:not(.fx-dawn) .j6-dim { opacity: .2; } .voyage.journey-wolf .far-night { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .voyage .lnb-rattle, .voyage .lnb-float, .voyage .lnb-fly, .voyage .ol-drop, .voyage .ol-shot, .voyage .wo-blink, .voyage .pup-wag, .voyage .wo-fireglow { animation: none !important; } }
 .labor-sub { margin: 0; font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-style: italic; font-weight: 700; color: #9a3f22; }
+/* A Labor at the real piano, iPad sideways: the listening box and the hints sit beside the music, so there's nothing to scroll to (2026-12-29) */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .wrap:has(#walk-keys .listen-panel) { max-width: 1140px; }
+  #app:has(#walk-keys .listen-panel) { display: grid; grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: auto auto auto auto 1fr; column-gap: 18px; align-content: start; }
+  #app:has(#walk-keys .listen-panel) > * { grid-column: 1 / -1; }
+  #app:has(#walk-keys .listen-panel) > #scene { width: 100%; max-width: min(850px, calc(170vh - 640px)); margin-inline: auto; }
+  #app:has(#walk-keys .listen-panel) > #walk-staff svg { max-height: 40vh; }
+  #app:has(#walk-keys .listen-panel) > #walk-staff { grid-column: 1; grid-row: 4 / 6; }
+  #app:has(#walk-keys .listen-panel) > #walk-mic { display: none; }
+  #app:has(#walk-keys .listen-panel) > #walk-keys { grid-column: 2; grid-row: 4; margin-top: 24px; }
+  #app:has(#walk-keys .listen-panel) > #walk-msg { grid-column: 2; grid-row: 5; align-self: start; text-align: center; }
+}

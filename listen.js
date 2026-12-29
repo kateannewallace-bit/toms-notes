@@ -108,13 +108,17 @@ function micListenTo(a, node) {
     if (note != null) mic.onNote?.(note);
   }, FRAME_MS);
 }
+let micAsk = 0;  // each request has a number, so one that's answered after the child has moved on is dropped
 async function startMic() {
   if (mic.status === 'on' || mic.status === 'asking') return;
+  const ask = ++micAsk;
   if (!navigator.mediaDevices?.getUserMedia) return micSetStatus('none');
   micSetStatus('asking');
   try {
     // Phone voice processing would treat a piano as noise, so it's all switched off.
-    mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (ask !== micAsk) { stream.getTracks().forEach(t => t.stop()); return; }
+    mic.stream = stream;
     // Listening gets its own audio engine, made after the microphone is on: on an iPad, one made earlier can hear only silence.
     const AC = window.AudioContext || window.webkitAudioContext;
     mic.ctx = new AC();
@@ -122,11 +126,13 @@ async function startMic() {
     micListenTo(mic.ctx, mic.ctx.createMediaStreamSource(mic.stream));
     micSetStatus('on');
   } catch (e) {
+    if (ask !== micAsk) return;
     stopMic();
     micSetStatus(e.name === 'NotAllowedError' ? 'denied' : 'none');
   }
 }
 function stopMic() {
+  micAsk++;
   clearInterval(mic.timer);
   mic.timer = null;
   try { mic.source?.disconnect(); } catch (e) {}

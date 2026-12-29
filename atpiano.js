@@ -40,20 +40,19 @@ function apOpen() { hush(); clearTimeout(apTimer); ap = { phase: 'ready' }; scre
 async function apStart() {
   audioReady(); hush();
   ap = { phase: 'check', qs: apQuestions(), i: 0, first: [], msg: '', c: 0 };
-  apAwake(true);
   await startMic();
   if (screen !== 'atpiano') { stopMic(); return; }
   render();
 }
 async function apResume() {
   audioReady();
-  ap.phase = ap.was; apAwake(true);
+  ap.phase = ap.was;
   await startMic();
   if (screen !== 'atpiano') { stopMic(); return; }
   render();
 }
 // the microphone stops first: stopping it redraws the screen, which still needs the game
-function apLeave() { if (!ap) return; clearTimeout(apTimer); apAwake(false); stopMic(); ap = null; }
+function apLeave() { if (!ap) return; clearTimeout(apTimer); stopMic(); ap = null; }
 
 /* ---------- a note was heard ---------- */
 function apHeard(midi) {
@@ -133,7 +132,7 @@ function apScore(q, first) {
 function apNext() {
   if (!ap || ap.phase !== 'play') return;
   if (ap.i < ap.qs.length - 1) { ap.i++; render(); return; }
-  ap.phase = 'done'; apAwake(false); stopMic(); render(); window.scrollTo?.({ top: 0 });
+  ap.phase = 'done'; stopMic(); render(); window.scrollTo?.({ top: 0 });
 }
 // The iPad cuts the microphone when the app is put away, so the game waits.
 function apPause() {
@@ -141,7 +140,7 @@ function apPause() {
   clearTimeout(apTimer);
   if (ap.phase === 'play' && ap.qs[ap.i].done) { if (ap.i === ap.qs.length - 1) { apNext(); return; } ap.i++; }
   ap.was = ap.phase === 'got' ? 'play' : ap.phase; ap.phase = 'paused';
-  apAwake(false); stopMic(); render();
+  stopMic(); render();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) apPause(); });
 

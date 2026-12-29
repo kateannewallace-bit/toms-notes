@@ -87,7 +87,7 @@ function buildDaily() {
   return { probs, i: 0, results: [], cleared: 0, learned: [], daily: true };
 }
 function startDaily() {
-  audioReady(); if (listenMode()) startMic();
+  audioReady();
   sess = buildDaily() || buildSession();
   screen = 'play'; render(); enterSlide(); window.scrollTo?.({ top: 0 });
 }
@@ -131,6 +131,7 @@ function startSpeed() {
   speed = { notes: speedPool(), i: 0, wrong: [], times: [], first: [], phase: 'play', t0: performance.now() };
   speed.shownAt = speed.t0;
   clearInterval(speedTick); speedTick = setInterval(drawSpeedClock, 100);
+  hush(); listenHere();
   render();
 }
 let speedTick = null;
@@ -138,6 +139,16 @@ function drawSpeedClock() {
   const el = document.getElementById('speed-clock');
   if (!el || !speed || speed.phase !== 'play') { if (screen !== 'speed') clearInterval(speedTick); return; }
   el.textContent = secs(performance.now() - speed.t0);
+}
+// At the piano, runs are kept apart from the ones with buttons, since finding a key takes longer than naming a note.
+const speedRunsNow = () => (state.speedRuns || []).filter(r => !!r.piano === listenMode());
+function speedHeard(midi) {
+  const s = speed;
+  if (s?.phase !== 'play') return;
+  const right = midi % 12 === midiOf(s.notes[s.i][1]) % 12;
+  if (!right && isTail(midi)) return;
+  if (right) heardRight(midi);
+  speedLetter(keyName(midi));
 }
 function speedLetter(L) {
   const s = speed;
@@ -150,7 +161,7 @@ function speedLetter(L) {
   }
   const ms = performance.now() - s.shownAt, first = !s.wrong.length;
   s.times[s.i] = ms; s.first[s.i] = first;
-  noteStat(c, p, first, ms);
+  noteStat(c, p, first, hearing() ? 0 : ms);
   if (!hearing()) tone(midiOf(p), 0, .5, .6);
   s.i++; s.wrong = [];
   if (s.i >= s.notes.length) return finishSpeed();
@@ -162,22 +173,23 @@ function finishSpeed() {
   s.phase = 'done'; s.total = performance.now() - s.t0;
   clearInterval(speedTick);
   const firstCount = s.first.filter(Boolean).length;
-  state.speedRuns = [...(state.speedRuns || []), { d: Date.now(), ms: Math.round(s.total), first: firstCount, n: s.notes.length }].slice(-80);
+  state.speedRuns = [...(state.speedRuns || []), { d: Date.now(), ms: Math.round(s.total), first: firstCount, n: s.notes.length, ...(listenMode() ? { piano: 1 } : {}) }].slice(-80);
   save();
+  freeSpeaker();
   if (!hearing()) setTimeout(() => playSeq([{ midi: 60, beats: .3 }, { midi: 64, beats: .3 }, { midi: 67, beats: .3 }, { midi: 72, beats: 1 }], 116), 200);
   render();
 }
 // the best times before this run: ever, and in the last 7 days
 function speedBests() {
-  const runs = state.speedRuns || [], week = Date.now() - 7 * 864e5;
+  const runs = speedRunsNow(), week = Date.now() - 7 * 864e5;
   const best = list => list.length ? Math.min(...list.map(r => r.ms)) : null;
   return { ever: best(runs.slice(0, -1)), week: best(runs.slice(0, -1).filter(r => r.d >= week)) };
 }
 function renderSpeed() {
   const s = speed, head = `<header class="top"><h1>Speed Notes</h1><button class="ghost" data-act="home">Home</button></header>`;
   if (s.phase === 'ready') {
-    const runs = state.speedRuns || [], ever = runs.length ? Math.min(...runs.map(r => r.ms)) : null, wk = runs.filter(r => r.d >= Date.now() - 7 * 864e5);
-    return `${head}<div class="speed-ready"><p class="lesson">Name ${speedN()} notes as fast as you can. The clock starts when you press Go!</p>
+    const runs = speedRunsNow(), ever = runs.length ? Math.min(...runs.map(r => r.ms)) : null, wk = runs.filter(r => r.d >= Date.now() - 7 * 864e5);
+    return `${head}<div class="speed-ready"><p class="lesson">${listenMode() ? 'Play' : 'Name'} ${speedN()} notes as fast as you can${listenMode() ? ' on your piano' : ''}. The clock starts when you press Go!</p>
       ${ever != null ? `<p class="note">Your best: ${secs(ever)}${wk.length ? ` · Best this week: ${secs(Math.min(...wk.map(r => r.ms)))}` : ''}</p>` : ''}
       <div class="next-row"><button class="start big" data-act="speed-go">Go!</button></div></div>`;
   }
@@ -194,7 +206,8 @@ function renderSpeed() {
   const [c, p] = s.notes[s.i];
   return `${head}<div class="speed-top"><span class="walk-count">Note ${s.i + 1} of ${s.notes.length}</span><span class="speed-clock" id="speed-clock">${secs(performance.now() - s.t0)}</span></div>
     <div class="staff-wrap speed-staff">${staffSvg({ clef: c, S: 22, width: 360, items: [{ p, d: 'w' }], noteX: 230 })}</div>
-    <div class="choices letters">${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(x => `<button class="choice ${s.wrong.includes(x) ? 'no' : ''}" data-act="speed-letter" data-v="${x}" ${s.wrong.includes(x) ? 'disabled' : ''}>${x}</button>`).join('')}</div>`;
+    ${hearing() ? `${listenPanel('Play it on your piano.')}<div class="feedback"><span class="how try-line">${s.wrong.length ? `You played ${esc(s.wrong.at(-1))}. Look again!` : ''}</span></div>` : micProblem()}
+    <div class="choices letters" ${hearing() ? 'hidden' : ''}>${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(x => `<button class="choice ${s.wrong.includes(x) ? 'no' : ''}" data-act="speed-letter" data-v="${x}" ${s.wrong.includes(x) ? 'disabled' : ''}>${x}</button>`).join('')}</div>`;
 }
 // For the grown-ups page: the slowest notes, from every game that times them.
 function slowNotesHtml() {

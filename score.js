@@ -195,10 +195,10 @@ function renderScoreSong() {
   return `<header class="top"><h1 class="song-title">${esc(s.name)}</h1><button class="ghost" data-act="home">Songs</button></header>
   <div class="row-btns song-ctrl"><button class="ghost" data-act="song-hear">${playing >= 0 ? '■ Stop' : '♪ Hear the song'}</button><button class="ghost" data-act="song-letters" aria-pressed="${letters}">${letters ? 'Hide letters' : 'Show letters'}</button><button class="ghost" data-act="song-restart">From the top</button></div>
   <div class="song-lines">${lines}</div>
-  ${m && m.midis.length > 1 ? `<p class="note center">Play ${m.midis.length === 2 ? 'both' : `all ${m.midis.length}`} blue notes together${left < m.midis.length ? ` (${left} more)` : ''}.</p>` : ''}
+  ${m && m.midis.length > 1 ? `<p class="note center">Play ${m.midis.length === 2 ? 'both' : `all ${m.midis.length}`} blue notes ${hearing() ? 'one after the other' : 'together'}${left < m.midis.length ? ` (${left} more)` : ''}.</p>` : ''}
   ${finished ? `<div class="feedback"><span class="big good">You played it!</span><span class="how">${song.misses ? `${song.misses} wrong key${song.misses > 1 ? 's' : ''} along the way. Try it again, or play it on your real piano.` : 'Not one wrong key. Now try it on your real piano.'}</span></div>` : ''}
   ${song.flash ? `<div class="feedback"><span class="try">${esc(song.flash)}</span></div>` : ''}
-  ${!finished ? (hearing() ? listenPanel('Listening. Play each note on your piano.') : state.realPiano && !listenMode() ? `<div class="next-row"><button class="start" data-act="song-next">Next note</button></div>` : `<div class="song-keys">${pianoSvg({ from: song.from, whites: song.whites, letters: letters ? 'all' : 'c', marks })}</div>`) : `<div class="row-btns"><button class="start" data-act="song-restart">Play again</button><button class="ghost" data-act="home">Home</button></div>`}`;
+  ${!finished ? (hearing() ? listenPanel('Listening. Play each note on your piano.') : `${micProblem()}<div class="song-keys">${pianoSvg({ from: song.from, whites: song.whites, letters: letters ? 'all' : 'c', marks })}</div>`) : `<div class="row-btns"><button class="start" data-act="song-restart">Play again</button><button class="ghost" data-act="home">Home</button></div>`}`;
 }
 
 // A key pressed: it counts if it's one of the notes of this moment; when they've all been played, on to the next.
@@ -241,8 +241,8 @@ function scoreNext() {
 }
 // Hear it: every note, with ties held and fermatas held longer; the blue cursor follows along.
 function scoreHear() {
-  if (song.playing >= 0) { hush(); clearSeqTimers(); song.playing = -1; render(); return; }
-  hush();
+  if (song.playing >= 0) { hush(); clearSeqTimers(); song.playing = -1; listenHere(); render(); return; }
+  hush(); freeSpeaker();
   const beat = 60 / 100, sc = song.score;
   const startOf = ev => (ev.bar * 2 + ev.beat);
   // fermatas stretch time: each one adds a beat after it
@@ -257,5 +257,5 @@ function scoreHear() {
   song.playing = 0; render();
   sc.moments.forEach((m, k) => seqTimers.push(setTimeout(() => { if (screen !== 'song' || song.playing < 0) return; song.playing = k; render(); }, (m.t + shift(m.t - .001)) * beat * 1000)));
   const endT = (sc.bars.length * 2 + holds.length * FERMATA_HOLD) * beat * 1000 + 600;
-  seqTimers.push(setTimeout(() => { if (screen === 'song') { song.playing = -1; render(); } }, endT));
+  seqTimers.push(setTimeout(() => { if (screen === 'song') { song.playing = -1; listenHere(); render(); } }, endT));
 }
