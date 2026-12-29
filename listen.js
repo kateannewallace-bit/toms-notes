@@ -30,13 +30,14 @@ function detectPitch(samples, sampleRate) {
   const period = found + (bend ? (a - c) / (2 * bend) : 0), freq = rate / period;
   return freq >= PITCH_MIN && freq <= PITCH_MAX ? { freq, clarity: 1 - b } : null;
 }
-const midiFromFreq = f => Math.round(69 + 12 * Math.log2(f / 440));
 
 /* ---------- from pitches to notes played ---------- */
+// An iPad's microphone, with its voice processing off, can be very quiet: a piano may reach it 100 times softer than a recording.
+const QUIETEST = 0.0003;
 // feed() takes one frame and returns a MIDI note number the moment a new note is sure, else null.
 // A note must hold steady for a few frames, and a ringing note can't fire twice: it takes a fresh attack or silence.
 class NoteTracker {
-  constructor() { this.candidate = null; this.count = 0; this.armed = true; this.last = null; this.floor = 0.002; this.smooth = 0; this.current = null; this.level = 0; this.sinceAttack = 99; this.prev = 0; this.peak = 0; }
+  constructor() { this.candidate = null; this.count = 0; this.armed = true; this.last = null; this.floor = 0.002; this.smooth = 0; this.current = null; this.level = 0; this.sinceAttack = 99; this.prev = 0; this.peak = 0; this.tune = 0; this.exact = null; }
   feed(samples, sampleRate) {
     let e = 0;
     for (let i = 0; i < samples.length; i++) e += samples[i] * samples[i];
@@ -44,20 +45,22 @@ class NoteTracker {
     this.level = rms;
     // the room's background level follows quiet moments quickly and loud ones very slowly
     this.floor = rms < this.floor ? this.floor * 0.8 + rms * 0.2 : this.floor * 1.002;
-    this.floor = Math.max(0.0005, this.floor);
-    const loud = rms > Math.max(0.002, this.floor * 3);
+    this.floor = Math.max(QUIETEST / 4, this.floor);
+    const loud = rms > Math.max(QUIETEST, this.floor * 3);
     // one strike stays loud across several overlapping frames, so it only counts as one attack
     this.sinceAttack++;
     const rising = rms > this.prev * 1.15;
     this.prev = rms;
-    const attack = rising && this.sinceAttack >= 4 && rms > this.smooth * 1.3 && rms > Math.max(0.002, this.floor * 3);
+    const attack = rising && this.sinceAttack >= 4 && rms > this.smooth * 1.3 && loud;
     if (attack) this.sinceAttack = 0;
     this.smooth = this.smooth * 0.7 + rms * 0.3;
     if (!loud) { this.candidate = null; this.count = 0; this.armed = true; this.current = null; this.peak = 0; return null; }
     if (attack) this.armed = true;
     const pitch = detectPitch(samples, sampleRate);
     if (!pitch) { this.count = 0; return null; }
-    const midi = midiFromFreq(pitch.freq);
+    // tune: how many cents this piano is above (or below) concert pitch
+    this.exact = 69 + 12 * Math.log2(pitch.freq / 440) - this.tune / 100;
+    const midi = Math.round(this.exact);
     if (midi === this.candidate) this.count++; else { this.candidate = midi; this.count = 1; }
     this.current = midi;
     const newName = this.last == null || midi % 12 !== this.last % 12;
@@ -75,19 +78,29 @@ class NoteTracker {
 
 /* ---------- the microphone ---------- */
 const FRAME_SIZE = 4096, FRAME_MS = 50;
-const mic = { status: 'off', stream: null, source: null, analyser: null, timer: null, tracker: null, onNote: null, onFrame: null, onStatus: null };
+const mic = { status: 'off', ctx: null, silent: 0, stream: null, source: null, analyser: null, timer: null, tracker: null, onNote: null, onFrame: null, onStatus: null };
 function micSetStatus(s) { mic.status = s; mic.onStatus?.(s); }
-function micListenTo(node) {
-  const a = audioReady();
+// Room rumble, mains hum and hiss sit below and above a piano's notes, and bury a quiet one, so they're filtered out first.
+function micFilters(a, node) {
+  for (const [type, frequency] of [['highpass', 130], ['highpass', 130], ['lowpass', 3000]]) {
+    const f = a.createBiquadFilter(); f.type = type; f.frequency.value = frequency; node.connect(f); node = f;
+  }
+  return node;
+}
+function micListenTo(a, node) {
   mic.source = node;
   mic.analyser = a.createAnalyser();
   mic.analyser.fftSize = FRAME_SIZE;
-  node.connect(mic.analyser);
+  micFilters(a, node).connect(mic.analyser);
   mic.tracker = new NoteTracker();
+  mic.tracker.tune = state.pianoTune || 0;
+  mic.silent = 0;
   const buf = new Float32Array(FRAME_SIZE);
   clearInterval(mic.timer);
   mic.timer = setInterval(() => {
+    if (a.state !== 'running') a.resume().catch(() => {});  // an iPad can interrupt listening without saying so
     mic.analyser.getFloatTimeDomainData(buf);
+    mic.silent = buf.some(v => v) ? 0 : mic.silent + 1;  // frames of nothing at all: the microphone isn't really on
     // the app's own sounds must not count as the child playing
     if (performance.now() < soundingUntil) { mic.tracker.armed = true; mic.tracker.count = 0; return; }
     const note = mic.tracker.feed(buf, a.sampleRate);
@@ -102,9 +115,14 @@ async function startMic() {
   try {
     // Phone voice processing would treat a piano as noise, so it's all switched off.
     mic.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    micListenTo(audioReady().createMediaStreamSource(mic.stream));
+    // Listening gets its own audio engine, made after the microphone is on: on an iPad, one made earlier can hear only silence.
+    const AC = window.AudioContext || window.webkitAudioContext;
+    mic.ctx = new AC();
+    mic.ctx.resume().catch(() => {});
+    micListenTo(mic.ctx, mic.ctx.createMediaStreamSource(mic.stream));
     micSetStatus('on');
   } catch (e) {
+    stopMic();
     micSetStatus(e.name === 'NotAllowedError' ? 'denied' : 'none');
   }
 }
@@ -113,6 +131,7 @@ function stopMic() {
   mic.timer = null;
   try { mic.source?.disconnect(); } catch (e) {}
   mic.stream?.getTracks().forEach(t => t.stop());
-  mic.stream = mic.source = mic.analyser = mic.tracker = null;
+  mic.ctx?.close().catch(() => {});
+  mic.ctx = mic.stream = mic.source = mic.analyser = mic.tracker = null;
   if (mic.status !== 'off') micSetStatus('off');
 }

@@ -35,7 +35,7 @@ function defaultState() {
     childName: 'Tom', levels: Object.fromEntries(ORDER.map(k => [k, 1])),
     on: { basics: true, findc: true, clefnotes: true, path: true, reading: true }, basicsAdded: 1, findcAdded: 1, clefnotesAdded: 1,
     rec: {}, mastered: {}, words: {}, cards: [], cleared: 0, chapters: {}, songs: {},
-    sessions: [], log: [], done: {}, total: 0, perSession: 10, autoSpeak: false, realPiano: false, answerWith: 'letters',  speed: 'normal', challengeNotes: null, challengeClefs: ['t', 'b'], cClefs: false, loseEnding: 'sulk', challengeSpeed: 5, challengeUntimed: false, challengeGoal: 10, reviewMissed: 'all', stories: {}, walks: null, walkLo: 'C2', walkHi: 'C6', walkMode: 'steps', walkLeaps: false, walkLeap: 2, walkAnswer: 'letters', walkCount: 50, flash: {}, updatedAt: 0,
+    sessions: [], log: [], done: {}, total: 0, perSession: 10, autoSpeak: false, realPiano: false, answerWith: 'letters',  speed: 'normal', challengeNotes: null, challengeClefs: ['t', 'b'], cClefs: false, loseEnding: 'sulk', challengeSpeed: 5, challengeUntimed: false, challengeGoal: 10, reviewMissed: 'all', stories: {}, walks: null, walkLo: 'C2', walkHi: 'C6', walkMode: 'steps', walkLeaps: false, walkLeap: 2, walkAnswer: 'letters', walkCount: 50, flash: {}, pianoTune: 0, updatedAt: 0,
   };
 }
 function normalize(s) {
@@ -478,8 +478,9 @@ function freeSpeaker() { if (mic.status === 'on') stopMic(); }
 mic.onNote = midi => micNote(midi);
 mic.onStatus = () => { if (screen === 'play' || screen === 'song' || screen === 'parent' || screen === 'atpiano') render(); };
 mic.onFrame = t => {
+  if (screen === 'atpiano') apFrame(t);
   const bar = document.getElementById('mic-level');
-  if (bar) bar.style.width = `${Math.min(100, Math.round(Math.sqrt(t.level) * 220))}%`;
+  if (bar) bar.style.width = `${Math.min(100, Math.round(Math.sqrt(t.level) * 350))}%`;
   const heard = document.getElementById('heard');
   if (heard) heard.textContent = t.current != null ? `Hearing ${keyName(t.current)}` : '';
   const exact = document.getElementById('heard-exact');
@@ -2236,7 +2237,7 @@ const ACTIONS = {
   'creset-no'() { confirmChallengeReset = false; render(); },
   'creset-yes'() { state.challenge = { wins: 0, plays: 0 }; confirmChallengeReset = false; save(); render(); },
   'wipe-no'() { confirmWipe = false; render(); },
-  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, challengeKey: state.challengeKey, walkKey: state.walkKey, walkCross: state.walkCross, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine, walkSong: state.walkSong, walkLeaps: state.walkLeaps, walkLeap: state.walkLeap }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
+  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, pianoTune: state.pianoTune, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, challengeKey: state.challengeKey, walkKey: state.walkKey, walkCross: state.walkCross, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine, walkSong: state.walkSong, walkLeaps: state.walkLeaps, walkLeap: state.walkLeap }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
   async 'sync-new'() { await startSync(newCode()); pushRemote(); render(); },
   async 'sync-join'() { const c = cleanCode(document.getElementById('join-code')?.value || ''); if (!c) { sync.error = 'bad-code'; render(); return; } sync.error = ''; await startSync(c); render(); },
   async 'sync-now'() { sync.status = 'syncing'; render(); await pullRemote(); render(); },

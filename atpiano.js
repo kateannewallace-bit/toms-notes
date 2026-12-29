@@ -76,10 +76,35 @@ function apHeard(midi) {
   render(true);
 }
 function apCheckHeard(midi) {
-  if (midi % 12 !== 0) { ap.msg = `I hear you! That was ${keyName(midi)}. Now play Middle C.`; render(); return; }
+  const t = mic.tracker, near = Math.abs(midi - MIDDLE_C) <= 3;
+  ap.off = null;
+  if (midi % 12 !== 0) {
+    // an old piano can be a whole step flat: a grown-up can say that this really was Middle C
+    if (near && t) ap.off = Math.round((t.exact - MIDDLE_C) * 100);
+    ap.msg = `I hear you! That sounded like ${keyName(midi)}. Now play Middle C.`; render(); return;
+  }
   if (midi !== MIDDLE_C && !ap.c++) { ap.msg = 'I hear you! That’s a C. Middle C is the one near the middle of the piano.'; render(); return; }
+  if (t) apTune(Math.round((t.exact - midi) * 100));
+  apBegin();
+}
+function apBegin() {
   ap.phase = 'got'; ap.msg = ''; render();
   apTimer = setTimeout(() => { if (ap?.phase === 'got') { ap.phase = 'play'; render(); } }, AP_NEXT_MS);
+}
+// Middle C sets the pitch the other notes are measured from, so a piano that's a little flat or sharp still reads right.
+function apTune(cents) {
+  state.pianoTune = (state.pianoTune || 0) + cents;
+  if (mic.tracker) mic.tracker.tune = state.pianoTune;
+  save();
+}
+// While waiting for Middle C: if nothing gets through, say what the microphone is getting, so it can be put right.
+function apFrame(t) {
+  if (ap?.phase !== 'check') return;
+  ap.frames = (ap.frames || 0) + 1; ap.top = Math.max(ap.top || 0, t.level);
+  const el = document.getElementById('ap-trouble');
+  if (!el || ap.frames < 160 || ap.frames % 10) return;  // after about 8 seconds
+  el.textContent = mic.silent > 20 ? 'The microphone is on, but no sound is coming through. Close Note Beast completely, open it again, and check that no other app is using the microphone.'
+    : `I can hear sound, but not a clear Middle C yet. Try moving the iPad closer to the strings, and play the key firmly. (Loudest ${(ap.top * 1000).toFixed(1)}, now ${(t.level * 1000).toFixed(1)}, room ${(t.floor * 1000).toFixed(1)})`;
 }
 function apRight(q) {
   q.done = true;
@@ -127,8 +152,8 @@ function apKeys(p) {
   return `<div class="key-wrap ap-keys">${pianoSvg({ from: lo, whites: hi - lo + 1, letters: 'c', marks: { [midiOf(p)]: 'ok' } })}</div>`;
 }
 const apBeast = (mood, text) => `<div class="feedback with-beast ap-fb"><div class="fb-text">${text}</div><div class="beast ${mood} pop">${beastSvg(mood)}</div></div>`;
-function apMicBar(text) {
-  if (mic.status === 'on') return listenPanel(text).replace(/<strong id="heard".*?<\/strong>/, '');
+function apMicBar(text, heard) {
+  if (mic.status === 'on') return heard ? listenPanel(text) : listenPanel(text).replace(/<strong id="heard".*?<\/strong>/, '');
   if (mic.status === 'asking') return `<p class="note center">Asking to use the microphone…</p>`;
   return `<p class="note center">${mic.status === 'denied' ? 'The microphone is blocked. A grown-up can allow it for this site in the iPad’s Settings.' : 'The microphone isn’t listening.'}</p><div class="next-row"><button class="start" data-act="ap-mic">Try the microphone again</button></div>`;
 }
@@ -140,7 +165,7 @@ function renderAtPiano() {
     <div class="next-row"><button class="start big" data-act="ap-start">I’m at the piano</button></div></div>`;
   if (a.phase === 'paused') return `${head}<div class="speed-ready"><p class="lesson">Note Beast stopped listening while you were away.</p><div class="next-row"><button class="start big" data-act="ap-resume">Keep going</button></div></div>`;
   if (a.phase === 'check' || a.phase === 'got') return `${head}<div class="speed-ready"><h2>${a.phase === 'got' ? 'Note Beast hears you!' : 'Play Middle C to begin'}</h2>${apKeys('C4')}
-    <div class="feedback"><span class="how">${a.phase === 'got' ? 'Here comes your first note…' : esc(a.msg)}</span></div>${apMicBar(a.phase === 'got' ? 'Listening.' : 'Listening for Middle C.')}</div>`;
+    <div class="feedback"><span class="how">${a.phase === 'got' ? 'Here comes your first note…' : esc(a.msg)}</span></div>${apMicBar(a.phase === 'got' ? 'Listening.' : 'Listening for Middle C.', true)}${a.phase === 'check' ? `${a.off != null ? '<div class="next-row"><button class="ghost" data-act="ap-tuned">That was Middle C</button></div><p class="note center">For a grown-up: if that really was Middle C, the piano is tuned differently. Tap the button and Note Beast will adjust.</p>' : ''}<p class="note center" id="ap-trouble"></p>` : ''}</div>`;
   if (a.phase === 'done') {
     const right = a.first.filter(Boolean).length, good = right >= a.first.length * .7;
     return `${head}<div class="speed-done"><div class="done-beast"><div class="beast ${good ? 'happy' : 'worried'} pop"><p class="beast-says">${good ? 'Note Beast loves your piano playing!' : 'Note Beast wants to hear more. Try again!'}</p>${beastSvg(good ? 'happy' : 'worried', { laurel: right === a.first.length })}</div></div>
@@ -165,4 +190,5 @@ window.addEventListener('DOMContentLoaded', () => Object.assign(ACTIONS, {
   'ap-mic'() { startMic(); },
   'ap-resume'() { apResume(); },
   'ap-show'() { apShow(); },
+  'ap-tuned'() { if (ap?.off == null) return; apTune(ap.off); ap.off = null; apBegin(); },
 }));
