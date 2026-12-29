@@ -6,7 +6,7 @@
 
 const TEST_MODULES = [
   ['daily', 'Daily Mix'], ['start', 'Practice questions'], ['check', 'Quick check'], ['map', 'Note map and flashcards'],
-  ['walk', 'The Labors of Note Beast'], ['speed', 'Speed Notes'], ['iv-open:stones', 'Stepping Stones'], ['iv-open:voices', 'Voices in the Labyrinth'],
+  ['walk', 'The Labors of Note Beast'], ['speed', 'Speed Notes'], ['atpiano', 'Find It on the Piano'], ['iv-open:stones', 'Stepping Stones'], ['iv-open:voices', 'Voices in the Labyrinth'],
   ['iv-open:which', 'Which Interval?'], ['stories', 'Note Stories'], ['challenge', 'Note Beast Challenge'], ['song', 'Songs to play'],
 ];
 const IV_GAME_NAME = { stones: 'Stepping Stones', voices: 'Voices in the Labyrinth', which: 'Which Interval?' };

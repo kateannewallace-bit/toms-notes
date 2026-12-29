@@ -467,6 +467,7 @@ function micNote(midi) {
   }
   if (screen === 'song' && song) return songTap(midi);
   if (screen === 'challenge') return challengeKey(midi);
+  if (screen === 'atpiano') return apHeard(midi);
   if (screen !== 'play' || !sess) return;
   const p = sess.probs[sess.i];
   if (p.mode === 'row') rowPress(keyName(midi));
@@ -475,7 +476,7 @@ function micNote(midi) {
 // An iPad can play sound very quietly while its microphone is on, so "hear it" buttons switch it off first. The next slide turns it back on.
 function freeSpeaker() { if (mic.status === 'on') stopMic(); }
 mic.onNote = midi => micNote(midi);
-mic.onStatus = () => { if (screen === 'play' || screen === 'song' || screen === 'parent') render(); };
+mic.onStatus = () => { if (screen === 'play' || screen === 'song' || screen === 'parent' || screen === 'atpiano') render(); };
 mic.onFrame = t => {
   const bar = document.getElementById('mic-level');
   if (bar) bar.style.width = `${Math.min(100, Math.round(Math.sqrt(t.level) * 220))}%`;
@@ -1665,6 +1666,10 @@ function renderHome() {
   </section>
   <div class="row-btns"><button class="start" data-act="start">Start <small>${state.perSession} questions</small></button><button class="ghost" data-act="map">Note map and flashcards</button></div>
   <section class="challenge-card">
+    <div><h2>Find It on the Piano</h2><p class="note">For the real piano: Note Beast shows a note and listens while you play it.</p></div>
+    <button class="start" data-act="atpiano">Play</button>
+  </section>
+  <section class="challenge-card">
     <div><h2>The Labors of Note Beast</h2><p class="note">${state.walkMode === 'song' ? 'Name the notes of a familiar song' : state.walkMode === 'mine' ? `Name ${state.walkCount || 50} of the notes you know` : `Name ${state.walkCount || 50} notes ${state.walkMode === 'jump' ? 'jumping around' : state.walkLeaps ? 'stepping and leaping up and down' : 'stepping up and down'}, ${(state.walkLo || 'C2') === 'C2' && (state.walkHi || 'C6') === 'C6' ? 'from the C above the treble staff to the C below the bass staff' : `between ${state.walkLo} and ${state.walkHi}`}`}, while Note Beast goes on a journey: rowing to Athens, climbing Parnassus or Olympus, escaping the Cyclops, flying on Pegasus, diving to Poseidon or going down to the Underworld.${state.walks?.plays && (state.walks.bestBy?.[state.walkCount || 50] ?? (+(state.walkCount || 50) === 50 ? state.walks.best : null)) != null ? ` Best: ${state.walks.bestBy?.[state.walkCount || 50] ?? state.walks.best} of ${state.walkCount || 50} on the first try.` : ''}</p></div>
     <button class="start" data-act="walk">Go</button>
   </section>
@@ -2074,8 +2079,8 @@ function render(shake) {
   document.body.classList.toggle('game-mode', screen === 'challenge');
   document.body.classList.toggle('flash-mode', screen === 'flash');
   document.body.classList.toggle('iv-mode', screen === 'iv' && ['play', 'ending', 'done'].includes(iv.phase));
-  app.classList.toggle('home-screen', !['play','done','parent','song','map','challenge','who','stories','story','walk','flashmenu','flash','speed','iv'].includes(screen));  // the Greek key border (Katie, 2026-11-28)
-  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : screen === 'iv' ? renderIv() : renderHome();
+  app.classList.toggle('home-screen', !['play','done','parent','song','map','challenge','who','stories','story','walk','flashmenu','flash','speed','iv','atpiano'].includes(screen));  // the Greek key border (Katie, 2026-11-28)
+  app.innerHTML = screen === 'play' ? renderPlay() : screen === 'done' ? renderDone() : screen === 'parent' ? renderParent() : screen === 'song' ? renderSong() : screen === 'map' ? renderMap() : screen === 'challenge' ? renderChallenge() : screen === 'who' ? renderWho() : screen === 'stories' ? renderStories() : screen === 'story' ? renderStory() : screen === 'walk' ? renderWalk() : screen === 'flashmenu' ? renderFlashMenu() : screen === 'flash' ? renderFlash() : screen === 'speed' ? renderSpeed() : screen === 'iv' ? renderIv() : screen === 'atpiano' ? renderAtPiano() : renderHome();
   if (screen === 'iv') ivAfter(); else if (iv) ivLeave();
   if (shake) { const el = document.querySelector('.choices, .key-wrap, .staff-wrap, .song-keys'); el && el.classList.add('shake'); }
   if (screen === 'song') followSong(wasAt);
@@ -2155,8 +2160,8 @@ const ACTIONS = {
   'remove-player'(d) { confirmRemove = d.id; render(); },
   'remove-player-no'() { confirmRemove = null; render(); },
   'remove-player-yes'(d) { removePlayer(d.id); confirmRemove = null; render(); },
-  parent() { screen = 'parent'; confirmWipe = false; confirmTopic = null; confirmChallengeReset = false; render(); },
-  home() { if (screen === 'play' && sess) commitHelped(sess.probs[sess.i]); if (game) { cancelAnimationFrame(game.raf); game = null; } hush(); stopMic(); stopSpeechTest(); micTest = false; screen = 'home'; song = null; render(); window.scrollTo?.({ top: 0 }); },
+  parent() { apLeave(); screen = 'parent'; confirmWipe = false; confirmTopic = null; confirmChallengeReset = false; render(); },
+  home() { apLeave(); if (screen === 'play' && sess) commitHelped(sess.probs[sess.i]); if (game) { cancelAnimationFrame(game.raf); game = null; } hush(); stopMic(); stopSpeechTest(); micTest = false; screen = 'home'; song = null; render(); window.scrollTo?.({ top: 0 }); },
   chip(d) { state.on[d.k] = !state.on[d.k]; save(); render(); },
   start() { startSession(); window.scrollTo?.({ top: 0 }); },
   'play-only'(d) { startSession(d.k); window.scrollTo?.({ top: 0 }); },

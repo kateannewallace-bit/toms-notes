@@ -731,6 +731,17 @@ body.flash-mode .board { padding-inline: clamp(10px, 2vw, 22px); }
 @media (prefers-reduced-motion: reduce) { .ending .satyr, .ending .centaur, .ending-pan.in .pan, .ending.dance .dancer, .ending-icarus .flap { animation: none; } }
 .ending.away #hic { animation: none; opacity: 0; }
 
+/* Find It on the Piano (Katie, 2026-12-29) */
+.ap-staff svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.ap-keys { width: 100%; max-width: 620px; margin: 0 auto; }
+.ap-keys svg { width: 100%; height: auto; max-height: 170px; display: block; margin: 0 auto; }
+.ap-fb .beast { width: 110px; }
+.ap-side { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; }
+.ap-side .listen-panel { padding: 10px 14px; margin-inline: auto; }
+.ap-side .how { font-size: 1.35rem; color: var(--chalk); } .ap-side .how.try-line { color: var(--pink); font-size: 1.35rem; }
+.ap-side .feedback .big { font-size: 1.7rem; }
+/* sideways, the music and the help sit side by side, so nothing needs scrolling with both hands on the piano */
+@media (orientation: landscape) and (min-width: 900px) { .ap-play { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; } .ap-play .ap-side { min-height: 360px; } }
 /* Daily Mix and Speed Notes (Katie, 2026-11-28) */
 .daily-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 3px solid var(--chalk); border-radius: 14px; background: #fdf6dc; }
 .daily-card h2 { margin: 0 0 4px; }
