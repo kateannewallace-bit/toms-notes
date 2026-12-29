@@ -104,7 +104,7 @@ function apFrame(t) {
   const el = document.getElementById('ap-trouble');
   if (!el || ap.frames < 160 || ap.frames % 10) return;  // after about 8 seconds
   el.textContent = mic.silent > 20 ? 'The microphone is on, but no sound is coming through. Close Note Beast completely, open it again, and check that no other app is using the microphone.'
-    : `I can hear sound, but not a clear Middle C yet. Try moving the iPad closer to the strings, and play the key firmly. (Loudest ${(ap.top * 1000).toFixed(1)}, now ${(t.level * 1000).toFixed(1)}, room ${(t.floor * 1000).toFixed(1)})`;
+    : `I can hear sound, but not a clear Middle C yet. Turn the piano’s volume up, unplug any headphones, and move the iPad closer to its speakers. (Loudest ${(ap.top * 1000).toFixed(1)}, now ${(t.level * 1000).toFixed(1)}, room ${(t.floor * 1000).toFixed(1)})`;
 }
 function apRight(q) {
   q.done = true;
