@@ -35,7 +35,7 @@ function defaultState() {
     childName: 'Tom', levels: Object.fromEntries(ORDER.map(k => [k, 1])),
     on: { basics: true, findc: true, clefnotes: true, path: true, reading: true }, basicsAdded: 1, findcAdded: 1, clefnotesAdded: 1,
     rec: {}, mastered: {}, words: {}, cards: [], cleared: 0, chapters: {}, songs: {},
-    sessions: [], log: [], done: {}, total: 0, perSession: 10, autoSpeak: false, realPiano: false, answerWith: 'letters',  speed: 'normal', challengeNotes: null, challengeClefs: ['t', 'b'], cClefs: false, loseEnding: 'sulk', challengeSpeed: 5, challengeUntimed: false, challengeGoal: 10, reviewMissed: 'all', stories: {}, walks: null, walkLo: 'C2', walkHi: 'C6', walkMode: 'steps', walkLeaps: false, walkLeap: 2, walkAnswer: 'letters', walkCount: 50, flash: {}, pianoTune: 0, updatedAt: 0,
+    sessions: [], log: [], done: {}, total: 0, perSession: 10, autoSpeak: false, realPiano: false, pianoSounds: 2, answerWith: 'letters',  speed: 'normal', challengeNotes: null, challengeClefs: ['t', 'b'], cClefs: false, loseEnding: 'sulk', challengeSpeed: 5, challengeUntimed: false, challengeGoal: 10, reviewMissed: 'all', stories: {}, walks: null, walkLo: 'C2', walkHi: 'C6', walkMode: 'steps', walkLeaps: false, walkLeap: 2, walkAnswer: 'letters', walkCount: 50, flash: {}, pianoTune: 0, updatedAt: 0,
   };
 }
 function normalize(s) {
@@ -461,7 +461,20 @@ const knownNotes = () => new Set(ORDER.flatMap(k => allItems(k)).filter(i => i.n
 // At the real piano: one switch on the grown-ups page. Every game that's answered with notes listens to the piano.
 const listenMode = () => !!state.realPiano;
 const hearing = () => listenMode() && mic.status === 'on';
-// The microphone reports a note. It only names the letter for sure: pianos fool pitch detection about the octave, so any octave counts.
+// The microphone reports a note. It has to be the very key that's written (Katie, 2026-12-31), except for "Play any C".
+// The right letter in the wrong octave: the first time on a question he's told which way to look, free of charge. After that it's an
+// ordinary miss, so if the microphone ever mistakes an octave, the question still moves on.
+const octaveOff = (midi, want) => want != null && midi !== want && midi % 12 === want % 12;
+const octaveWords = (midi, want) => `That is ${withA(keyName(midi))}, but too ${midi > want ? 'high: this one is further left' : 'low: this one is further right'}.`;
+let slipAt = [];
+const firstSlip = (q, i = 0) => slipAt[0] === q && slipAt[1] === i ? false : (slipAt = [q, i], true);
+// The exact key a question is asking for, or null if any octave will do.
+function keyWanted(p) {
+  if (p.mode === 'row') return p.notes[p.at] ? whiteMidi(p.notes[p.at].step) : null;
+  if (p.okMidi) return null;
+  const m = p.targetMidi ?? (p.p || p.hearP ? midiOf(p.p || p.hearP) : p.hearMidi ?? null);
+  return m != null && p.mode === 'choice' && !p.choices.some(c => c.ok && c.t === keyName(m)) ? null : m;
+}
 function micNote(midi) {
   if (micTest && screen === 'parent') {
     micLog = [`${keyName(midi)}, MIDI ${midi}`, ...micLog].slice(0, 8);
@@ -471,7 +484,7 @@ function micNote(midi) {
   }
   if (screen === 'song' && song) {
     const now = song.score ? song.score.moments[song.i]?.midis : song.flat[song.i] && [midiOf(song.flat[song.i].p)];
-    const right = now?.some(m => m % 12 === midi % 12);
+    const right = now?.includes(midi);
     if (!right && isTail(midi)) return;
     if (right) heardRight(midi);
     return songTap(midi);
@@ -486,13 +499,24 @@ function micNote(midi) {
   if (screen !== 'play' || !sess) return;
   const p = sess.probs[sess.i];
   if (!pianoAnswers(p)) return;
+  const want = keyWanted(p), off = octaveOff(midi, want);
   if (p.done) {  // the answer was shown: playing it goes on to the next question
-    const want = p.targetMidi ?? (p.p || p.hearP ? midiOf(p.p || p.hearP) : null);
-    if (p.revealed && (p.okMidi ? p.okMidi(midi) : want != null && midi % 12 === want % 12)) { heardRight(midi); next(); }
+    if (!p.revealed || isTail(midi)) return;
+    if (p.okMidi ? p.okMidi(midi) : midi === want || (off && (p.slips = (p.slips || 0) + 1) > 2)) { heardRight(midi); next(); }
+    else if (off) { p.slip = octaveWords(midi, want); render(); }
     return;
   }
-  const at = p.at, wants = p.mode === 'row' ? whiteMidi(p.notes[p.at].step) % 12 === midi % 12 : false;
-  if (!wants && isTail(midi) && !(p.mode === 'key' && (p.okMidi ? p.okMidi(midi) : midi % 12 === p.targetMidi % 12)) && !(p.mode === 'choice' && p.choices.some(c => c.ok && c.t === keyName(midi)))) return;
+  const at = p.at, right = p.okMidi ? p.okMidi(midi) : want != null ? midi === want : p.mode === 'choice' && p.choices.some(c => c.ok && c.t === keyName(midi));
+  if (!right && isTail(midi)) return;
+  p.slip = null;
+  if (off) {
+    const words = octaveWords(midi, want);
+    if (firstSlip(p, at)) { p.slip = words; if (p.mode === 'row') p.lastWrong = words; return render(true); }
+    if (p.mode === 'row') rowPress(keyName(midi), words);
+    else { missed(p, words); render(!p.done); }
+    if (p.at !== at) heardRight(midi);
+    return;
+  }
   if (p.mode === 'row') rowPress(keyName(midi));
   else if (p.mode === 'key') tapKey(midi);
   else {
@@ -891,11 +915,10 @@ function keyProblem(p, it) {
     p.answerText = () => `${prettySym(it.findKey + '4')} is this black key.`;
   }
 }
-// Questions about where one key is from another. These need the exact key, and a microphone can't always tell octaves apart,
-// so they stay on the on-screen keys even in Real piano mode.
+// Questions about where one key is from another. At the real piano, the lit key still shows on screen to count from.
 function keyTaskProblem(p, it) {
   const task = it.keyTask, up = /Up|above/.test(task);
-  p.mode = 'key'; p.onScreen = true; p.whites = 15; p.from = stepOf('C3');
+  p.mode = 'key'; p.whites = 15; p.from = stepOf('C3');
   const dir = up ? 'up' : 'down';
   if (task === 'above' || task === 'below') {
     const s = stepOf('C4') + (up ? 1 : -1) * (1 + Math.floor(rng() * 7)), l = letterOf(s);
@@ -1450,11 +1473,10 @@ function answer(idx) {
 function tapKey(midi) {
   const p = sess?.probs[sess.i];
   if (p?.mode === 'row') return rowPress(midi);
-  const listening = hearing() && !p?.onScreen;
-  if (!listening) tone(midi);
+  if (!hearing()) tone(midi);
   if (!p || p.done || p.mode !== 'key') return;
-  const ok = p.okMidi ? p.okMidi(midi) : listening ? midi % 12 === p.targetMidi % 12 : midi === p.targetMidi;
-  if (ok) { p.chosen = listening ? null : midi; gotIt(p); render(); return; }
+  const ok = p.okMidi ? p.okMidi(midi) : midi === p.targetMidi;
+  if (ok) { p.chosen = hearing() && p.okMidi ? null : midi; gotIt(p); render(); return; }
   if (p.wrongKeys?.includes(midi)) return;
   (p.wrongKeys = p.wrongKeys || []).push(midi);
   let line = `That’s ${isBlack(midi) ? 'a black key: ' + keyName(midi) : keyName(midi)}.`;
@@ -1470,10 +1492,10 @@ function checkPlaced() {
   render(!p.done);
 }
 // One press in a row of notes: a letter, or a piano key's number.
-function rowPress(v) {
+function rowPress(v, slip) {  // slip: the right letter, but the wrong octave, and what to say about it
   const p = sess.probs[sess.i];
   if (p.done || p.mode !== 'row') return;
-  const n = p.notes[p.at], ok = p.rowKeys ? v === whiteMidi(n.step) : v === letterOf(n.step);
+  const n = p.notes[p.at], ok = slip ? false : p.rowKeys ? v === whiteMidi(n.step) : v === letterOf(n.step);
   if (p.rowKeys) tone(v);
   if (ok) {
     if (!p.rowKeys && !hearing()) tone(whiteMidi(n.step));
@@ -1489,9 +1511,9 @@ function rowPress(v) {
   if (n.tries >= 2) {
     if (!hearing()) tone(whiteMidi(n.step));
     n.state = 'shown';
-    p.lastWrong = `Not ${named}. That one is ${letterOf(n.step)}. ${walkWords(p.clef, n.step)}`;
+    p.lastWrong = `${slip || `Not ${named}.`} That one is ${letterOf(n.step)}. ${walkWords(p.clef, n.step)}`;
     noteDone(p, n, false);
-  } else p.lastWrong = `Not ${named}. ${hintWords(p.clef, n.step)}`;
+  } else p.lastWrong = `${slip || `Not ${named}.`} ${hintWords(p.clef, n.step)}`;
   if (state.autoSpeak) say(p.lastWrong);
   render(n.tries < 2);
 }
@@ -1643,12 +1665,26 @@ function openSong(id) {
   song = { s, bars, flat, i: 0, misses: 0, letters: false, from: lo - 1, whites: Math.max(8, hi - lo + 3), flash: null, playing: -1 };
   screen = 'song'; render();
 }
+// At the real piano a song needs the exact key too (Katie, 2026-12-31). The right letter in the wrong octave gets a hint: the first is
+// free, the second is a miss, and the third goes on, so a mistaken microphone can't stop the song. True means "wait here".
+function songOctave(midi, wants) {
+  if (!hearing() || wants.includes(midi)) return false;
+  const want = wants.find(w => octaveOff(midi, w));
+  if (want == null) return false;
+  if (song.slipI !== song.i) { song.slipI = song.i; song.slips = 0; }
+  if (++song.slips === 2) { song.misses++; song.missHere = (song.missHere || 0) + 1; }
+  if (song.slips > 2) return false;
+  song.flash = octaveWords(midi, want);
+  render(true);
+  return true;
+}
 function songTap(midi) {
   if (song?.score) return scoreTap(midi);
   if (!hearing()) tone(midi);
   if (!song || song.playing >= 0 || song.i >= song.flat.length) return;
   const want = midiOf(song.flat[song.i].p);
-  // the right letter in any octave counts (Katie: any G will do); a wrong key waits, and after two tries the key lights up
+  if (songOctave(midi, [want])) return;
+  // on screen, the right letter in any octave counts (Katie: any G will do); a wrong key waits, and after two tries the key lights up
   if (midi % 12 === want % 12) { songNoteStat(want, !song.missHere); song.flash = null; song.missHere = 0; song.i++; if (song.i >= song.flat.length) finishSong(); }
   else { song.misses++; song.missHere = (song.missHere || 0) + 1; song.flash = null; }
   render(midi % 12 !== want % 12);
@@ -1855,9 +1891,10 @@ function choicesHtml(p) {
   }).join('')}</div>`;
 }
 function feedbackHtml(p) {
+  if (p.slip && !p.revealed && !p.done) return `<span class="how try-line">${esc(p.slip)}</span>`;
   if (p.done && !p.revealed) return `<span class="big good">${esc(p.praise)}</span>${p.answerText ? `<span class="how">${esc(p.answerText())}</span>` : ''}`;
   const goOn = hearing() && pianoAnswers(p) && (p.okMidi || p.targetMidi || p.p || p.hearP) ? '<span class="how"><strong>Play it on your piano to go on.</strong></span>' : '';
-  if (p.revealed) return `<span class="big try">${esc(p.lastWrong || 'Here it is.')}</span><span class="how">${esc(p.answerText ? p.answerText() : '')}</span>${p.clef && p.step != null && p.mode !== 'key' && !p.item.twin ? `<span class="how">${esc(walkWords(p.clef, stepOf(p.p)))}</span>` : ''}${goOn}`;
+  if (p.revealed) return `<span class="big try">${esc(p.slip || p.lastWrong || 'Here it is.')}</span><span class="how">${esc(p.answerText ? p.answerText() : '')}</span>${p.clef && p.step != null && p.mode !== 'key' && !p.item.twin ? `<span class="how">${esc(walkWords(p.clef, stepOf(p.p)))}</span>` : ''}${goOn}`;
   if (p.tries) return `<span class="big try">${esc(p.lastWrong)}</span><span class="how">${p.clef && p.item.note ? esc(hintWords(p.clef, stepOf(p.p))) : 'Try again.'}</span>`;
   return '';
 }
@@ -1951,7 +1988,7 @@ function renderPlay() {
     const staff = p.item.note ? `<div class="staff-wrap small">${noteStaff(p, 20)}</div>` : p.vis ? `<div class="staff-wrap small">${p.vis}</div>` : '';
     // when listening, the real piano replaces the one on screen
     body = hearing() && !p.done && !p.onScreen
-      ? promptRow(p.prompt.replace(/^(Tap|Find this note on the piano\.)/, m => m === 'Tap' ? 'Play' : 'Play this note on your piano.')) + staff + listenPanel('Listening.')
+      ? promptRow(p.prompt.replace(/\bTap(?= )|^Find this note on the piano\./, m => m === 'Tap' ? 'Play' : 'Play this note on your piano.')) + staff + (p.litMidi != null ? pianoFor(p) : '') + listenPanel('Listening.')
       : promptRow(p.prompt) + staff + micProblem() + pianoFor(p);
   } else {
     let vis = '';
@@ -2055,10 +2092,12 @@ function renderParent() {
     <div class="row-btns"><span>Read aloud automatically</span>${seg('autospeak', state.autoSpeak ? 1 : 0, [[1, 'On'], [0, 'Off']])}</div>
     <p class="note">Off: nothing is spoken until you tap the speaker button. Music sounds always play.</p>
     <div class="row-btns"><span>At the real piano</span>${seg('realpiano', state.realPiano ? 1 : 0, [[1, 'On'], [0, 'Off']])}</div>
-    <p class="note">On: ${esc(N())} plays the answers on your own piano and Note Beast listens. This works in the practice questions, Daily Mix, Quick check, the Labors, Speed Notes, the flashcards, Note Stories, Stepping Stones, the Challenge and the songs. It checks the letter, not the octave. It takes the place of the “answer with” choices here and for the Labors. Questions with nothing to play, like tapping a clef, drawing a note, rhythms, Which Interval? and Voices in the Labyrinth, still use the screen. The app stays quiet while it listens. Nothing is recorded or sent anywhere.</p>
+    <p class="note">On: ${esc(N())} plays the answers on your own piano and Note Beast listens. This works in the practice questions, Daily Mix, Quick check, the Labors, Speed Notes, the flashcards, Note Stories, Stepping Stones, the Challenge and the songs. It listens for the exact key: the right letter in the wrong octave gets a hint about which way to look, and doesn’t count as a miss the first time. When the question says “any”, every octave counts. It takes the place of the “answer with” choices here and for the Labors. Questions with nothing to play, like tapping a clef, drawing a note, rhythms, Which Interval? and Voices in the Labyrinth, still use the screen. While it listens, Note Beast plays only short roars and adventure sounds, and the listening box dims until each one ends. Nothing is recorded or sent anywhere.</p>
+    ${state.realPiano ? `<div class="row-btns"><span>Roars while listening</span>${seg('pianosounds', state.pianoSounds, [[0, 'Off'], [1, 'Soft'], [2, 'Normal'], [3, 'Loud']])}</div>
+    <p class="note">To hear how loud they are on this iPad, tap Test the microphone below, then Hear a roar.</p>` : ''}
     <div class="row-btns"><span>Away from the piano, answer with</span>${seg('answerwith', state.answerWith, [['letters', 'Letter buttons'], ['speak', 'Say it'], ['piano', 'Keys on screen'], ['mix', 'Letter buttons/keys']]).replace('class="seg"', 'class="seg seg-wrap"')}</div>
     <p class="note">Letter buttons: any C is answered with the C button. Keys on screen: each note must be tapped on its exact key. Letter buttons/keys: some questions use letter buttons and some use keys on screen, about half and half. Say it: ${esc(N())} says the letter out loud (the letter buttons still work too). It uses the iPad’s dictation, which sends the sound to Apple to turn into text; nothing is kept.</p>
-    <div class="row-btns"><button class="ghost" data-act="mic-test">${micTest ? 'Stop the test' : 'Test the microphone'}</button><button class="ghost" data-act="speech-test">${speechTest?.on ? 'Stop speaking test' : 'Test speaking'}</button></div>
+    <div class="row-btns"><button class="ghost" data-act="mic-test">${micTest ? 'Stop the test' : 'Test the microphone'}</button>${micTest && mic.status === 'on' ? '<button class="ghost" data-act="mic-roar">Hear a roar</button>' : ''}<button class="ghost" data-act="speech-test">${speechTest?.on ? 'Stop speaking test' : 'Test speaking'}</button></div>
     <p class="note">Test speaking tries out answering by voice: ${esc(N())} says a note letter and it shows what the iPad heard. It uses the iPad’s dictation, which sends the sound to Apple to turn into text. Nothing is kept in Note Beast.</p>
     <div id="speech-test">${speechTestHtml()}</div>
     ${micTest ? `${mic.status === 'on' ? `<div class="listen-panel"><span class="listen-dot"></span><span class="listen-text">Play single notes, low and high.</span><strong id="heard-exact" class="heard"></strong><span class="mic-bar"><i id="mic-level"></i></span></div><ul class="list" id="mic-log">${micLog.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>` : `<p class="note">${mic.status === 'asking' ? 'Asking to use the microphone…' : mic.status === 'denied' ? 'The microphone is blocked. Allow it for this site in Settings, then try again.' : 'This device can’t use the microphone here.'}</p>`}` : ''}
@@ -2273,6 +2312,8 @@ const ACTIONS = {
     if (micTest) await startMic(); else stopMic();
     render();
   },
+  pianosounds(d) { state.pianoSounds = +d.v; if (mic.home) masterGain.gain.value = ROAR_LEVEL[state.pianoSounds]; save(); render(); },
+  'mic-roar'() { roarAtPiano(() => grunt('sad')); },
   realpiano(d) { state.realPiano = d.v === '1'; if (!state.realPiano) stopMic(); save(); render(); },
   speed(d) { state.speed = d.v; save(); render(); },
   'topic-reset'(d) { confirmTopic = d.k; render(); },
@@ -2283,7 +2324,7 @@ const ACTIONS = {
   'creset-no'() { confirmChallengeReset = false; render(); },
   'creset-yes'() { state.challenge = { wins: 0, plays: 0 }; confirmChallengeReset = false; save(); render(); },
   'wipe-no'() { confirmWipe = false; render(); },
-  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, pianoTune: state.pianoTune, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, challengeKey: state.challengeKey, walkKey: state.walkKey, walkCross: state.walkCross, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine, walkSong: state.walkSong, walkLeaps: state.walkLeaps, walkLeap: state.walkLeap }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
+  'wipe-yes'() { const keep = { childName: state.childName, perSession: state.perSession, answerWith: state.answerWith, autoSpeak: state.autoSpeak, realPiano: state.realPiano, pianoSounds: state.pianoSounds, pianoTune: state.pianoTune, speed: state.speed, challengeNotes: state.challengeNotes, challengeClefs: state.challengeClefs, cClefs: state.cClefs, loseEnding: state.loseEnding, challengeSpeed: state.challengeSpeed, challengeUntimed: state.challengeUntimed, challengeGoal: state.challengeGoal, challengeKey: state.challengeKey, walkKey: state.walkKey, walkCross: state.walkCross, reviewMissed: state.reviewMissed, walkLo: state.walkLo, walkHi: state.walkHi, walkMode: state.walkMode, walkAnswer: state.walkAnswer, walkCount: state.walkCount, challengeMine: state.challengeMine, walkSong: state.walkSong, walkLeaps: state.walkLeaps, walkLeap: state.walkLeap }; state = Object.assign(defaultState(), keep); confirmWipe = false; save(); render(); },
   async 'sync-new'() { await startSync(newCode()); pushRemote(); render(); },
   async 'sync-join'() { const c = cleanCode(document.getElementById('join-code')?.value || ''); if (!c) { sync.error = 'bad-code'; render(); return; } sync.error = ''; await startSync(c); render(); },
   async 'sync-now'() { sync.status = 'syncing'; render(); await pullRemote(); render(); },

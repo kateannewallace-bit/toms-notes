@@ -145,9 +145,9 @@ function shownAcc(list, i) {
 }
 const stonesAsk = () => { const m = iv.moves[iv.i]; return { id: m.id, dir: m.dir, from: iv.line[iv.i], to: m.p }; };
 const selPitch = () => iv.sel == null ? null : letterOf(iv.sel) + iv.acc + Math.floor(iv.sel / 7);
-function stoneCheck() {
-  if (!iv || iv.sel == null || iv.busy) return;
-  const q = stonesAsk(), got = selPitch(), semis = midiOf(got) - midiOf(q.from), moved = iv.sel - stepOf(q.from), n = IVS[q.id][0];
+function stoneCheck(slip) {  // slip: heard in the wrong octave, and what to say about it
+  if (!iv || (iv.sel == null && !slip) || iv.busy) return;
+  const q = stonesAsk(), got = slip ? q.from : selPitch(), semis = midiOf(got) - midiOf(q.from), moved = slip ? 0 : iv.sel - stepOf(q.from), n = IVS[q.id][0];
   if (got === q.to) {
     if (iv.tries === 0) iv.first[iv.i] = true;
     ivRecord('stones', q.id, iv.tries === 0); save();
@@ -156,11 +156,11 @@ function stoneCheck() {
   }
   iv.tries++; if (iv.first[iv.i] == null) iv.first[iv.i] = false;
   const size = Math.abs(moved), wrongWay = moved && Math.sign(moved) !== q.dir, sizeOf = k => k === 7 ? 'an octave' : `a ${IV_SIZE[k]}`;
-  const why = !moved ? `That’s the same ${moved === 0 && n ? 'line or space' : 'note'}. Go ${q.dir > 0 ? 'up' : 'down'}!`
+  const why = slip ? slip : !moved ? `That’s the same ${moved === 0 && n ? 'line or space' : 'note'}. Go ${q.dir > 0 ? 'up' : 'down'}!`
     : wrongWay ? `That goes ${moved > 0 ? 'up' : 'down'}. We need to go ${q.dir > 0 ? 'UP' : 'DOWN'}.`
     : size !== n ? `${size > 7 ? 'That’s more than an octave.' : `That’s ${sizeOf(size)}.`} ${size > n ? 'Too far!' : 'Not far enough!'} Count the letters: ${Array.from({ length: n + 1 }, (_, k) => letterOf(stepOf(q.from) + q.dir * k)).join(', ')}.`
     : `The right letter! But ${prettySym(q.from)} to ${prettySym(got)} is ${halfSteps(Math.abs(semis))}, and ${ivThe(q.id)} is ${halfSteps(IVS[q.id][1])}.`;
-  iv.sink = got; iv.help = true;
+  iv.sink = slip ? null : got; iv.help = true;
   if (!hearing()) playSeq([{ midi: midiOf(q.from), beats: 1 }, { midi: midiOf(got), beats: 1.2 }], 110);
   if (iv.tries >= 3 || (iv.tries >= 2 && size === n && !wrongWay && !STONES[iv.level].acc)) {
     ivRecord('stones', q.id, false); save();
@@ -172,13 +172,18 @@ function stoneCheck() {
   iv.msg = { text: why };
   render();
 }
-// At the real piano: the note played is placed on the staff and checked at once. The letter counts in any octave,
-// except that an octave itself has to be a different key from the one he's standing on.
+// At the real piano: the note played is placed on the staff and checked at once. It has to be the very key;
+// the right letter in the wrong octave gets a hint the first time, and is a miss after that.
 function stoneHeard(midi) {
   if (iv?.game !== 'stones' || iv.phase !== 'play' || iv.busy || iv.i >= IV_N) return;
   const q = stonesAsk(), want = midiOf(q.to), from = midiOf(q.from);
-  if (midi % 12 === want % 12 && !(q.id === 'P8' && midi === from)) { heardRight(midi); iv.sel = stepOf(q.to); iv.acc = parseP(q.to).acc; return stoneCheck(); }
+  if (midi === want) { heardRight(midi); iv.sel = stepOf(q.to); iv.acc = parseP(q.to).acc; return stoneCheck(); }
   if (isTail(midi)) return;
+  if (octaveOff(midi, want) && !(q.id === 'P8' && midi === from)) {
+    const words = octaveWords(midi, want);
+    if (firstSlip(iv.line, iv.i)) { iv.msg = { text: words }; return render(); }
+    return stoneCheck(words);
+  }
   // the octave nearest to where he's standing, so the answer talks about the jump that was meant
   while (midi - from > 12) midi -= 12;
   while (from - midi > 12) midi += 12;

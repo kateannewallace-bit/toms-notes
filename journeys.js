@@ -120,6 +120,7 @@ function blub(when = .35) {
 }
 // Polyphemus bellowing: the bull's bellow, slowed right down into a giant's roar
 function giantRoar(when = 0) {
+  if (hearing() && !roaring) return roarAtPiano(() => giantRoar(0));
   const a = audioReady(); if (!a) return;
   const buf = bellowBuffers.sad.filter(Boolean)[0];
   if (!buf) return grunt('sad', when);
@@ -299,7 +300,7 @@ JOURNEYS.polyphemus = {
   onStep: p => {
     if (walk.phase !== 'play') return;
     if (!JOURNEYS.polyphemus.walkerAt(p)) throwBoulder();
-    else if (walk.i % 4 === 0) { sayIn('giant-roar', 'ROAR!'); if (!hearing()) giantRoar(.5); }
+    else if (walk.i % 4 === 0) { sayIn('giant-roar', 'ROAR!'); giantRoar(.5); }
   },
   wrong: () => { sayIn('giant-roar', 'ROAR!'); giantRoar(.2); },
   arrival: () => `<g transform="translate(720 182) scale(.8)" stroke="${BEAST_INK}" stroke-width="3"><path d="M0 40 L240 40 C230 60 210 70 180 70 L40 70 C18 68 6 56 0 40 Z" fill="#5b3922"/><path d="M120 40 L120 -60" stroke-width="5"/><path d="M76 -56 L170 -56 L164 20 L82 20 Z" fill="#f3ecd9"/><path d="M82 -14 L164 -14" stroke="#b8322a" stroke-width="6"/></g>

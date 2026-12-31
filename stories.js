@@ -155,12 +155,18 @@ function storyLetter(L) {
 function storyHeard(midi) {
   const s = story?.s, q = story?.phase === 'play' ? story.qs[story.i] : null;
   if (!q || q.done) return;
-  const want = midiOf(s.notes[q.n]), right = midi % 12 === want % 12, me = story, L = keyName(midi);
+  const want = midiOf(s.notes[q.n]), right = midi === want, me = story, L = keyName(midi);
   if (right) { heardRight(midi); storyRight(q); }
   else {
-    if (isTail(midi) || q.heard?.includes(L)) return;
+    if (isTail(midi)) return;
+    if (octaveOff(midi, want)) {
+      if (firstSlip(q)) { q.msg = octaveWords(midi, want); return render(true); }
+      storyWrong(q, octaveWords(midi, want));
+    } else {
+    if (q.heard?.includes(L)) return;
     (q.heard = q.heard || []).push(L);
     storyWrong(q, `You played ${L}.`);
+    }
   }
   if (q.done) setTimeout(() => { if (story === me && me.phase === 'play' && me.qs[me.i] === q && hearing()) storyNext(); }, right ? 2400 : 5000);
 }

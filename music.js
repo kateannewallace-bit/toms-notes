@@ -519,6 +519,7 @@ function sigh(when = 0) {
   soundingUntil = Math.max(soundingUntil, performance.now() + (when + len + .3) * 1000);
 }
 function grunt(kind, when = 0) {
+  if (hearing() && !roaring) return roarAtPiano(() => grunt(kind, 0));
   const a = audioReady();
   if (!a) return;
   const happy = kind === 'happy';

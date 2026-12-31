@@ -73,6 +73,7 @@ function startChallenge() {
 }
 function nextPlacard() {
   game.n++;
+  gameHint('');
   // a missed note that's due again comes first
   const due = Object.values(game.redo).filter(r => r.at <= game.n).sort((a, b) => a.at - b.at)[0];
   let next = due?.note;
@@ -236,6 +237,7 @@ function loseHorn() {
   updateHud();
   if (game.lives <= 0) {
     game.over = 'lost';
+    if (hearing()) { freeSpeaker(); grunt('sad', .2); }
     // he stays standing, shocked and disgusted, and tells Tom to try again: no falling over
     game.mood = 'aghast'; game.pose = 'hold'; game.x = .5;  // in the middle, so his face is always seen
     setPhase('aghast');
@@ -243,6 +245,8 @@ function loseHorn() {
     game.raf = requestAnimationFrame(challengeFrame);
   }
 }
+const GAME_LISTEN = 'Listening. Play the note on your piano.';
+function gameHint(text) { const el = document.querySelector('.game-keys .listen-text'); if (el) el.textContent = text || GAME_LISTEN; }
 function challengeKey(midi) {
   // the note Tom plays always sounds in full, clearly; the grunt comes after it, never over it
   const playIt = () => { if (!hearing()) tone(midi, 0, 1.1, .85); };
@@ -250,7 +254,12 @@ function challengeKey(midi) {
   const leaving = game?.phase === 'out';
   if (!game || game.over || !(['in', 'wait'].includes(game.phase) || (leaving && stillOnStage())) || game.missed) { playIt(); return; }
   const want = signMidi(game.target[1]);
-  const ok = hearing() ? midi % 12 === want % 12 : midi === want;
+  const ok = midi === want;
+  if (hearing()) {
+    const off = octaveOff(midi, want);
+    gameHint(off ? octaveWords(midi, want) : '');
+    if (off && firstSlip(game, game.n)) return;  // the first time in the wrong octave is only a hint
+  }
   playIt();
   if (ok) {
     game.caught++;
@@ -261,7 +270,9 @@ function challengeKey(midi) {
       // the last one: he stays in the middle, cheers, and a champion's laurel wreath lands on his head
       // the ending: one of several, taken at random without repeats (endings.js)
       game.ending = pickEnding();
-      game.over = 'won'; game.mood = 'happy'; game.pose = 'cheer'; game.laurel = true; game.x = game.ending === 'laurel' ? .5 : .27;
+      game.over = 'won';
+      freeSpeaker();  // no more notes to hear: the microphone goes off, so the ending sounds at full strength
+      game.mood = 'happy'; game.pose = 'cheer'; game.laurel = true; game.x = game.ending === 'laurel' ? .5 : .27;
       setPhase('celebrate');
       confetti();
       beastSays('Hooray! You did it!');
@@ -410,7 +421,8 @@ function challengeKeys() {
   return { from: lo - ks, whites: hi - lo + 1 + ks * 2 };
 }
 function gameKeysHtml() {
-  if (hearing()) return listenPanel('Listening. Play the note on your piano.');
+  if (hearing()) return listenPanel(GAME_LISTEN);
+  if (listenMode() && game?.over) return '';  // the microphone is off, so the ending can be heard
   const { from, whites } = challengeKeys();
   return micProblem() + pianoSvg({ from, whites, letters: 'c' });
 }

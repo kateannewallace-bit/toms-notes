@@ -304,7 +304,7 @@ function playBeats(j, p) {
     // several beats can pass in one step (a sky change right beside a caption): show the latest caption and play the latest sound
     const fresh = j.beats.slice(walk.beat || 0, past), said = fresh.filter(b => b[2]).pop(), heard = fresh.filter(b => b[3]).pop();
     if (said) sayIn('caption', said[2], 3200);
-    if (heard && !hearing()) heard[3]();
+    if (heard) hearing() ? roarAtPiano(heard[3]) : heard[3]();
   }
   walk.beat = past;
 }
@@ -441,17 +441,19 @@ function walkLetter(L) {
   drawWalk();
   document.getElementById('walk-staff')?.classList.add('shake');
 }
-// At the real piano: the note's name counts in any octave, black keys included.
+// At the real piano: the very key that's written, black keys included.
 function walkHeard(midi) {
   const w = walk;
   if (!w || w.phase !== 'play') return;
-  const want = walkMidi(w.i), pc = midi % 12, right = walkName(w.i);
-  if (pc === want % 12) { heardRight(midi); return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`); }
-  if (isTail(midi) || w.wrong.some(m => m % 12 === pc)) return;  // a note still ringing isn't a new answer
+  const want = walkMidi(w.i), pc = midi % 12, right = walkName(w.i), off = octaveOff(midi, want);
+  if (midi === want) { heardRight(midi); return walkNext(w.tries === 0 ? 'ok' : 'late', w.tries === 0 ? pick(PRAISE) : `Yes, ${right}.`); }
+  if (isTail(midi) || (!off && w.wrong.some(m => m % 12 === pc))) return;  // a note still ringing isn't a new answer
+  if (off && firstSlip(w, w.i)) { w.msg = octaveWords(midi, want); w.msgCls = 'how try-line'; return drawWalk(); }
   w.tries++; w.wrong.push(midi);
+  roarAtPiano(J().wrong || (() => grunt('sad')));
   if (w.tries >= WALK_TRIES) return walkNext('shown', `It is ${right}.`);
   const s = w.steps[w.i];
-  w.msg = `You played ${keyName(midi)}. ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${(state.walkMode || 'steps') !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? fromLastNote(w.steps[w.i - 1], s) : ''}`;
+  w.msg = `${off ? octaveWords(midi, want) : `You played ${keyName(midi)}.`} ${w.tries === 1 ? 'Two more tries.' : 'One more try.'} ${off ? '' : (state.walkMode || 'steps') !== 'steps' || w.jumps.has(w.i) ? hintWords(w.clefs[w.i], s) : w.i ? fromLastNote(w.steps[w.i - 1], s) : ''}`;
   w.msgCls = 'how try-line';
   drawWalk();
   document.getElementById('walk-staff')?.classList.add('shake');

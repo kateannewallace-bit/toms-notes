@@ -145,9 +145,17 @@ const speedRunsNow = () => (state.speedRuns || []).filter(r => !!r.piano === lis
 function speedHeard(midi) {
   const s = speed;
   if (s?.phase !== 'play') return;
-  const right = midi % 12 === midiOf(s.notes[s.i][1]) % 12;
-  if (!right && isTail(midi)) return;
-  if (right) heardRight(midi);
+  const want = midiOf(s.notes[s.i][1]);
+  if (midi !== want && isTail(midi)) return;
+  s.slip = '';
+  if (octaveOff(midi, want)) {  // the first is free, the second makes it a miss, and the third goes on
+    if (s.slipI !== s.i) { s.slipI = s.i; s.slips = 0; }
+    s.slip = octaveWords(midi, want);
+    if (++s.slips === 2) s.wrong.push(keyName(midi) + ' in another place');
+    if (s.slips < 3) return render();
+    s.slip = '';
+  }
+  if (midi % 12 === want % 12) heardRight(midi);
   speedLetter(keyName(midi));
 }
 function speedLetter(L) {
@@ -206,7 +214,7 @@ function renderSpeed() {
   const [c, p] = s.notes[s.i];
   return `${head}<div class="speed-top"><span class="walk-count">Note ${s.i + 1} of ${s.notes.length}</span><span class="speed-clock" id="speed-clock">${secs(performance.now() - s.t0)}</span></div>
     <div class="staff-wrap speed-staff">${staffSvg({ clef: c, S: 22, width: 360, items: [{ p, d: 'w' }], noteX: 230 })}</div>
-    ${hearing() ? `${listenPanel('Play it on your piano.')}<div class="feedback"><span class="how try-line">${s.wrong.length ? `You played ${esc(s.wrong.at(-1))}. Look again!` : ''}</span></div>` : micProblem()}
+    ${hearing() ? `${listenPanel('Play it on your piano.')}<div class="feedback"><span class="how try-line">${s.slip ? esc(s.slip) : s.wrong.length ? `You played ${esc(s.wrong.at(-1))}. Look again!` : ''}</span></div>` : micProblem()}
     <div class="choices letters" ${hearing() ? 'hidden' : ''}>${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(x => `<button class="choice ${s.wrong.includes(x) ? 'no' : ''}" data-act="speed-letter" data-v="${x}" ${s.wrong.includes(x) ? 'disabled' : ''}>${x}</button>`).join('')}</div>`;
 }
 // For the grown-ups page: the slowest notes, from every game that times them.

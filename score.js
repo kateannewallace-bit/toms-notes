@@ -209,7 +209,8 @@ function scoreTap(midi) {
   if (!hearing()) tone(midi, 0, rings ? FERMATA_RING : .9, rings ? .7 : .6);
   if (!song || song.playing >= 0 || song.i >= song.score.moments.length) return;
   song.hit = song.hit || [];
-  // the right letter in any octave counts (Katie: any G will do), so a beginner is never stuck on the wrong G
+  if (!song.hit.includes(midi) && songOctave(midi, m.midis.filter(x => !song.hit.includes(x)))) return;
+  // on screen, the right letter in any octave counts (Katie: any G will do), so a beginner is never stuck on the wrong G
   const match = m.midis.includes(midi) && !song.hit.includes(midi) ? midi : m.midis.find(x => x % 12 === midi % 12 && !song.hit.includes(x));
   if (match != null) {
     song.hit.push(match); song.flash = null;

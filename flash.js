@@ -112,7 +112,7 @@ function flashKey(midi) {
   }
   render();
 }
-// At the real piano. Here the octave matters, and the microphone can mistake it, so the keys on screen can still be tapped too.
+// At the real piano, the octave matters. The keys on screen can still be tapped too.
 function flashHeard(midi) {
   const f = flash;
   if (f?.step === 'every') {
@@ -124,10 +124,14 @@ function flashHeard(midi) {
   }
   const q = f?.step === 'review' ? f.qs[f.qi] : null;
   if (!q || q.done) return;
-  const right = midi % 12 === midiOf(q.note[1]) % 12;
+  const want = midiOf(q.note[1]), right = midi === want;
   if (!right && isTail(midi)) return;
   if (right) heardRight(midi);
-  flashLetter(keyName(midi));
+  if (octaveOff(midi, want)) {
+    f.msg = octaveWords(midi, want);
+    if (firstSlip(q) || ++q.tries < 2) return render(true);
+    q.done = true; f.msg = `${f.msg} It sits ${flashSpot(...q.note)}.`; render();
+  } else flashLetter(keyName(midi));
   if (q.done) setTimeout(() => { if (flash === f && f.step === 'review' && f.qs[f.qi] === q && hearing()) flashNext(); }, right ? 2000 : 4000);
 }
 function startFlashReview() {

@@ -2,8 +2,8 @@
    A note shows on the staff; Tom finds its key and plays it. No tapping between notes, so hands stay on the keys.
    - It starts with "Play Middle C", which also proves the microphone can hear the piano.
    - The notes are Tom's own (myNotes in practice.js). A key is asked at most twice a round, never twice running.
-   - A microphone can mistake the octave. So the right letter in another octave is never a miss: he's told which way to
-     look, and playing that letter again counts.
+   - It has to be the very key that's written (Katie, 2026-12-31). The right letter in another octave: he's told which way to
+     look. The first time is free; after that it's a miss, so a mistaken microphone can't trap him.
    - First miss: another look. Second: a hint counted from a C. Third (or "Show me"): the key is shown, and he plays it to go on.
      A missed note comes back 3 notes later, once; that extra doesn't score.
    - The app makes no sound while it listens. The screen is kept awake, since nobody touches it. */
@@ -28,7 +28,7 @@ function apQuestions() {
   }
   return qs;
 }
-const apQ = (c, p, extra = false) => ({ c, p, extra, misses: 0, wrong: [], octave: false, shown: false, done: false, msg: '' });
+const apQ = (c, p, extra = false) => ({ c, p, extra, misses: 0, wrong: [], octave: 0, shown: false, done: false, msg: '' });
 
 async function apAwake(on) {
   try {
@@ -61,12 +61,12 @@ function apHeard(midi) {
   if (ap.phase !== 'play') return;
   const q = ap.qs[ap.i], want = midiOf(q.p);
   if (q.done) return;
-  if (midi % 12 === want % 12) {
-    if (midi === want || q.octave || q.shown) return apRight(q);
-    q.octave = true;
-    q.msg = `That is ${withA(keyName(midi))}! This one is ${midi > want ? 'lower, to the left' : 'higher, to the right'}. Play it.`;
-    render();
-    return;
+  if (midi === want) return apRight(q);
+  if (octaveOff(midi, want)) {
+    q.msg = octaveWords(midi, want);
+    if (q.shown) { if (++q.octave > 2) return apRight(q); return render(); }
+    if (!firstSlip(q) && ++q.misses >= 3) return apShow();
+    return render(true);
   }
   if (q.shown || q.wrong.includes(midi)) return;  // a ringing wrong note isn't a second mistake
   q.wrong.push(midi); q.misses++;
@@ -82,7 +82,7 @@ function apCheckHeard(midi) {
     if (near && t) ap.off = Math.round((t.exact - MIDDLE_C) * 100);
     ap.msg = `I hear you! That sounded like ${keyName(midi)}. Now play Middle C.`; render(); return;
   }
-  if (midi !== MIDDLE_C && !ap.c++) { ap.msg = 'I hear you! That’s a C. Middle C is the one near the middle of the piano.'; render(); return; }
+  if (midi !== MIDDLE_C && ap.c++ < 3) { ap.msg = `I hear you! That’s a C, but too ${midi > MIDDLE_C ? 'high. Middle C is further left' : 'low. Middle C is further right'}.`; render(); return; }
   if (t) apTune(Math.round((t.exact - midi) * 100));
   apBegin();
 }
@@ -173,7 +173,7 @@ function renderAtPiano() {
   }
   const q = a.qs[a.i], show = q.done || q.shown;
   const fb = q.done ? apBeast('happy', `<span class="big good">${esc(q.msg)}</span><span class="how">${q.p === 'C4' ? 'That’s Middle C.' : `That’s ${letterOf(stepOf(q.p))}.`}</span>`)
-    : q.shown ? `<div class="feedback"><span class="how">${q.p === 'C4' ? 'This is Middle C.' : `This is ${letterOf(stepOf(q.p))}. The star is Middle C.`} Play it to go on.</span></div>`
+    : q.shown ? `<div class="feedback"><span class="how">${q.p === 'C4' ? 'This is Middle C.' : `This is ${letterOf(stepOf(q.p))}. The star is Middle C.`} Play it to go on.</span>${q.msg ? `<span class="how try-line">${esc(q.msg)}</span>` : ''}</div>`
     : q.misses ? apBeast('worried', `<span class="how try-line">${esc(q.msg)}</span>`)
     : `<div class="feedback"><span class="how">${esc(q.msg)}</span></div>`;
   return `${head}<div class="ticks">${a.qs.map((x, k) => `<span class="${k < a.i || x.done ? (x.misses ? 'miss' : 'done') : k === a.i ? 'now' : ''}"></span>`).join('')}</div>
