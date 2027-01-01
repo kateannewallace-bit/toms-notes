@@ -30,7 +30,7 @@ const eratosthenes = (cheer) => elder(870, HG, 1.46, { robe: '#fbf5e6', cloak: '
   arms: cheer ? ['M-18 -128 L-42 -156 L-40 -198', 'M18 -128 L42 -156 L40 -198'] : ['M-18 -128 L-46 -140 L-72 -150', 'M18 -128 L38 -104 L32 -82'],
   hold: cheer ? null : [null, '<g transform="translate(6 10) rotate(80)"><path d="M-26 0 H26" stroke-width="7"/><path d="M-26 0 H26" stroke="#e0c070" stroke-width="3"/></g>'] });
 // a well cut in half, so you can see down it: at noon in Syene the sun shines on the water at the very bottom
-const syeneWell = `<g transform="translate(-110 -20)" stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round"><circle cx="820" cy="40" r="104" fill="#fdf1d0"/><path d="M736 100 C760 110 880 110 904 100 L904 120 C870 136 770 136 736 120 Z" fill="#e8d4a0" stroke="none"/><path d="M790 26 V128 H850 V26" fill="#5b4a3a"/><path d="M796 32 V122 H844 V32 Z" fill="#3a2e26"/><path d="M796 110 H844 V122 H796 Z" fill="#4f8fc4"/><circle cx="820" cy="112" r="6" fill="#fff6c4" stroke="none"/><path d="M776 26 H864 V14 H776 Z" fill="#c9b48a"/>${Array.from({ length: 4 }, (_, k) => `<path d="M790 ${44 + k * 22} h-8 M850 ${44 + k * 22} h8" stroke-width="2"/>`).join('')}${sunAt(820, -36, 16)}<path d="M820 -14 V104" stroke="#e0a82a" stroke-width="4" stroke-dasharray="8 6"/>${palm(752, 100, 70, .8)}<circle cx="820" cy="40" r="104" fill="none" stroke-width="5"/><text x="820" y="168" text-anchor="middle" class="sky-tag dark-t">A well in Syene, at noon</text></g>`;
+const syeneWell = `<g transform="translate(-870 34)" stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round"><circle cx="820" cy="40" r="104" fill="#fdf1d0"/><path d="M736 100 C760 110 880 110 904 100 L904 120 C870 136 770 136 736 120 Z" fill="#e8d4a0" stroke="none"/><path d="M790 26 V128 H850 V26" fill="#5b4a3a"/><path d="M796 32 V122 H844 V32 Z" fill="#3a2e26"/><path d="M796 110 H844 V122 H796 Z" fill="#4f8fc4"/><circle cx="820" cy="112" r="6" fill="#fff6c4" stroke="none"/><path d="M776 26 H864 V14 H776 Z" fill="#c9b48a"/>${Array.from({ length: 4 }, (_, k) => `<path d="M790 ${44 + k * 22} h-8 M850 ${44 + k * 22} h8" stroke-width="2"/>`).join('')}${sunAt(820, -36, 16)}<path d="M820 -14 V104" stroke="#e0a82a" stroke-width="4" stroke-dasharray="8 6"/>${palm(752, 100, 70, .8)}<circle cx="820" cy="40" r="104" fill="none" stroke-width="5"/><text x="820" y="168" text-anchor="middle" class="sky-tag dark-t">A well in Syene, at noon</text></g>`;
 // the whole Earth out in space, with the two cities and the sunlight coming in side by side
 const earthGlobe = `<g stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round"><circle cx="500" cy="150" r="150" fill="#3f86c8"/><path d="M380 70 C420 40 470 50 500 64 C530 58 560 70 556 96 C590 98 620 118 610 140 C640 170 630 220 600 250 C580 280 540 290 520 272 C500 250 520 220 504 196 C470 190 440 170 430 150 C400 140 370 110 380 70 Z" fill="#8fbf5a"/><path d="M430 150 C470 156 500 140 540 150 C560 160 520 176 500 172" fill="#4f86c8" stroke-width="2"/><path d="M504 196 C530 210 560 200 590 214 C600 236 580 260 560 262" fill="#e0c47a" stroke-width="2"/><path d="M362 220 C400 250 440 290 500 300 C420 296 370 260 362 220 Z" fill="#fff" stroke-width="2"/>
   <circle cx="512" cy="146" r="7" fill="#b8322a"/><circle cx="532" cy="198" r="7" fill="#b8322a"/><path d="M512 146 L500 150 L532 198" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>${[146, 198].map(y => `<path d="M${y === 146 ? 512 : 532} ${y} L${y === 146 ? 680 : 700} ${y === 146 ? 40 : 92}" stroke="#ffe98a" stroke-width="5"/>`).join('')}
@@ -130,7 +130,7 @@ const listener = (x, k, cheer) => {
 
 Object.assign(ENDINGS, {
   thales: {
-    vb: '0 -76 1000 476', ms: 16400, theseus: true, standard: true, ownBeast: true,
+    vb: '0 -76 1000 492', ms: 16400, theseus: true, standard: true, ownBeast: true,
     back: () => backdrop('thales', ['#7cc4ee', '#fdeecb'], `${hills(240, '#c9c4a0')}${hills(262, '#b2c48a', 1)}<path d="M-900 300 C-400 286 300 296 1900 290 V312 H-900 Z" fill="#5fa4d4"/><path d="M-900 298 C-300 290 400 298 1900 293" fill="none" stroke="#bfe0f4" stroke-width="3"/>${hground(310, '#d9c79a', '#b8a070')}${olivePic(40, 330, .9)}${cypress(980, 320, 120)}`),
     scene() { return `${this.back()}${sunAt(560, -14, 40, 'th-sun')}<circle class="th-moon" cx="560" cy="-14" r="44" fill="#2a2a3a" stroke="${BEAST_INK}" stroke-width="3"/><circle class="th-ring" cx="560" cy="-14" r="50" fill="none" stroke="#fff6c4" stroke-width="8"/>
       <g class="th-stand">${[470, 555].map((x, k) => lydian(x, false, k)).join('')}${[780, 865, 950].map((x, k) => mede(x, false, k)).join('')}</g>
@@ -152,7 +152,7 @@ Object.assign(ENDINGS, {
     panel() { return hpanel('0 -76 1000 476', `${this.back()}${sunAt(560, -14, 40)}${lyingSpear(470, 2)}${lyingSpear(830, 178)}${[470, 555].map((x, k) => lydian(x, true, k)).join('')}${[780, 865, 950].map((x, k) => mede(x, true, k)).join('')}${thales(true)}${hBeast(290, HG, 330)}`); },
   },
   eratosthenes: {
-    vb: '0 -76 1000 476', ms: 16600, theseus: true, standard: true, ownBeast: true,
+    vb: '0 -76 1000 492', ms: 16600, theseus: true, standard: true, ownBeast: true,
     back: () => backdrop('erat', ['#86c8f0', '#fdecc6'], `<rect x="-900" y="214" width="2800" height="100" fill="#5fa4d4"/><path d="M-900 222 H1900" stroke="#bfe0f4" stroke-width="3"/>${pharosFar(478, 226, .66)}<text x="478" y="56" text-anchor="middle" class="etag">The Lighthouse</text>${hground(300, '#ead9ae', '#c9b48a')}${palm(-10, 312, 140, 1)}${palm(230, 316, 110, .9)}<g transform="translate(110 316) scale(.7)">${doric(0, 0, 1, { frieze: '#3f6fa8' })}</g><text x="110" y="340" text-anchor="middle" class="etag">The Library</text>`),
     scene() { return `${this.back()}${sunAt(250, -30, 34, 'er-sun')}
       <g class="er-shadow"><path d="M${ER.stick - 6} ${ER.foot} L${ER.stick + 6} ${ER.foot} L${ER.stick + 6 + ER.shadow * 2} ${ER.foot + 10} L${ER.stick + ER.shadow * 2 - 6} ${ER.foot + 10} Z" fill="#5b4a3a" fill-opacity=".55"/></g>
@@ -176,14 +176,14 @@ Object.assign(ENDINGS, {
     panel() { return hpanel('120 -76 880 476', `${this.back()}${sunAt(250, -30, 34)}${eg(ER.stick, ER.foot, 1, `<path d="M0 0 V-${ER.foot - ER.top}" stroke-width="12"/><path d="M0 0 V-${ER.foot - ER.top}" stroke="#a87b4a" stroke-width="7"/>`)}${eratosthenes(true)}${hBeast(300, HG, 330, 'thumbs')}`); },
   },
   demosthenes: {
-    vb: '0 -76 1000 476', ms: 16200, theseus: true, standard: true, ownBeast: true,
-    back: () => backdrop('demo', ['#7cc4ee', '#fdeecb'], `<path d="M-900 190 C-700 150 -560 150 -420 190 Z" fill="#b9c9a0"/><path d="M-260 194 C-220 120 -160 104 -80 104 H20 C80 110 120 150 150 194 Z" fill="#cdb78c" stroke="#a8925f" stroke-width="3"/>${templePic(-30, 108, .9)}<text x="-40" y="160" text-anchor="middle" class="etag">Athens</text><rect x="-900" y="192" width="2800" height="140" fill="#3f86bc"/>${glints(-100, 1100, 206, 280, '#8fc4e6')}<path d="M-900 318 C-200 300 400 312 1900 304 V330 H-900 Z" fill="#fff" fill-opacity=".85"/>${hground(322, '#f0dcaa', '#d0b880')}${[[80, 352], [460, 344], [900, 350]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="8" ry="5" fill="#b8b4ac" stroke="${BEAST_INK}" stroke-width="2"/><ellipse cx="${a + 14}" cy="${b + 4}" rx="6" ry="4" fill="#d9d5cc" stroke="${BEAST_INK}" stroke-width="2"/>`).join('')}`),
+    vb: '0 -76 1000 492', ms: 16200, theseus: true, standard: true, ownBeast: true,
+    back: () => backdrop('demo', ['#7cc4ee', '#fdeecb'], `<path d="M-900 190 C-700 150 -560 150 -420 190 Z" fill="#b9c9a0"/><path d="M-260 194 C-220 120 -160 104 -80 104 H20 C80 110 120 150 150 194 Z" fill="#cdb78c" stroke="#a8925f" stroke-width="3"/>${doric(-30, 110, .62, { frieze: '#3f6fa8' })}<text x="-40" y="160" text-anchor="middle" class="etag">Athens</text><rect x="-900" y="192" width="2800" height="140" fill="#3f86bc"/>${glints(-100, 1100, 206, 280, '#8fc4e6')}<path d="M-900 318 C-200 300 400 312 1900 304 V330 H-900 Z" fill="#fff" fill-opacity=".85"/>${hground(322, '#f0dcaa', '#d0b880')}${[[80, 352], [460, 344], [900, 350]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="8" ry="5" fill="#b8b4ac" stroke="${BEAST_INK}" stroke-width="2"/><ellipse cx="${a + 14}" cy="${b + 4}" rx="6" ry="4" fill="#d9d5cc" stroke="${BEAST_INK}" stroke-width="2"/>`).join('')}`),
     scene() { return `${this.back()}<g class="de-sunset"><rect x="-900" y="-1400" width="2800" height="1594" fill="url(#de-dusk)"/><path d="M700 200 h240 M740 214 h160 M780 228 h80" stroke="#ffb060" stroke-width="5" stroke-linecap="round"/><defs><linearGradient id="de-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a8a"/><stop offset=".55" stop-color="#d9708a"/><stop offset=".85" stop-color="#f7a050"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs></g><g class="de-sun">${sunAt(820, -20, 36)}</g>
       ${bigWave('de-wave')}
       <g class="de-show">${demosthenes('', ['M-18 -126 L-36 -104 L-30 -84', 'M18 -126 L40 -136 L60 -130'], [null, pebbles])}</g>
       <g class="de-talk">${demosthenes('shout', ['M-18 -126 L-44 -150 L-58 -180', 'M18 -126 L36 -104 L30 -84'])}</g>
       <g class="de-give">${demosthenes('', ['M-18 -126 L-40 -120 L-70 -122', 'M18 -126 L36 -104 L30 -84'])}</g>
-      ${balloon(560, -20, 190, 'Mmf! Mmf-mmf!', 600, 40, 'de-mmf')}
+      ${balloon(500, -16, 250, 'Mmf! Mmf-mmf!', 592, 74, 'de-mmf')}
       <g class="own-beast">${hBeast(260, HG, 330)}</g><g class="de-held">${eg(390, 196, 1.3, pebbles)}</g>
       ${burst(250, 0, 'ROAR!', 'b-roar', '#fff6b0', 1.3)}
       <g class="de-crowd">${[840, 930].map((x, k) => athenianFan(x, k, true)).join('')}</g>
@@ -202,15 +202,15 @@ Object.assign(ENDINGS, {
     panel() { return hpanel('120 -76 880 476', `${this.back()}${demosthenes('', ['M-18 -126 L-44 -150 L-58 -180', 'M18 -126 L36 -104 L30 -84'])}${hBeast(260, HG, 330)}${[840, 930].map((x, k) => athenianFan(x, k, true)).join('')}`); },
   },
   hippocrates: {
-    vb: '0 -76 1000 476', ms: 16400, theseus: true, standard: true, ownBeast: true,
+    vb: '0 -76 1000 492', ms: 16400, theseus: true, standard: true, ownBeast: true,
     back: () => backdrop('hipp', ['#80c4ee', '#fdf0d0'], `<rect x="-900" y="200" width="2800" height="80" fill="#5fa4d4"/><path d="M-900 210 H1900" stroke="#bfe0f4" stroke-width="3"/>${asklepion()}<text x="860" y="-16" text-anchor="middle" class="etag">The Temple of Asclepius</text>${hground(276, '#c9d68a', '#9aaa5a')}${cypress(560, 290, 110)}${cypress(990, 296, 120)}`),
     scene() { return `${this.back()}<g class="hi-beams"><path d="M100 -76 L-60 366 H120 Z M240 -76 L180 366 H320 Z M380 -76 L420 366 H520 Z" fill="#fff6c4" fill-opacity=".45"/></g>${planeTree(150, HG)}${snakeRod(506, HG)}${honeyPot(900, HG)}${bee(880, 150, 0)}${bee(930, 190, 1)}${bee(960, 140, 2)}
       <g class="own-beast">${hBeast(330, HG, 330, 'thumbs')}</g>
       <g class="hi-a">${hippocrates(['M-18 -128 L-36 -104 L-30 -84', 'M18 -128 L40 -136 L66 -140'])}</g>
       <g class="hi-b">${hippocrates(['M-18 -128 L-48 -150 L-96 -178', 'M18 -128 L36 -104 L30 -84'])}</g>
       <g class="hi-c">${hippocrates(['M-18 -128 L-42 -156 L-40 -198', 'M18 -128 L42 -156 L40 -198'], [null, `<g transform="translate(0 -6)">${kylixHeld}</g>`])}</g>
-      <g class="hi-heart"><path transform="translate(330 140) scale(1.4)" d="M0 12 C-24 -6 -18 -26 -6 -26 C0 -26 0 -20 0 -18 C0 -20 0 -26 6 -26 C18 -26 24 -6 0 12 Z" fill="#e0404a" stroke="${BEAST_INK}" stroke-width="3"/></g>
-      ${burst(470, 60, 'THUMP-THUMP!', 'b-thump', '#ffd0d8', 1.1)}${burst(330, -10, 'TAP TAP!', 'b-tap', '#fff6b0', 1)}${burst(560, 40, 'HEALTHY!', 'b-well', '#d6f5c0', 1.3)}
+      <g class="hi-heart"><g transform="translate(330 262) scale(1.5)"><path d="M0 12 C-24 -6 -18 -26 -6 -26 C0 -26 0 -20 0 -18 C0 -20 0 -26 6 -26 C18 -26 24 -6 0 12 Z" fill="#e0404a" stroke="${BEAST_INK}" stroke-width="3"/></g></g>
+      ${burst(500, 60, 'THUMP-THUMP!', 'b-thump', '#ffd0d8', 1.1)}${burst(330, -10, 'TAP TAP!', 'b-tap', '#fff6b0', 1)}${burst(560, 40, 'HEALTHY!', 'b-well', '#d6f5c0', 1.3)}
       ${htag(650, 'Hippocrates the doctor')}${htag(150, 'The plane tree of Kos')}${htag(900, 'Honey and bees')}`; },
     play(at) {
       const sc = document.getElementById('ending');
@@ -226,8 +226,8 @@ Object.assign(ENDINGS, {
     panel() { return hpanel('0 -76 1000 476', `${this.back()}${planeTree(150, HG)}${snakeRod(506, HG)}${honeyPot(900, HG)}${bee(880, 150, 0)}${bee(930, 190, 1)}${hBeast(330, HG, 330, 'thumbs')}${hippocrates(['M-18 -128 L-42 -156 L-40 -198', 'M18 -128 L42 -156 L40 -198'], [null, `<g transform="translate(0 -6)">${kylixHeld}</g>`])}`); },
   },
   herodotus: {
-    vb: '0 -76 1000 476', ms: 16600, theseus: true, standard: true, ownBeast: true,
-    back: () => backdrop('hero', ['#7cc4f2', '#fdf2d6'], `${hills(236, '#b9c9a0')}<g transform="translate(760 300) scale(.82)">${zeusTemple(0, 0)}</g><text x="760" y="324" text-anchor="middle" class="etag">The Temple of Zeus</text>${hground(300, '#e0cf9a', '#b8a070')}${cypress(40, 300, 130)}${cypress(580, 302, 110)}${olivePic(990, 330, .9)}`),
+    vb: '0 -76 1000 492', ms: 16600, theseus: true, standard: true, ownBeast: true,
+    back: () => backdrop('hero', ['#7cc4f2', '#fdf2d6'], `${hills(236, '#b9c9a0')}<g transform="translate(860 302) scale(1.25)">${zeusTemple(0, 0)}</g>${hground(300, '#e0cf9a', '#b8a070')}${cypress(40, 300, 130)}${cypress(580, 302, 110)}${olivePic(990, 330, .9)}`),
     scene() { return `${this.back()}<g class="he-glow">${Array.from({ length: 16 }, (_, k) => `<path d="M560 60 L${560 + Math.cos(k * Math.PI / 8) * 1400} ${60 + Math.sin(k * Math.PI / 8) * 1400} L${560 + Math.cos(k * Math.PI / 8 + .1) * 1400} ${60 + Math.sin(k * Math.PI / 8 + .1) * 1400} Z" fill="#fff3a0" fill-opacity=".55"/>`).join('')}</g>
       ${podium}<g class="he-read">${herodotus(false)}</g><g class="he-cheer">${herodotus(true)}</g>
       <g class="own-beast">${hBeast(150, HG, 330)}</g>

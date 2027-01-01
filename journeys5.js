@@ -79,7 +79,7 @@ const goldSickle = '<path d="M0 0 V-20" stroke-width="5"/><path d="M0 -20 C-4 -4
 const kotinos = `<g stroke="#3f6a2f" stroke-width="2" fill="#6f9f4a">${[-70, -40, -10, 20, 50].map((a, k) => `<path transform="rotate(${a})" d="M0 -22 C6 -28 6 -36 0 -42 C-6 -36 -6 -28 0 -22 Z"/>`).join('')}${[-70, -40, -10, 20, 50].map(a => `<path transform="scale(-1 1) rotate(${a})" d="M0 -22 C6 -28 6 -36 0 -42 C-6 -36 -6 -28 0 -22 Z"/>`).join('')}</g>`;
 const palmBranch = '<path d="M0 40 C4 0 8 -40 4 -80" fill="none" stroke="#4f8a3a" stroke-width="4"/>' + Array.from({ length: 7 }, (_, k) => `<path d="M${4 + k * .4} ${-74 + k * 16} l-22 10 M${4 + k * .4} ${-74 + k * 16} l20 10" stroke="#4f8a3a" stroke-width="4"/>`).join('');
 const judgeOly = (x, y, s, arms, hold) => worker(x, y, s, { tunic: '#7a2a8a', trim: '#f3c94a', belt: '#f3c94a', hair: '#d9d5c8', beard: '#d9d5c8', back: capeBack('#5a1a6a', 10), arms, hold });
-const stadiumBank = (x0, x1) => `<path d="M${x0} 252 L${x0 + 60} 150 H${x1 - 60} L${x1} 252 Z" fill="#a8c47a" stroke="${BEAST_INK}" stroke-width="3"/>${Array.from({ length: Math.floor((x1 - x0 - 120) / 46) }, (_, k) => k === 7 ? '' : greekFolk(x0 + 84 + k * 46 + (k % 2) * 6, 196 - (k % 3) * 16, { s: .55, k, arms: k % 3 ? 'up' : 'side', cls: `fan f${k % 3}` })).join('')}${drumShepherd(x0 + 84 + 7 * 46 + 6, 180, .3, { drum: 'play', cls: 'fan f1' })}${tag(x0 + 84 + 7 * 46 + 6, 112, 'A shepherd with his drum')}`;
+const stadiumBank = (x0, x1) => `<path d="M${x0} 252 L${x0 + 60} 150 H${x1 - 60} L${x1} 252 Z" fill="#a8c47a" stroke="${BEAST_INK}" stroke-width="3"/>${Array.from({ length: Math.floor((x1 - x0 - 120) / 66) }, (_, k) => k === 5 ? '' : greekFolk(x0 + 90 + k * 66, k % 2 ? 236 : 222, { s: 1.05, k, arms: k % 3 ? 'up' : 'side', cls: `fan f${k % 3}` })).join('')}${drumShepherd(x0 + 90 + 5 * 66, 236, .54, { drum: 'play', cls: 'fan f1' })}${tag(x0 + 90 + 5 * 66, 128, 'A shepherd with his drum')}`;
 const runnerFig = (x, s, tunic, hair, y = 252) => athlete(x, y, s, { tunic, hair, arms: RUN_ARMS, legs: RUN_LEGS, feet: runFeet('#d9a17a') });
 const OLY_START = 2380;
 
@@ -113,7 +113,7 @@ JOURNEYS.olympia = {
       ${stadiumBank(2340, 3720)}<path d="M${OLY_START} 252 V262 M${OLY_START} 252 H${OLY_START + 8}" stroke="#fff" stroke-width="6"/><path d="M${OLY_START - 10} 252 H${OLY_START + 10} V258 H${OLY_START - 10} Z" fill="#f3ead2" stroke="${BEAST_INK}" stroke-width="2"/>${t(OLY_START, 'The starting line', 40)}
       <path d="M3250 252 V140 M3270 252 V140" stroke="${BEAST_INK}" stroke-width="7"/><path d="M3250 252 V140 M3270 252 V140" stroke="#f3ead2" stroke-width="3"/><path d="M3250 146 H3270" stroke="#b8322a" stroke-width="6"/>${t(3260, 'The finish line', 40)}`; },
   arrival: () => `${judgeOly(660, 252, .86, ['M-18 -126 L-40 -110 L-36 -90', 'M18 -126 L-6 -160 L-44 -186'], [palmBranch, null])}${judgeOly(780, 252, .86, ['M-18 -126 L-36 -146 L-34 -178', 'M18 -126 L36 -146 L34 -178'])}${tag(720, 280, 'The judges')}
-    <g transform="translate(446 82) scale(.8 .42)">${kotinos}</g>${petalsSvg(['#4f8a3a', '#f3c94a', '#fff', '#8fae55'])}${bubbleSvg('Olympic champion!', 760, 230)}`,
+    <g transform="translate(446 82) scale(.8 .42)">${kotinos}</g>${bubbleSvg('Olympic champion!', 760, 230)}`,
   arrive: () => { if (!hearing()) { const a = audioReady(); if (a) noiseBurst(a.currentTime, 2.4, 700, 1500, .3, .5); grunt('happy', 1); } },
   step: () => footsteps(),
 };
@@ -155,7 +155,7 @@ JOURNEYS.marathon = {
       <path d="M3640 252 C3700 170 3760 140 3840 136 H4060 C4140 140 4200 180 4260 252 Z" fill="#cdb88e" stroke="${BEAST_INK}" stroke-width="3"/>${templePic(3950, 138, 1.3)}${tag(3950, 236, 'The Acropolis')}
       <g transform="translate(3300 252)">${doric(0, 0, .9)}</g>`; },
   arrival: () => `${[[700, '#f3d98a', '#3b2a1d', '#3b2a1d'], [780, '#f3c0c8', '#8a5a2b', null], [860, '#cfe6f5', '#d9d5c8', '#d9d5c8'], [940, '#d6ecc0', '#1d1712', null]].map(([x, c, h, b], k) => k % 2 ? lady(x, 252, .82, { gown: `<path d="M-18 -131 C-8 -121 8 -121 18 -131 L15 -98 L32 -8 C12 -1 -12 -1 -32 -8 L-15 -98 Z" fill="${c}"/>`, hairBack: `<path d="M-19 -168 C-30 -140 -24 -120 -28 -106 C-14 -100 14 -100 28 -106 C24 -120 30 -140 19 -168 Z" fill="${h}"/>`, hairFront: hFace({ hair: h }), legs: sandals(-12, '#e8b98c') + sandals(12, '#e8b98c'), arms: ['M-18 -128 L-36 -150 L-34 -182', 'M18 -128 L36 -150 L34 -182'] }) : worker(x, 252, .84, { tunic: c, trim: '#fff', hair: h, beard: b, arms: ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'] })).join('')}${tag(820, 296, 'The people of Athens')}
-    ${petalsSvg()}${bubbleSvg('Nenikēkamen! We have won!', 700, 330)}`,
+    ${bubbleSvg('Nenikēkamen! We have won!', 700, 330)}`,
   arrive: () => { if (!hearing()) { const a = audioReady(); if (a) noiseBurst(a.currentTime + .4, 2.4, 700, 1500, .3, .5); grunt('happy', 1); } },
   step: () => footsteps(),
 };

@@ -94,7 +94,7 @@ const onStepOr = () => orOnFerry(travelerX(walkProgress())) ? splash(.3) : foots
 
 /* ========== Theseus and the Black Sail ========== */
 const BSL = { sail: 900, land: 3050, swap: 2600 };
-const mHelmet = '<path d="M-21 -160 C-22 -198 22 -198 21 -160 L16 -158 C16 -186 -16 -186 -16 -158 Z" fill="#d4a640"/><path d="M-24 -192 C-12 -222 18 -224 32 -196 C16 -204 -6 -204 -24 -192 Z" fill="#b8322a"/>';
+const mHelmet = '<path d="M-21 -160 C-22 -198 22 -198 21 -160 L16 -158 C16 -186 -16 -186 -16 -158 Z" fill="#d4a640"/><path d="M-24 -180 C-12 -212 18 -214 32 -184 C16 -193 -6 -193 -24 -180 Z" fill="#b8322a"/>';
 const theseusMan = (x, y, s, arms) => worker(x, y, s, { tunic: '#b8322a', trim: '#f3c94a', belt: '#8a5a2b', hair: '#3b2a1d', hat: mHelmet, back: capeBack('#8a2019'), arms });
 const aegeus = (x, y, s, arms) => kingElder(x, y, s, { robe: '#3f6fa8', arms });
 const craneDancers = (x, y, s) => jg(x, y, s, `<path d="M-150 -80 C-90 -96 -40 -60 0 -80 C40 -100 90 -64 150 -80" fill="none" stroke="#e0b34a" stroke-width="3" stroke-dasharray="6 6"/>${[-150, -90, -30, 30, 90, 150].map((d, k) => k % 2 ? dame(d, 0, .6, { gown: ['#f3e2b4', '#cfe6f5', '#f0c0c8'][k % 3], hair: '#3b2a1d', arms: ARMS.out }) : worker(d, 0, .6, { tunic: ['#cfe6f5', '#f3e2b4', '#e0b07a'][k % 3], hair: '#3b2a1d', arms: ARMS.out })).join('')}`);
@@ -134,7 +134,7 @@ JOURNEYS.blacksail = colonyVoyage({ sail: BSL.sail, land: BSL.land,
     arrival: () => `${theseusMan(620, GROUND, .86, ARMS_SHOUT)}${aegeus(760, GROUND, .9, ['M-18 -126 L-44 -140 L-76 -132', 'M18 -126 L36 -150 L34 -182'])}
       ${worker(880, GROUND, .82, { tunic: '#cfe6f5', hair: '#3b2a1d', arms: ARMS_SHOUT })}${dame(960, GROUND, .8, { gown: '#f3e2b4', hair: '#3b2a1d', arms: ARMS.up })}
       ${tag(620, GROUND + 20, 'Theseus')}${tag(760, GROUND + 20, 'King Aegeus')}${tag(920, GROUND + 20, 'Athenians')}
-      ${petalsSvg(['#fff', '#3f6fa8', '#f3c94a'])}${bubbleSvg('My son is home! Hooray for the WHITE sail!', 720, 420)}`,
+      ${bubbleSvg('My son is home! Hooray for the WHITE sail!', 720, 420)}`,
     arrive: () => { if (!hearing()) { cheerSnd(.1); grunt('happy', 1); } },
   } });
 
@@ -275,7 +275,7 @@ JOURNEYS.cretanbull = {
   travelerKey: p => p >= 1 ? 'home' : travelerX(p) >= 2300 && travelerX(p) < 2850 ? 'shy' : 'walk',
   traveler: p => { const k = JOURNEYS.cretanbull.travelerKey(p); return calf(330, GROUND, 1, { pose: k === 'home' ? 'up' : k === 'shy' ? 'reach' : 'walk', mood: k === 'shy' ? 'scared' : 'happy' }); },
   beats: [[320, 'cb1', 'Little Note Beast is off to visit his uncle, the Cretan Bull!', () => footsteps(.1)],
-    [560, 'cb2', 'Talos! The bronze giant walks all the way around Crete, three times a day.', () => { const a = audioReady(); if (a) noiseBurst(a.currentTime, .3, 200, 90, .5, .8, 'lowpass'); }],
+    [560, 'cb2', 'Talos! The bronze giant walks around Crete three times a day.', () => { const a = audioReady(); if (a) noiseBurst(a.currentTime, .3, 200, 90, .5, .8, 'lowpass'); }],
     [840, 'cb3', 'Olive trees, and giant jars full of olive oil. They’re called pithoi.'],
     [1140, 'cb4', 'The palace of Knossos! Red columns, wider at the top than the bottom.'],
     [1540, 'cb5', 'A painting of people leaping over a bull! Uncle is famous!'],
@@ -301,8 +301,9 @@ JOURNEYS.cretanbull = {
     <g class="cb-hera">${heraklesSvg(3330, GROUND, { arms: ['M-25 -119 L-46 -100 L-40 -70', 'M25 -119 L46 -140 L60 -160'] })}${tag(3330, GROUND + 28, 'Herakles')}</g>
     <path d="M3812 ${GROUND - 4} H4400 V${GROUND + 80} H3812 Z" fill="#3f86bc" stroke="#2a6a9a" stroke-width="3"/>${glints(3830, 4300, GROUND + 8, GROUND + 40, '#8cc0de')}`,
   arrival: () => `<g class="cb-wrestle">${uncleBull(738, GROUND, .72, { mood: 'fierce', smoke: true })}${heraklesSvg(596, GROUND, { arms: ['M-25 -119 L10 -126 L32 -142', 'M25 -119 L50 -100 L44 -120'] })}${POW(660, 60, 'HEAVE!', '#fff6c4')}</g>
-    <g class="cb-ship"><g transform="translate(930 ${GROUND + 10}) scale(.42) translate(-360 -252)">${deckShip({ kind: 'minoan', sail: '#fbf3dc', stripe: '#3f6fa8' })}</g>${tag(930, GROUND + 34, 'A ship to Athens', true)}</g>
-    <g class="cb-carry"><g transform="translate(630 ${GROUND}) scale(.82) translate(-630 ${-GROUND})">${uncleBull(630, GROUND - 176, .56, { mood: 'kind' })}${heraklesSvg(630, GROUND, { arms: ['M-25 -119 L-40 -150 L-30 -180', 'M25 -119 L40 -150 L30 -180'] })}</g></g>
+    <g class="cb-carry">${heraklesSvg(670, GROUND - 73, { s: .78, arms: ['M-25 -119 L-50 -138 L-62 -168', 'M25 -119 L44 -96 L52 -74'] })}${uncleRight(660, GROUND + 55, .84, { mood: 'kind' })}<g stroke="${BEAST_INK}" stroke-width="3" stroke-linejoin="round">${elimb(`M670 ${GROUND - 118} L694 ${GROUND - 94} L686 ${GROUND - 58}`, 11, '#d9a17a')}<path d="M678 ${GROUND - 52} C676 ${GROUND - 64} 692 ${GROUND - 66} 706 ${GROUND - 52} Z" fill="#8a5a2b"/></g></g>
+    <!-- Herakles rode the bull home across the sea (Diodorus of Sicily 4.13.4), so Uncle swims -->
+    <g class="cb-sea"><path d="M536 320 C540 284 548 ${GROUND - 14} 570 ${GROUND - 14} q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 V320 Z" fill="#4f94c8" stroke="#2f6f9a" stroke-width="3"/>${glints(600, 1000, GROUND + 4, GROUND + 40, '#bfe0f4')}</g>
     ${bubbleSvg('Bye, Uncle! See you in Athens!', 420, 300)}`,
   arrive: () => { if (!hearing()) { grunt('happy', .1); cheerSnd(3.5); } },
   step: () => footsteps(.25),

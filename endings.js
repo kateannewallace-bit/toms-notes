@@ -125,18 +125,23 @@ function panSvg(x, s = 1) {
 const musicNotes = (x, y) => `<g class="notes-float">${['♪', '♫', '♪', '♬'].map((n, k) => `<text x="${x + k * 34}" y="${y - (k % 2) * 30}" style="animation-delay:${k * .45}s">${n}</text>`).join('')}</g>`;
 // Amalthea, the goat who nursed baby Zeus: a big, kind white goat with one horn, in a party hat.
 function amaltheaSvg(x, s = 1) {
+  const wool = '#fbf7ec', shade = '#e6dcc6', hoof = '#3a2a22';
+  const hind = (k, f) => `<path d="M${k - 20} -92 C${k - 24} -70 ${k - 12} -58 ${k - 4} -48 L${k + 2} -28 L${k - 6} -8 H${k + 6} L${k + 13} -30 L${k + 12} -50 C${k + 24} -62 ${k + 26} -80 ${k + 20} -96 Z" fill="${f}"/><path d="M${k - 9} 1 L${k - 7} -9 H${k + 7} L${k + 8} 1 Z M${k} 1 V-6" fill="${hoof}"/>`;
+  const fore = (k, f) => `<path d="M${k - 13} -84 L${k - 7} -44 L${k - 6} -8 H${k + 5} L${k + 7} -44 L${k + 13} -84 Z" fill="${f}"/><path d="M${k - 7} -46 q7 5 14 0" fill="none" stroke-width="2"/><path d="M${k - 9} 1 L${k - 7} -9 H${k + 7} L${k + 8} 1 Z M${k} 1 V-6" fill="${hoof}"/>`;
   return `<g class="amalthea">${eg(x, EGROUND, s, `
-    ${elimb('M-50 -60 L-52 -4', 12, '#f3ecd9')}${elimb('M40 -60 L42 -4', 12, '#f3ecd9')}${elimb('M-30 -60 L-34 -4', 12, '#f3ecd9')}${elimb('M58 -60 L60 -4', 12, '#f3ecd9')}
-    <path d="M-60 -2 h14 v6 h-14 Z M-42 -2 h14 v6 h-14 Z M34 -2 h14 v6 h-14 Z M52 -2 h14 v6 h-14 Z" fill="#2a1a10"/>
-    <path d="M-70 -100 C-74 -140 80 -144 84 -100 C86 -70 70 -56 40 -56 L-40 -56 C-64 -58 -70 -76 -70 -100 Z" fill="#fbf8f0"/>
-    <path d="M80 -112 C100 -120 104 -104 92 -96" fill="#fbf8f0"/>
-    <path d="M-60 -110 C-80 -140 -100 -150 -112 -144 C-124 -138 -126 -118 -112 -104 C-100 -92 -76 -94 -60 -96 Z" fill="#fbf8f0"/>
-    <path d="M-112 -104 C-118 -90 -112 -80 -104 -84" fill="#e8e0cc"/>
-    <path d="M-92 -152 C-88 -170 -76 -170 -80 -150" fill="#e8e0cc"/>
-    <circle cx="-108" cy="-130" r="5" fill="#fff"/><circle cx="-109" cy="-130" r="2.6" fill="${BEAST_INK}" stroke="none"/>
-    <path d="M-122 -114 Q-116 -110 -110 -114" fill="none" stroke-width="2.5"/>
-    <path d="M-100 -150 L-96 -186 L-82 -152 Z" fill="#e0517a"/><circle cx="-96" cy="-188" r="5" fill="#fff"/>
-    <g class="horn"><path d="M-82 -146 C-70 -176 -48 -190 -30 -186 C-48 -176 -62 -160 -70 -142 Z" fill="#e9c25a"/><path d="M-60 -170 l6 6 M-48 -178 l4 7" stroke-width="2"/></g>`)}</g>`;
+    ${hind(44, shade)}${fore(-24, shade)}
+    <path d="M92 -118 C100 -138 114 -138 116 -126 C110 -122 104 -112 96 -104 Z" fill="${wool}"/>
+    <path d="M-66 -112 C-58 -138 -20 -140 20 -136 C62 -140 98 -130 98 -100 C100 -82 92 -72 84 -66 l-8 8 l-8 -7 l-9 9 l-9 -8 l-10 9 l-9 -9 l-10 8 l-9 -8 l-10 8 l-9 -9 l-9 8 l-9 -10 C-58 -76 -70 -92 -66 -112 Z" fill="${wool}"/>
+    <path d="M36 -60 C38 -48 58 -48 60 -62" fill="#f3c4bc"/><path d="M-20 -116 q6 8 2 16 M4 -120 q6 8 2 16 M28 -116 q6 8 2 16 M52 -118 q6 8 2 16 M-8 -92 q6 8 2 14 M18 -92 q6 8 2 14 M42 -92 q6 8 2 14" fill="none" stroke="#cfc2a6" stroke-width="2.5"/>
+    ${hind(72, wool)}${fore(-48, wool)}
+    <path d="M-80 -136 C-60 -142 -40 -138 -34 -126 L-34 -84 C-44 -78 -60 -82 -68 -92 C-74 -102 -80 -108 -88 -112 Z" fill="${wool}"/><path d="M-62 -126 q4 10 -2 18 M-48 -126 q4 12 -2 22 M-54 -100 q4 8 0 14" fill="none" stroke="#cfc2a6" stroke-width="2.5"/>
+    <path d="M-76 -148 C-66 -166 -44 -160 -38 -150 C-50 -142 -64 -140 -74 -140 Z" fill="${shade}"/><path d="M-70 -147 C-62 -155 -52 -154 -46 -150" fill="none" stroke="#e9a8a0" stroke-width="3"/>
+    <path d="M-72 -152 C-84 -164 -102 -158 -108 -146 L-132 -122 C-140 -112 -134 -100 -122 -102 L-104 -106 C-86 -108 -70 -122 -70 -138 Z" fill="${wool}"/>
+    <path d="M-116 -103 C-118 -88 -112 -76 -104 -70 C-102 -80 -98 -92 -96 -106 Z" fill="${shade}"/><path d="M-110 -98 C-110 -88 -108 -82 -105 -78" fill="none" stroke="#b8a888" stroke-width="2"/>
+    <ellipse cx="-97" cy="-136" rx="6.5" ry="5" fill="#e9b93a"/><path d="M-101 -136 h8" stroke-width="3.2"/><path d="M-106 -144 q9 -6 17 1" fill="none" stroke-width="2.4"/>
+    <path d="M-132 -118 q5 2 5 6 M-128 -107 Q-118 -106 -110 -112" fill="none" stroke-width="2.4"/>
+    <path d="M-90 -150 C-84 -162 -72 -162 -66 -150" fill="none" stroke="#8fb85a" stroke-width="5"/>${blossom(-88, -152, '#f7a0c0', 3.6)}${blossom(-77, -159, '#fff', 3.6)}${blossom(-67, -151, '#f3c94a', 3.6)}
+    <g class="horn"><path d="M-84 -152 C-78 -182 -48 -200 -20 -188 C-44 -184 -60 -170 -68 -148 Z" fill="#d9b878"/><path d="M-80 -164 l12 5 M-74 -174 l11 7 M-64 -183 l9 8 M-52 -189 l6 8" fill="none" stroke-width="2"/></g>`)}</g>`;
 }
 // food pouring out of the horn of plenty
 function cornucopiaFood() {
@@ -170,14 +175,7 @@ function flier(id, body, s = 1) {
 }
 // a flier's body between the wings (Katie, 2026-11-28: the first ones looked like salt shakers): head, short tunic and belt,
 // arms stretched out along the wings, bare legs with sandals hanging below
-const smallPerson = (o) => eg(0, 0, 1, `
-  ${elimb('M-6 26 L-12 64', 7, '#e2a98a')}${elimb('M6 26 L12 62', 7, '#e2a98a')}
-  <path d="M-18 64 h12 v5 h-12 Z M8 62 h12 v5 h-12 Z" fill="#8a5a2b"/>
-  ${elimb('M-10 -12 L-44 -22 L-72 -18', 6, '#e2a98a')}${elimb('M10 -12 L44 -22 L72 -18', 6, '#e2a98a')}
-  <path d="M-14 -16 L14 -16 L18 30 L-18 30 Z" fill="${o.robe}"/><path d="M-16 8 H16" stroke="#8a5a2b" stroke-width="4"/>
-  <circle cx="0" cy="-30" r="13" fill="#e2a98a"/>
-  <path d="M-13 -32 C-12 -48 12 -48 13 -32 C7 -38 -7 -38 -13 -32 Z" fill="${o.hair}"/>${o.beard ? `<path d="M-10 -26 C-9 -12 9 -12 10 -26 C5 -21 -5 -21 -10 -26 Z" fill="${o.hair}"/>` : ''}
-  <circle cx="-4.5" cy="-31" r="1.8" fill="${BEAST_INK}" stroke="none"/><circle cx="4.5" cy="-31" r="1.8" fill="${BEAST_INK}" stroke="none"/>${o.beard ? '' : '<path d="M-4 -24 Q0 -21 4 -24" fill="none" stroke-width="1.8"/>'}`);
+const smallPerson = o => worker(0, 112, .98, { tunic: o.robe, trim: '#b8322a', hair: o.hair, beard: o.beard ? o.hair : false, arms: ['M-18 -126 L-50 -136 L-82 -130', 'M18 -126 L50 -136 L82 -130'], legs: ['M-9 -62 L-14 -34 L-20 -8', 'M9 -62 L12 -34 L8 -6'] });
 // the whole Note Beast (arms up, as if flapping), centered on (0, 0), for flying with wings
 const flyingBeast = () => `<svg x="-80" y="-99" width="160" height="208" viewBox="-60 0 360 468" preserveAspectRatio="xMidYMid meet">${beastFigure('happy', 'cheer', '', { laurel: true }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
 
@@ -288,28 +286,36 @@ const hooves = (when, n = 8) => { for (let k = 0; k < n; k++) footsteps(when + k
 /* ---------- the endings ---------- */
 // a name under each character, so Tom learns who they are (Katie, 2026-11-28)
 const etag = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" class="etag">${t}</text>`;
-const theseusTag = etag(500, 384, 'Theseus');
+const theseusTag = etag(500, 409, 'Theseus');
 const ENDINGS = {
-  laurel: { ms: 5600, standard: true, panel: () => beastSvg('happy', { laurel: true }) },
+  laurel: {
+    vb: '0 -76 1000 492', ms: 7200, standard: true, ownBeast: true,
+    // the champion at Olympia, with Greeks on both sides throwing petals
+    cast: () => `${PLACE.olympia()}${[[60, 1], [205, 0], [795, 2], [940, 3]].map(([x, k], i) => greekFolk(x, EGROUND - 6, { s: 2.45, k, arms: 'up', cls: `fan f${i % 3}` })).join('')}<g class="own-beast">${wholeBeast(500, EGROUND, 330)}</g>`,
+    scene() { return this.cast(); },
+    play(at) { at(100, () => document.getElementById('ending').classList.add('in')); at(3000, () => { beastSays('The people throw flowers for the champion!'); confetti(); if (!hearing()) cheerSnd(0); }); },
+    panel() { return hpanel('120 -40 760 440', this.cast()); },
+  },
   hydra: {
-    ms: 8200, theseus: true,
-    scene: () => `${theseusTag}${etag(800, 384, 'The Hydra')}`,
+    vb: '0 -76 1000 492', ms: 8200, theseus: true, ownBeast: true,
+    scene: () => `${PLACE.lerna()}${theseusTag}<g class="own-beast">${wholeBeast(200, EGROUND, 330)}</g>`,
     play(at) {
       const el = id => document.getElementById(id);
       el('bush')?.classList.add('show');
+      at(100, () => el('ending')?.classList.add('in'));
       at(1000, () => el('party')?.classList.add('in'));
       at(2500, () => { el('party')?.classList.add('spot'); el('bush')?.classList.add('scared'); beastSays('Look! Theseus!'); });
       at(3500, () => el('party')?.classList.add('chomp'));
       at(4050, () => { el('bush')?.classList.add('eaten'); beastSays('Gulp!'); if (!hearing()) gulp(); });
       at(5000, () => { beastSays('Yum! Party time!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}${hydraSvg()}`,
+    panel: () => hpanel('60 -60 880 460', `${PLACE.lerna()}${nest(hydraSvg(), 520, -6, 398)}${wholeBeast(280, EGROUND, 330)}`),
   },
   satyrs: {
-    ms: 10400, theseus: true,
-    scene: () => `${theseusTag}<g class="troupe">${satyr(630, 1.55, { cup: true, cls: 's1' })}${satyr(780, 1.45, { armUp: true, cls: 's2' })}${satyr(930, 1.55, { cup: true, cls: 's3' })}${etag(780, 384, 'Satyrs')}
-      <g class="carried"><g transform="rotate(-80 790 40)">${nest(theseusSvg(), 700, -55, 190)}</g></g></g>
-      <text id="hic" class="hic" x="900" y="110">hic!</text>`,
+    vb: '0 -76 1000 492', ms: 10400, theseus: true, ownBeast: true,
+    scene: () => `${PLACE.vineyard()}${theseusTag}<g class="own-beast">${wholeBeast(200, EGROUND, 330)}</g><g class="troupe">${satyr(668, 1.45, { cup: true, cls: 's1' })}${satyr(806, 1.4, { armUp: true, cls: 's2' })}${satyr(944, 1.45, { cup: true, cls: 's3' })}${etag(806, 409, 'Satyrs')}
+      <g class="carried"><g transform="rotate(-80 800 72)">${nest(theseusSvg(), 690, -73, 290)}</g></g></g>
+      <text id="hic" class="hic" x="1010" y="110">hic!</text>`,
     play(at) {
       const el = id => document.getElementById(id), sc = el('ending');
       el('bush')?.classList.add('show');
@@ -322,12 +328,12 @@ const ENDINGS = {
       at(6600, () => { sc.classList.add('away'); beastSays('Off he goes to their party!'); if (!hearing()) hooves(0, 10); });
       at(8800, () => { beastSays('Hooray!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="560 160 400 240">${satyr(640, 1.1, { cup: true })}${satyr(760, 1, { armUp: true })}${satyr(880, 1.1, { cup: true })}</svg>`,
+    panel: () => hpanel('60 -60 920 460', `${PLACE.vineyard()}${wholeBeast(230, EGROUND, 330)}${satyr(520, 1.45, { cup: true })}${satyr(680, 1.4, { armUp: true })}${satyr(840, 1.45, { cup: true })}`),
   },
   centaurs: {
-    ms: 10400, theseus: true,
-    scene: () => `${theseusTag}<g class="troupe">${centaur(660, 1.4, { cup: true, cls: 's1' })}${centaur(880, 1.45, { armUp: true, coat: '#7a5232', hair: '#2a1a10', cls: 's2' })}${etag(770, 384, 'Centaurs')}
-      <g class="carried"><g transform="rotate(-80 820 30)">${nest(theseusSvg(), 730, -65, 190)}</g></g></g>`,
+    vb: '0 -76 1000 492', ms: 10400, theseus: true, ownBeast: true,
+    scene: () => `${PLACE.pelion()}${theseusTag}<g class="own-beast">${wholeBeast(200, EGROUND, 330)}</g><g class="troupe">${centaur(655, 1.18, { cup: true, cls: 's1' })}${centaur(880, 1.2, { armUp: true, coat: '#7a5232', hair: '#2a1a10', cls: 's2' })}${etag(800, 409, 'Centaurs')}
+      <g class="carried"><g transform="rotate(-80 770 16)">${nest(theseusSvg(), 674, -122, 276)}</g></g></g>`,
     play(at) {
       const el = id => document.getElementById(id), sc = el('ending');
       el('bush')?.classList.add('show');
@@ -339,16 +345,16 @@ const ENDINGS = {
       at(6400, () => { sc.classList.add('away'); beastSays('They gallop off with him!'); if (!hearing()) hooves(0, 12); });
       at(8600, () => { beastSays('Party time!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="560 150 420 250">${centaur(660, 1, { cup: true })}${centaur(860, 1, { armUp: true, coat: '#7a5232', hair: '#2a1a10' })}</svg>`,
+    panel: () => hpanel('60 -60 920 460', `${PLACE.pelion()}${wholeBeast(220, EGROUND, 330)}${centaur(480, 1.18, { cup: true })}${centaur(730, 1.2, { armUp: true, coat: '#7a5232', hair: '#2a1a10' })}`),
   },
   icarus: {
-    ms: 12000, theseus: true, hideBeast: true,
-    scene: () => `<g class="sun-big"><circle cx="760" cy="44" r="40" fill="#f7d14a" stroke="#e0a82a" stroke-width="4"/></g>
-      <rect x="0" y="360" width="1000" height="40" fill="#4f8fc4"/>
-      ${towerSvg(760)}
-      ${flier('fly-beast', flyingBeast(), 1.25)}
-      ${flier('fly-daedalus', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }) + etag(0, 96, 'Daedalus'), .9)}
-      ${flier('fly-icarus', smallPerson({ robe: '#f3d98a', hair: '#e0b34a' }) + etag(0, 96, 'Icarus') + `<g class="wax">${[-90, -60, 60, 90].map((wx, k) => `<path d="M${wx} 0 C${wx - 5} 8 ${wx - 5} 14 ${wx} 16 C${wx + 5} 14 ${wx + 5} 8 ${wx} 0 Z" fill="#f6e7a8" stroke="${BEAST_INK}" stroke-width="1.5" style="animation-delay:${k * .2}s"/>`).join('')}</g>`, .9)}
+    vb: '0 -76 1000 492', ms: 12000, theseus: true, hideBeast: true,
+    scene: () => `${PLACE.cretansea()}<g class="sun-big">${Array.from({ length: 14 }, (_, k) => `<path transform="rotate(${k * 25.7} 610 -20)" d="M610 -82 L604 -102 H616 Z" fill="#f7c93a"/>`).join('')}<circle cx="610" cy="-20" r="48" fill="#f7d14a" stroke="#e0a82a" stroke-width="5"/></g>
+      <path d="M700 470 C716 388 770 356 830 350 H960 C1040 356 1100 400 1120 470 Z" fill="#a99a80" stroke="${BEAST_INK}" stroke-width="3"/><path d="M748 400 l26 -14 l14 20 M1000 384 l20 22 l30 2 M850 372 l24 16" fill="none" stroke="#7a6c56" stroke-width="3"/>
+      <g transform="translate(-15.5 -19.6) scale(1.05)">${towerSvg(870)}</g>${etag(898, 409, 'The tower')}
+      ${flier('fly-beast', flyingBeast(), 1.5)}
+      ${flier('fly-daedalus', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }) + etag(0, 136, 'Daedalus'), 1.35)}
+      ${flier('fly-icarus', smallPerson({ robe: '#f3d98a', hair: '#a8662a' }) + etag(0, 136, 'Icarus') + `<g class="wax">${[-90, -60, 60, 90].map((wx, k) => `<path d="M${wx} 0 C${wx - 5} 8 ${wx - 5} 14 ${wx} 16 C${wx + 5} 14 ${wx + 5} 8 ${wx} 0 Z" fill="#f6e7a8" stroke="${BEAST_INK}" stroke-width="1.5" style="animation-delay:${k * .2}s"/>`).join('')}</g>`, 1.35)}
       <g id="feathers">${Array.from({ length: 8 }, (_, k) => `<path class="feather" style="--fx:${(k % 4) * 30 - 45}px;animation-delay:${(k * .12).toFixed(2)}s" d="M0 0 C6 -10 14 -10 16 0 C10 4 4 4 0 0 Z" fill="#fbf8f0" stroke="${BEAST_INK}" stroke-width="1.5" transform="translate(650 70)"/>`).join('')}</g>
       <g id="icarus-splash" class="splash-up"><ellipse cx="690" cy="364" rx="40" ry="10" fill="#fff"/><path d="M664 360 l-10 -36 M690 356 l0 -46 M716 360 l10 -36" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`,
     play(at) {
@@ -362,14 +368,14 @@ const ENDINGS = {
       at(8200, () => { sc.classList.add('splash'); if (!hearing()) splash(0); beastSays('Splash!'); });
       at(9600, () => { beastSays('We flew out of the labyrinth!'); });
     },
-    panel: () => `<svg class="end-pic" viewBox="-170 -130 560 280">${flier('', flyingBeast(), 1.25)}<g transform="translate(240 20)">${flier('', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), .9)}</g></svg>`,
+    panel: () => hpanel('60 -60 880 460', `${PLACE.cretansea()}<g transform="translate(330 160) scale(1.3)">${flier('', flyingBeast(), 1.5)}</g><g transform="translate(690 190) scale(1.25)">${flier('', smallPerson({ robe: '#cfe6f5', hair: '#e6e6e6', beard: true }), 1.35)}</g>`),
   },
   pan: {
-    ms: 9200, theseus: true, standard: true,
+    vb: '0 -76 1000 492', ms: 9200, theseus: true, standard: true, ownBeast: true,
     // Pan stands as tall as the Note Beast; Theseus lays his sword down on the grass before he dances
-    scene: () => `${theseusTag}${etag(945, 384, 'Pan')}${panSvg(840, 1.45)}${musicNotes(640, 90)}
-      <g class="laid-sword" transform="translate(575 386)" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0 L96 -4 L104 0 L96 4 Z" fill="#d9dde2"/><rect x="-8" y="-10" width="8" height="20" rx="2" fill="#c9a14a"/><rect x="-30" y="-4" width="22" height="8" rx="3" fill="#8a5a2b"/></g>
-      <g class="dancer unarmed">${nest(theseusSvg(), 470, 150, 240)}</g>`,
+    scene: () => `${PLACE.arcadia()}${theseusTag}<g class="own-beast">${wholeBeast(200, EGROUND, 330)}</g>${etag(900, 409, 'Pan')}${panSvg(900, 1.22)}${musicNotes(790, 90)}
+      <g class="laid-sword" transform="translate(770 392)" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0 L96 -4 L104 0 L96 4 Z" fill="#d9dde2"/><rect x="-8" y="-10" width="8" height="20" rx="2" fill="#c9a14a"/><rect x="-30" y="-4" width="22" height="8" rx="3" fill="#8a5a2b"/></g>
+      <g class="dancer unarmed">${nest(theseusSvg(), 566, 92, 300)}</g>`,
     play(at) {
       const el = id => document.getElementById(id), sc = el('ending');
       el('bush')?.classList.add('show');
@@ -380,11 +386,11 @@ const ENDINGS = {
       at(4600, () => { el('bush')?.classList.add('gone'); sc.classList.add('dance'); beastSays('Theseus is dancing too!'); });
       at(7000, () => { beastSays('Everybody dance!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="690 0 300 400">${panSvg(840, 1.45)}</svg>`,
+    panel: () => hpanel('60 -60 880 460', `${PLACE.arcadia()}${wholeBeast(300, EGROUND, 330)}${panSvg(680, 1.22)}`),
   },
   amalthea: {
-    ms: 9400, theseus: true, standard: true,
-    scene: () => `${etag(640, 384, 'Amalthea the goat')}${amaltheaSvg(800, 1.3)}${cornucopiaFood()}<text id="pop" class="hic" x="660" y="150">POP!</text>`,
+    vb: '0 -76 1000 492', ms: 9400, theseus: true, standard: true, ownBeast: true,
+    scene: () => `${PLACE.ida()}<g class="own-beast">${wholeBeast(200, EGROUND, 330)}</g>${etag(800, 66, 'Amalthea the goat')}${amaltheaSvg(800, 1.3)}${cornucopiaFood()}<text id="pop" class="hic" x="660" y="150">POP!</text>`,
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('A party with Amalthea!');
@@ -393,14 +399,14 @@ const ENDINGS = {
       at(3400, () => { sc.classList.add('pour'); beastSays('The horn of plenty!'); });
       at(6600, () => { beastSays('Grapes! Bread! Figs! Cheese! Yum!'); balloons(); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="560 150 420 250">${amaltheaSvg(800, 1.1)}</svg>`,
+    panel: () => hpanel('80 -60 920 460', `${PLACE.ida()}${wholeBeast(300, EGROUND, 330)}${amaltheaSvg(760, 1.3)}`),
   },
   /* --- five more (Katie, 2026-12-03): happy ones, with no mishaps, so both modes use them --- */
   dryads: {
-    ms: 10400, theseus: true, standard: true,
-    scene: () => `${partyOak(560, 1.5, '#4f8a3a')}${partyOak(760, 1.65, '#5f9a3f')}${partyOak(940, 1.45, '#3f7a3a')}
-      ${dryad(600, 1.42, ['#3f7a35', '#5fa04a', '#93c56a', '#f7a0c0'], 'd1')}${dryad(760, 1.5, ['#a8562a', '#d9822f', '#f0b04a', '#fff'], 'd2')}${dryad(916, 1.42, ['#2f6a5a', '#4f9a7a', '#8fc9a0', '#c9a0f0'], 'd3')}${musicNotes(470, 110)}${etag(760, 384, 'Dryads, the spirits of the trees')}
-      <g class="leaf-rain">${Array.from({ length: 22 }, (_, k) => `<g style="animation-delay:${(k * .23).toFixed(2)}s" transform="translate(${60 + (k * 173) % 900} -20)">${k % 3 ? `<g stroke="${BEAST_INK}" transform="rotate(${k * 47})">${leafAt(0, 0, 0, ['#5fa04a', '#f0b04a', '#d9822f'][k % 3], .7)}</g>` : `<g stroke="${BEAST_INK}">${blossom(0, 0, '#f7a0c0', 4)}</g>`}</g>`).join('')}</g>`,
+    vb: '0 -76 1000 492', ms: 10400, theseus: true, standard: true, ownBeast: true,
+    scene: () => `${PLACE.oakwood()}<g class="own-beast">${wholeBeast(200, EGROUND, 330)}</g>${partyOak(560, 1.5, '#4f8a3a')}${partyOak(760, 1.65, '#5f9a3f')}${partyOak(940, 1.45, '#3f7a3a')}
+      ${dryad(600, 1.42, ['#3f7a35', '#5fa04a', '#93c56a', '#f7a0c0'], 'd1')}${dryad(760, 1.5, ['#a8562a', '#d9822f', '#f0b04a', '#fff'], 'd2')}${dryad(916, 1.42, ['#2f6a5a', '#4f9a7a', '#8fc9a0', '#c9a0f0'], 'd3')}${musicNotes(470, 110)}${etag(760, 409, 'Dryads, the spirits of the trees')}
+      <g class="leaf-rain">${Array.from({ length: 22 }, (_, k) => `<g style="animation-delay:${(k * .23).toFixed(2)}s" transform="translate(${-160 + (k * 173) % 1320} -96)">${k % 3 ? `<g stroke="${BEAST_INK}" transform="rotate(${k * 47})">${leafAt(0, 0, 0, ['#5fa04a', '#f0b04a', '#d9822f'][k % 3], .7)}</g>` : `<g stroke="${BEAST_INK}">${blossom(0, 0, '#f7a0c0', 4)}</g>`}</g>`).join('')}</g>`,
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('What a lovely forest!');
@@ -409,11 +415,11 @@ const ENDINGS = {
       at(4800, () => { sc.classList.add('dance'); beastSays('Dance with the Dryads!'); if (!hearing()) panTune(.2); });
       at(7800, () => { beastSays('Hooray for the Dryads!'); });
     },
-    panel: () => `${beastSvg('happy', { laurel: true })}<svg class="end-pic" viewBox="500 80 440 320">${dryad(600, 1.3, ['#3f7a35', '#5fa04a', '#93c56a', '#f7a0c0'], '')}${dryad(720, 1.4, ['#a8562a', '#d9822f', '#f0b04a', '#fff'], '')}${dryad(840, 1.3, ['#2f6a5a', '#4f9a7a', '#8fc9a0', '#c9a0f0'], '')}</svg>`,
+    panel: () => hpanel('60 -60 920 460', `${PLACE.oakwood()}${wholeBeast(250, EGROUND, 330)}${dryad(520, 1.42, ['#3f7a35', '#5fa04a', '#93c56a', '#f7a0c0'], '')}${dryad(690, 1.5, ['#a8562a', '#d9822f', '#f0b04a', '#fff'], '')}${dryad(860, 1.42, ['#2f6a5a', '#4f9a7a', '#8fc9a0', '#c9a0f0'], '')}`),
   },
   griffin: {
-    ms: 10600, theseus: true, standard: true, ownBeast: true,
-    scene: () => `<g class="own-beast">${wholeBeast(230, EGROUND, 350)}</g><g class="gr-fly"><g class="gr-alone">${griffinSvg(640, EGROUND, 1.08)}</g><g class="gr-ridden">${griffinSvg(640, EGROUND, 1.08, riderBeast(-4, -146, .98))}</g>${etag(440, 384, 'A griffin')}</g>`,
+    vb: '0 -76 1000 492', ms: 10600, theseus: true, standard: true, ownBeast: true,
+    scene: () => `${PLACE.goldpeaks()}<g class="own-beast">${wholeBeast(200, EGROUND, 290)}</g><g class="gr-fly"><g class="gr-alone">${griffinSvg(640, EGROUND, 1.42)}</g><g class="gr-ridden">${griffinSvg(640, EGROUND, 1.42, riderBeast(-4, -146, .98))}</g>${etag(560, 409, 'A griffin')}</g>`,
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('Listen! Giant wings!');
@@ -422,12 +428,12 @@ const ENDINGS = {
       at(5000, () => { sc.classList.add('mount'); beastSays('Can I have a ride?'); });
       at(6700, () => { sc.classList.add('away'); beastSays('Up, up and away!'); if (!hearing()) [0, .5, 1, 1.5, 2].forEach(t => whoosh(t)); });
     },
-    panel: () => `<svg class="end-pic wide" viewBox="400 60 440 340">${griffinSvg(640, EGROUND, 1.02, riderBeast(-4, -146, .98))}</svg>`,
+    panel: () => hpanel('200 -70 880 470', `${PLACE.goldpeaks()}${griffinSvg(660, EGROUND, 1.42, riderBeast(-4, -146, .98))}`),
   },
   hector: {
-    ms: 10400, theseus: true, standard: true, ownBeast: true,
+    vb: '0 -76 1000 492', ms: 10400, theseus: true, standard: true, ownBeast: true,
     scene: () => { const team = `${warHorse(800, EGROUND - 12, .98, '#8a5a3b', '#3b2416', 'far')}${warHorse(770, EGROUND, 1.02, '#f3ecdd', '#c9bda4')}<path d="M528 250 C600 240 700 214 890 190" fill="none" stroke="${BEAST_INK}" stroke-width="3.5"/>`;
-      return `<path d="M0 ${EGROUND} H1000" stroke="#c9b27a" stroke-width="6"/><g class="own-beast">${wholeBeast(230, EGROUND, 350)}</g><g class="ch-ride">${team}<g class="ch-alone">${chariotSvg(470, EGROUND, hectorSvg(10, -46, .98))}</g><g class="ch-ridden">${chariotSvg(470, EGROUND, `${hectorSvg(-52, -46, 1)}<g transform="translate(24 -46) scale(1.04) translate(-328 -252)">${walkerSvg('', { pose: 'reach' })}</g>`)}</g>${trojanShield(400, 318)}${etag(660, 120, 'Hector, prince of Troy')}<g class="dust">${[300, 340, 380, 560].map((a, k) => `<circle cx="${a}" cy="${EGROUND - 6 - k * 3}" r="${16 + k * 3}" fill="#e3d5b4"/>`).join('')}</g></g>`; },
+      return `${PLACE.troy()}<g class="own-beast">${wholeBeast(120, EGROUND, 250)}</g><g class="ch-ride"><g transform="translate(-150 -78.4) scale(1.2)">${team}<g class="ch-alone">${chariotSvg(470, EGROUND, hectorSvg(10, -46, .98))}</g><g class="ch-ridden">${chariotSvg(470, EGROUND, `${hectorSvg(-52, -46, 1)}<g transform="translate(24 -46) scale(1.04) translate(-328 -252)">${walkerSvg('', { pose: 'reach' })}</g>`)}</g>${trojanShield(400, 318)}<g class="dust">${[300, 340, 380, 560].map((a, k) => `<circle cx="${a}" cy="${EGROUND - 6 - k * 3}" r="${16 + k * 3}" fill="#e3d5b4"/>`).join('')}</g></g>${etag(480, 409, 'Hector, prince of Troy')}</g>`; },
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('I hear hoofbeats!');
@@ -436,12 +442,12 @@ const ENDINGS = {
       at(5000, () => { sc.classList.add('mount'); beastSays('“Hop on, Note Beast!”'); });
       at(6800, () => { sc.classList.add('away'); beastSays('Giddy-up!'); if (!hearing()) hooves(0, 18); });
     },
-    panel: () => `<svg class="end-pic wide" viewBox="330 40 640 360"><path d="M330 ${EGROUND} H970" stroke="#c9b27a" stroke-width="6"/>${warHorse(800, EGROUND - 12, .98, '#8a5a3b', '#3b2416')}${warHorse(770, EGROUND, 1.02, '#f3ecdd', '#c9bda4')}${chariotSvg(470, EGROUND, `${hectorSvg(-52, -46, 1)}<g transform="translate(24 -46) scale(1.04) translate(-328 -252)">${walkerSvg('', { pose: 'reach' })}</g>`)}${trojanShield(400, 318)}</svg>`,
+    panel: () => hpanel('310 20 680 380', `${PLACE.troy()}${warHorse(800, EGROUND - 12, .98, '#8a5a3b', '#3b2416')}${warHorse(770, EGROUND, 1.02, '#f3ecdd', '#c9bda4')}${chariotSvg(470, EGROUND, `${hectorSvg(-52, -46, 1)}<g transform="translate(24 -46) scale(1.04) translate(-328 -252)">${walkerSvg('', { pose: 'reach' })}</g>`)}${trojanShield(400, 318)}`),
   },
   iris: {
-    ms: 10200, theseus: true, standard: true, ownBeast: true,
-    scene: () => `<g class="rainbow">${IRIS_COLORS.map((c, k) => `<path pathLength="1" d="M${-120 + k * 34} 420 C${-60 + k * 34} ${-140 + k * 40} ${1060 - k * 34} ${-140 + k * 40} ${1120 - k * 34} 420" fill="none" stroke="${c}" stroke-width="36" style="transition-delay:${k * .12}s"/>`).join('')}</g><g class="color-wash">${IRIS_COLORS.map((c, k) => `<rect x="${-400 + k * 260}" y="-60" width="261" height="520" fill="${c}"/>`).join('')}</g>
-      <g class="iris-fly">${irisSvg(612, EGROUND, 1.62)}${etag(660, 384, 'Iris, goddess of the rainbow')}</g><g class="own-beast">${wholeBeast(380, EGROUND, 350)}</g>
+    vb: '0 -76 1000 492', ms: 10200, theseus: true, standard: true, ownBeast: true,
+    scene: () => `${PLACE.skyshore()}<g class="rainbow">${IRIS_COLORS.map((c, k) => `<path pathLength="1" d="M${-120 + k * 34} 420 C${-60 + k * 34} ${-140 + k * 40} ${1060 - k * 34} ${-140 + k * 40} ${1120 - k * 34} 420" fill="none" stroke="${c}" stroke-width="36" style="transition-delay:${k * .12}s"/>`).join('')}</g><g class="color-wash"><defs><linearGradient id="iris-wash" x1="0" x2="1" y1="0" y2="0">${IRIS_COLORS.map((c, k) => `<stop offset="${.18 + k * .107}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect x="-900" y="-400" width="2800" height="1000" fill="url(#iris-wash)"/></g>
+      <g class="iris-fly">${irisSvg(612, EGROUND, 1.56)}${etag(660, 409, 'Iris, goddess of the rainbow')}</g><g class="own-beast">${wholeBeast(380, EGROUND, 330)}</g>
       <g class="five"><path transform="translate(506 84) scale(1.1)" d="M0 -62 L14 -30 L48 -44 L34 -12 L70 0 L34 14 L46 46 L14 32 L0 64 L-14 32 L-46 46 L-34 14 L-70 0 L-34 -12 L-48 -44 L-14 -30 Z" fill="#fff6b0" stroke="#e0404a" stroke-width="5" stroke-linejoin="round"/><text x="506" y="80" text-anchor="middle" class="hf">HIGH</text><text x="506" y="102" text-anchor="middle" class="hf">FIVE!</text></g>`,
     play(at) {
       const sc = document.getElementById('ending');
@@ -451,14 +457,14 @@ const ENDINGS = {
       at(5600, () => { sc.classList.add('slap'); beastSays('High five!'); if (!hearing()) pop(.1); });
       at(7800, () => { beastSays('Thank you, Iris!'); confetti(); });
     },
-    panel: () => `<svg class="end-pic wide" viewBox="150 30 700 370">${IRIS_COLORS.map((c, k) => `<path d="M${140 + k * 18} 400 C${170 + k * 18} ${-80 + k * 24} ${830 - k * 18} ${-80 + k * 24} ${860 - k * 18} 400" fill="none" stroke="${c}" stroke-width="20"/>`).join('')}${irisSvg(600, EGROUND, 1.48)}${wholeBeast(392, EGROUND, 320)}</svg>`,
+    panel: () => hpanel('110 -60 780 460', `${PLACE.skyshore()}${IRIS_COLORS.map((c, k) => `<path d="M${140 + k * 18} 400 C${170 + k * 18} ${-80 + k * 24} ${830 - k * 18} ${-80 + k * 24} ${860 - k * 18} 400" fill="none" stroke="${c}" stroke-width="20"/>`).join('')}${irisSvg(610, EGROUND, 1.56)}${wholeBeast(380, EGROUND, 330)}`),
   },
   amazons: {
-    ms: 10600, theseus: true, standard: true, ownBeast: true,
-    scene: () => `<g class="am-side left">${amazon(130, 1.42, { cls: 'a1', colors: ['#8a3a6a', '#f3c94a', '#f3ecd9', '#2f5f9a'], bow: true })}</g><g class="am-side right">${amazon(860, 1.42, { cls: 'a2', colors: ['#2f5f9a', '#f3b04a', '#f3ecd9', '#b8322a'], hair: '#8a4a1a' })}</g>
-      <g class="am-lift"><g class="own-beast">${wholeBeast(500, EGROUND, 330)}</g></g>
-      <g class="am-mid left">${amazon(400, 1.3, { cls: 'a3', colors: ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], arms: ['M-18 -126 L-40 -108 L-44 -82', 'M18 -126 L36 -158 L40 -186'], hold: [null, null] })}</g><g class="am-mid right">${amazon(604, 1.3, { cls: 'a4', colors: ['#b8502a', '#f7e0a0', '#f3ecd9', '#2f7a6a'], skin: '#b87a52', hair: '#1d1712', arms: ['M-18 -126 L-36 -158 L-40 -186', 'M18 -126 L40 -108 L44 -82'], hold: [null, null] })}</g>${etag(500, 388, 'The Amazons')}
-      <g class="hurrah"><text x="250" y="70" text-anchor="middle">HURRAH!</text><text x="735" y="118" text-anchor="middle">HURRAH!</text></g>`,
+    vb: '0 -76 1000 492', ms: 10600, theseus: true, standard: true, ownBeast: true,
+    scene: () => `${PLACE.steppe()}<g class="am-side left">${amazon(150, 1.3, { cls: 'a1', colors: ['#8a3a6a', '#f3c94a', '#f3ecd9', '#2f5f9a'], bow: true })}</g><g class="am-side right">${amazon(852, 1.3, { cls: 'a2', colors: ['#2f5f9a', '#f3b04a', '#f3ecd9', '#b8322a'], hair: '#8a4a1a' })}</g>
+      <g class="am-lift"><g class="own-beast">${wholeBeast(500, EGROUND, 262)}</g><g class="am-shield" stroke="${BEAST_INK}" stroke-width="3.5"><path d="M392 388 C420 412 580 412 608 388 Z" fill="#b8322a"/><ellipse cx="500" cy="388" rx="110" ry="9" fill="#d9b44a"/></g></g>
+      <g class="am-mid left">${amazon(398, 1.3, { cls: 'a3', colors: ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], arms: ['M-18 -126 L-40 -108 L-44 -82', 'M18 -126 L44 -112 L52 -132'], hold: [null, null] })}</g><g class="am-mid right">${amazon(602, 1.3, { cls: 'a4', colors: ['#b8502a', '#f7e0a0', '#f3ecd9', '#2f7a6a'], skin: '#b87a52', hair: '#1d1712', arms: ['M-18 -126 L-44 -112 L-52 -132', 'M18 -126 L40 -108 L44 -82'], hold: [null, null] })}</g>${etag(500, 409, 'The Amazons')}
+      <g class="hurrah"><text x="270" y="40" text-anchor="middle">HURRAH!</text><text x="985" y="84" text-anchor="middle">HURRAH!</text></g>`,
     play(at) {
       const sc = document.getElementById('ending');
       beastSays('Who’s coming?');
@@ -467,7 +473,7 @@ const ENDINGS = {
       at(4800, () => { sc.classList.add('lift'); beastSays('Up on their shoulders!'); });
       at(6600, () => { sc.classList.add('cheer'); beastSays('“Hurrah for Note Beast!”'); confetti(); if (!hearing()) [60, 64, 67, 72].forEach((m, k) => tone(m, k * .14, 1.2, .5)); });
     },
-    panel: () => `<svg class="end-pic wide" viewBox="290 -40 430 440">${wholeBeast(500, 236, 262)}${amazon(400, 1.3, { colors: ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], arms: ['M-18 -126 L-40 -108 L-44 -82', 'M18 -126 L36 -158 L40 -186'], hold: [null, null] })}${amazon(604, 1.3, { colors: ['#b8502a', '#f7e0a0', '#f3ecd9', '#2f7a6a'], skin: '#b87a52', hair: '#1d1712', arms: ['M-18 -126 L-36 -158 L-40 -186', 'M18 -126 L40 -108 L44 -82'], hold: [null, null] })}</svg>`,
+    panel: () => hpanel('100 -70 800 470', `${PLACE.steppe()}${wholeBeast(500, 220, 262)}<g stroke="${BEAST_INK}" stroke-width="3.5"><path d="M392 216 C420 240 580 240 608 216 Z" fill="#b8322a"/><ellipse cx="500" cy="216" rx="110" ry="9" fill="#d9b44a"/></g>${amazon(398, 1.3, { colors: ['#2f7a6a', '#f3c94a', '#f3ecd9', '#b8322a'], arms: ['M-18 -126 L-40 -108 L-44 -82', 'M18 -126 L44 -112 L52 -132'], hold: [null, null] })}${amazon(602, 1.3, { colors: ['#b8502a', '#f7e0a0', '#f3ecd9', '#2f7a6a'], skin: '#b87a52', hair: '#1d1712', arms: ['M-18 -126 L-44 -112 L-52 -132', 'M18 -126 L40 -108 L44 -82'], hold: [null, null] })}`),
   },
 };
 // Which endings this mode uses, and the next one: never one already used until all have been (state.endingBag).

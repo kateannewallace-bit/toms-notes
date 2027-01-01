@@ -119,11 +119,11 @@ JOURNEYS.massalia = colonyVoyage({ sail: MA.sail, land: MA.land,
         ${seaRock(2900, 96, 44)}${monkSeal(2906, 200, .7)}${tag(2900, 264, 'A monk seal', true)}
         ${landFrom(MA.land, '#a9c47a', '#7f9a52')}${shipLanded(MA.land, { sail: '#fbf3dc', stripe: '#3f6fa8', emblem: sealSail })}
         <path d="M3060 ${GROUND} C3110 ${GROUND - 70} 3240 ${GROUND - 96} 3350 ${GROUND - 70} C3430 ${GROUND - 50} 3470 ${GROUND - 20} 3510 ${GROUND} Z" fill="#9fbf6a" stroke="#7f9a52" stroke-width="3"/>${tag(3250, GROUND - 106, 'The hill for the new city')}${oak(3990, GROUND, 1.3)}`; },
-    arrival: () => `${roundHut(975, GROUND, .8)}${tag(915, GROUND + 34, 'A Segobrigan hut')}${feastTable(560, GROUND, 150)}${gaul(880, GROUND, .86, { crown: true, hair: '#d8d2c6', arms: ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'] })}
+    arrival: () => `${roundHut(975, GROUND, .8)}${tag(920, GROUND + 41, 'A Segobrigan hut')}${feastTable(560, GROUND, 150)}${gaul(880, GROUND, .86, { crown: true, hair: '#d8d2c6', arms: ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'] })}
       ${worker(640, GROUND, .84, { tunic: '#f3e2b4', trim: '#3f6fa8', hair: '#3b2a1d', beard: '#3b2a1d', arms: ['M-18 -126 L-36 -104 L-30 -80', 'M18 -126 L36 -112 L50 -116'] })}
       ${dame(745, GROUND, .82, { gown: '#e9dcc0', trim: '#b8322a', hair: '#c9883a', long: 60, hat: goldBand, arms: ['M-18 -128 L-36 -104 L-30 -80', 'M18 -128 L-6 -118 L-40 -120'], hold: [null, brideCup] })}
       ${tag(640, GROUND + 20, 'Protis')}${tag(745, GROUND + 20, 'Gyptis')}${tag(880, GROUND + 20, 'King Nann')}
-      ${petalsSvg(['#f3c94a', '#3f6fa8', '#fff', '#b8322a'])}${bubbleSvg('Gyptis chose Protis! A new city: Massalia!', 640, 400)}`,
+      ${bubbleSvg('Gyptis chose Protis! A new city: Massalia!', 640, 400)}`,
     arrive: () => { if (!hearing()) { cheerSnd(.1); grunt('happy', 1); } },
   } });
 
@@ -178,7 +178,7 @@ JOURNEYS.cyrene = colonyVoyage({ sail: CY.sail, land: CY.land,
         ${foe(1, lionPic(2895, GROUND, 1.2), `<g class="run-off">${lionPic(3060, GROUND, [-1.25, 1.25])}</g>`, POW(2990, 60, 'ROAR!', '#f7d14a'))}${rock(2880, GROUND, 3.6, '#c9a870')}${tag(2880, GROUND + 28, 'A big rock')}
         ${palm(3080, GROUND, 120)}${rainCloud(3320, 40)}${springPool(3320, GROUND)}${tag(3320, GROUND + 34, 'The spring of Apollo')}${palm(3480, GROUND, 100)}${silphium(3600, GROUND)}`; },
     arrival: () => `${silphium(560, GROUND, 1.1)}${battus(660, GROUND, .86, ARMS_SHOUT, true)}${libyan(800, GROUND, .82, ARMS_SHOUT)}${libyan(910, GROUND, .8, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -104 L30 -80'], 1)}
-      ${tag(660, GROUND + 20, 'King Battus')}${tag(855, GROUND + 20, 'Libyan friends')}${petalsSvg(['#f3d84a', '#8fae55', '#fff', '#e0a82a'])}${bubbleSvg('Welcome to Cyrene!', 660, 240)}`,
+      ${tag(660, GROUND + 20, 'King Battus')}${tag(855, GROUND + 20, 'Libyan friends')}${bubbleSvg('Welcome to Cyrene!', 660, 240)}`,
     arrive: () => { if (!hearing()) { cheerSnd(.1); grunt('happy', 1); } },
   } });
 
@@ -226,7 +226,7 @@ JOURNEYS.syracuse = colonyVoyage({ sail: SY.sail, land: SY.land,
     arrival: () => `${springPool(780, GROUND, 120)}${papyrus(660, GROUND, 100)}${papyrus(690, GROUND, 84)}${papyrus(900, GROUND, 96)}${papyrus(930, GROUND, 110)}
       ${[[730, 262], [820, 258], [860, 264]].map(([a, b], k) => `<g transform="translate(${a} ${b}) scale(${k === 1 ? -.32 : .32} .32)">${dolphinPic}</g>`).join('')}
       ${arethusa(780, GROUND - 8, .84)}${archias(580, GROUND, .84, ARMS_SHOUT)}
-      ${tag(780, GROUND + 34, 'Arethusa, the spring nymph')}${tag(580, GROUND + 20, 'Archias')}${petalsSvg(['#8fd0e8', '#fff', '#5f9a45', '#f3c94a'])}${bubbleSvg('I swam under the sea, all the way from Greece!', 640, 400)}`,
+      ${tag(780, GROUND + 34, 'Arethusa, the spring nymph')}${tag(580, GROUND + 20, 'Archias')}${bubbleSvg('I swam under the sea, all the way from Greece!', 640, 400)}`,
     arrive: () => { if (!hearing()) { splash(.1); [67, 71, 74, 79].forEach((m, k) => tone(m, .3 + k * .2, 1.2, .35)); } },
   } });
 
@@ -272,7 +272,7 @@ JOURNEYS.tartessos = colonyVoyage({ sail: TA.sail, land: TA.land,
         ${worker(3640, GROUND, .8, { tunic: '#e0c08a', hair: '#3b2a1d', beard: '#3b2a1d', arms: ARMS_HOLDUP, hold: [null, '<g transform="translate(0 28)">' + silverJar(0, 0, .8) + '</g>'] })}${silverJar(3720, GROUND)}${silverJar(3760, GROUND, .9)}${olive(3900, GROUND, 1.2)}`; },
     arrival: () => `${silverStack(600, GROUND)}${silverJar(700, GROUND, 1.1)}${silverJar(735, GROUND)}${kolaios(560, GROUND, .82, ARMS_SHOUT)}
       ${oldKing(830, GROUND, .86, ['M-18 -128 L-40 -110 L-62 -120', 'M18 -128 L40 -110 L62 -120'])}${worker(940, GROUND, .8, { tunic: '#e0c08a', hair: '#3b2a1d', arms: ARMS_SHOUT })}
-      ${tag(560, GROUND + 20, 'Kolaios')}${tag(830, GROUND + 20, 'King Arganthonios')}${petalsSvg(['#e8ecf2', '#c9ced6', '#f3c94a', '#fff'])}${bubbleSvg('Welcome, Greeks! Take silver home!', 660, 360)}`,
+      ${tag(560, GROUND + 20, 'Kolaios')}${tag(830, GROUND + 20, 'King Arganthonios')}${bubbleSvg('Welcome, Greeks! Take silver home!', 660, 360)}`,
     arrive: () => { if (!hearing()) { [0, .25, .5, .75].forEach(t => eTone(2200, t, .1, .2, 'sine')); grunt('happy', 1); } },
   } });
 

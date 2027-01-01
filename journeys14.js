@@ -63,7 +63,7 @@ lnbLabor('wedding', {
     ${washing(2040, 2250)}${pond(2430, GROUND + 14, 135)}${houseFront(3080, .9, { wall: '#efdcc0' })}${torch(3230, GROUND)}
     <g class="wd-dish">${washUp(3490)}</g>`,
   front: () => fxFront(),
-  arrival: () => `${couple(556, GROUND, .95)}${washUp(722)}${petalsSvg(['#8a4a7a', '#c9a06a', '#a87b4a', '#f3c94a'])}${bubbleSvg('Throw the figs! Throw the nuts! HOORAY!', 720, 350)}`,
+  arrival: () => `${couple(600, GROUND, .86)}${washUp(740)}${bubbleSvg('Throw the figs! Throw the nuts! HOORAY!', 720, 350)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); panTune(1); } },
 });
 
@@ -122,7 +122,7 @@ lnbLabor('snake', {
     <g class="sk-lump">${foe(1, lumpCloth(2700, GROUND), `${goatPic(2660, GROUND, 1)}<path d="M2606 ${GROUND - 60} C2620 ${GROUND - 92} 2690 ${GROUND - 84} 2710 ${GROUND - 60} L2716 ${GROUND - 30} C2690 ${GROUND - 46} 2650 ${GROUND - 40} 2636 ${GROUND - 34} Z" fill="#fff" stroke="${BEAST_INK}" stroke-width="3"/>`)}</g>
     ${jg(2820, GROUND, 1.9, `<path d="M-14 0 C-8 -30 -10 -60 -12 -84 H14 C10 -60 12 -30 18 0 Z" fill="#6b4a2a"/>`)}<path d="M2560 60 C2540 10 2600 -30 2660 -24 C2700 -60 2900 -60 2940 -20 C3010 -30 3060 20 3030 62 C2990 104 2900 96 2860 84 C2800 104 2600 110 2560 60 Z" fill="#4f7a3a" stroke="${BEAST_INK}" stroke-width="3"/>
     <g class="sk-folk">${greekFolk(3010, GROUND, { s: 1.6, k: 0 })}${greekFolk(3100, GROUND, { s: 1.6, k: 1, arms: 'up' })}</g>`,
-  arrival: () => `${jg(870, GROUND, 1, `<g transform="scale(1.9)">${templePic(0, 0, 1).replace(/<\/?g[^>]*>/g, '')}</g>`)}${priest(560, GROUND, 1)}${greekFolk(690, GROUND, { s: 1.6, k: 2, arms: 'up', cls: 'athenian a2' })}${petalsSvg()}${bubbleSvg('You didn’t look inside… did you?', 740, 320)}`,
+  arrival: () => `${jg(870, GROUND, 1, `<g transform="scale(1.9)">${templePic(0, 0, 1).replace(/<\/?g[^>]*>/g, '')}</g>`)}${priest(580, GROUND, .88)}${greekFolk(690, GROUND, { s: 1.6, k: 2, arms: 'up', cls: 'athenian a2' })}${bubbleSvg('You didn’t look inside… did you?', 740, 320)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); panTune(1); } },
 });
 
@@ -182,7 +182,7 @@ lnbLabor('games', {
   world: () => `${groundSvg(0, '#dcc48e', '#a8875a')}${jcloud(200, 26)}${cypress(500, GROUND, 130)}<path d="M600 ${GROUND + 2} C660 ${GROUND - 110} 780 ${GROUND - 150} 860 ${GROUND - 150} C940 ${GROUND - 150} 1060 ${GROUND - 110} 1120 ${GROUND + 2} Z" fill="#9ab46a" stroke="${BEAST_INK}" stroke-width="3"/><path d="M842 ${GROUND - 146} V${GROUND - 200} C846 ${GROUND - 212} 874 ${GROUND - 212} 878 ${GROUND - 200} V${GROUND - 146} Z" fill="#f3ecd9" stroke="${BEAST_INK}" stroke-width="3"/><path d="M842 ${GROUND - 176} H878" stroke="#b8322a" stroke-width="7"/>${flowersAt(690, GROUND - 6)}${flowersAt(900, GROUND - 4, 6)}${flowersAt(790, GROUND - 60, 4)}${lnbTag(860, GROUND, 'The old chief’s hill')}<g class="gm-sad">${dame(1150, GROUND, .98, { gown: '#4a4a6a', trim: '#c9c0dc', arms: ['M-18 -128 L-38 -142 L-14 -172', 'M18 -128 L32 -100 L20 -78'] })}</g>
     <path d="M1240 ${GROUND + 34} H3560" stroke="#b89a5e" stroke-width="5" stroke-dasharray="60 26"/>${stand(1600)}${stand(2160)}${jg(2600, GROUND, 1.2, '<path d="M-14 0 C-10 -40 -16 -80 -12 -108 L-4 -96 L2 -114 L8 -98 L14 -110 C12 -70 10 -40 18 0 Z" fill="#7a5a3a"/><path d="M-12 -60 L-34 -84 M10 -70 L30 -92" stroke-width="7"/><path d="M-46 2 C-50 -26 -24 -32 -16 -14 C-12 -2 -20 4 -28 4 Z M16 4 C10 -24 44 -30 46 -8 C48 2 36 6 28 4 Z" fill="#fff"/>')}${lnbTag(2600, GROUND, 'The turning post')}${stand(3060)}
     <path class="gm-flag" d="M3250 ${GROUND + 44} V${GROUND - 170} M3250 ${GROUND - 168} h60 l-14 16 l14 16 h-60" fill="#e0503a" stroke="${BEAST_INK}" stroke-width="5"/>`,
-  arrival: () => `${bigTripod(560, GROUND, 1.35)}${tag(560, GROUND + 30, 'First prize')}${elder(700, GROUND, 1, { robe: '#fff', cloak: '#7a4a9a', trim: '#f3c94a', hair: '#8a8478', beard: '#8a8478', arms: ARMS.up })}${greekFolk(820, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}${greekFolk(920, GROUND, { s: 1.6, k: 3, arms: 'up', cls: 'athenian a3' })}${petalsSvg()}${bubbleSvg('The old chief would have LOVED that!', 750, 330)}`,
+  arrival: () => `${bigTripod(560, GROUND, 1.35)}${tag(560, GROUND + 30, 'First prize')}${elder(700, GROUND, .88, { robe: '#fff', cloak: '#7a4a9a', trim: '#f3c94a', hair: '#8a8478', beard: '#8a8478', arms: ARMS.up })}${greekFolk(820, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}${greekFolk(920, GROUND, { s: 1.6, k: 3, arms: 'up', cls: 'athenian a3' })}${bubbleSvg('The old chief would have LOVED that!', 750, 330)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); trumpet([[67, .15], [67, .15], [72, .6]], .8); } },
 });
 
@@ -241,7 +241,7 @@ lnbLabor('grove', {
     ${oldOak(1360, .95)}${foe(1, `${oldOak(1700, 1)}${oldOak(2080, .95, { leaf: '#5f8a3a' })}`, `<g class="gv-angry">${oldOak(1700, 1, { face: 'angry' })}${oldOak(2080, .95, { face: 'angry', leaf: '#5f8a3a' })}</g>`)}<g class="gv-bare">${nikippe(2620, { bare: true, arms: ['M-18 -128 L-38 -142 L-14 -172', 'M18 -128 L38 -142 L14 -172'] })}</g>
     <g class="gv-dig"><path d="M3140 ${GROUND + 4} C3150 ${GROUND - 14} 3210 ${GROUND - 14} 3220 ${GROUND + 4} Z" fill="#7a5232" stroke="${BEAST_INK}" stroke-width="3"/><g class="gv-tree">${oak(3180, GROUND - 4, 1.5, '#7ab84a')}</g></g>${oldOak(3560, .95, { face: 'kind' })}`,
   front: () => fxFront(),
-  arrival: () => `${nikippe(740, { arms: ARMS.up })}${dryadAt(900, .95)}${petalsSvg(['#8fc05a', '#d9382e', '#f3c94a', '#fff'])}${bubbleSvg('Come back soon! But mind your HORNS!', 760, 340)}`,
+  arrival: () => `${nikippe(740, { arms: ARMS.up })}${dryadAt(900, .95)}${bubbleSvg('Come back soon! But mind your HORNS!', 760, 340)}`,
   arrive: () => { if (!hearing()) { chord([60, 64, 67, 72], .1); panTune(1); } },
 });
 function dryadAt(x, s) { return `<g transform="translate(0 ${GROUND - EGROUND})">${dryad(x, s, ['#3f6a3a', '#5f8a4a', '#8fbf6a', '#f7d14a'], '')}</g>`; }
@@ -302,7 +302,7 @@ lnbLabor('well', {
     [3160, 'wl16', 'Up they go! Uncle gives the water back. (Don’t ask how.)', () => { splash(.1); splash(.6); }]],
   far: () => hillsFar('#a8c080', '#86a05c'),
   world: () => `${groundSvg(0, '#c9c084', '#988c52')}${jcloud(240, 26)}${houseFront(-40, .9)}${olive(3180, GROUND, 1.1)}${houseFront(3960, .95)}`,
-  arrival: () => `${nymphW(560, GROUND - 40, .82, { arms: ARMS.up })}${wellHead(560, { rope: false })}${[[690, 0], [735, 4], [712, -36]].map(([a, b], k) => bucketPic(a, GROUND + b, 1, (k - 1) * 6)).join('')}${greekFolk(810, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}${petalsSvg(['#6fc0d8', '#fff', '#bfe6f0', '#f7b8d0'])}${bubbleSvg('You can borrow him on Tuesdays!', 740, 310)}`,
+  arrival: () => `${nymphW(560, GROUND - 40, .82, { arms: ARMS.up })}${wellHead(560, { rope: false })}${[[690, 0], [735, 4], [712, -36]].map(([a, b], k) => bucketPic(a, GROUND + b, 1, (k - 1) * 6)).join('')}${greekFolk(810, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}${bubbleSvg('You can borrow him on Tuesdays!', 740, 310)}`,
   arrive: () => { if (!hearing()) { splash(.1); cheerSnd(.5); } },
 });
 
@@ -358,7 +358,7 @@ lnbLabor('empousa', {
     <g class="em-pot"><g transform="translate(1290 ${GROUND - 26})">${clankPot}</g></g><g class="em-lady">${empousa(1880, .98)}${lnbTag(1880, GROUND, 'A lovely lady', true)}</g>${pine(2140, GROUND, 170)}${pine(2230, GROUND, 140)}${bushPic(2400, GROUND, .9)}
     <g class="em-rock">${jg(2830, GROUND, 1.5, '<path d="M-90 0 C-86 -60 -60 -120 -20 -136 C30 -150 80 -100 96 0 Z" fill="#8f8474"/><path d="M-50 -30 l20 -30 l-6 -30 M30 -20 l-10 -40 l16 -30" fill="none" stroke="#6b6254" stroke-width="4"/>')}</g>${farmhouse(3780, GROUND + 2, 1.25)}`,
   front: () => fxFront(),
-  arrival: () => `${greekFolk(560, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}${argosDog(700, GROUND, .8)}${feastTable(900, GROUND, 150)}${petalsSvg()}${bubbleSvg('You two are late! Did you meet anyone?', 720, 330)}`,
+  arrival: () => `${greekFolk(560, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}${argosDog(700, GROUND, .8)}${feastTable(900, GROUND, 150)}${bubbleSvg('You two are late! Did you meet anyone?', 720, 330)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); chord([60, 64, 67, 72], .6); } },
 });
 
@@ -426,7 +426,7 @@ lnbLabor('swallow', {
   world: () => `${groundSvg(0, ...GRASS)}${jcloud(160, 26)}${swallowBird(560, 70, .7, 1, 1)}${swallowBird(700, 96, .6, 1, 3)}${swallowKid(560, 0, { up: true })}${swallowKid(660, 1)}${houseFront(860, 1, { open: true })}${dame(860, GROUND, .62, { gown: '#7a9ac0', trim: '#f3c94a', arms: ARMS.out })}${houseFront(1160, 1, { wall: '#f0d8c0', roof: '#b8583a' })}${flowersAt(1010, GROUND + 14, 5)}
     ${cypress(1420, GROUND, 150)}${foe(1, giantHouse(1880), giantHouse(1880) + `<g class="ss-out">${cyc(1880, .62)}${lnbTag(1880, GROUND, 'A Cyclops')}</g>`)}`,
   front: () => fxFront(),
-  arrival: () => `${swallowKid(560, 0, { up: true })}${cyc(700, .66)}${jg(686, 40, 1.5, '<path d="M-24 10 C-28 -22 28 -22 24 10 C12 -2 -12 -2 -24 10 Z" fill="#3f5a94"/>')}${swallowKid(830, 1, { up: true })}${swallowKid(940, 2)}${petalsSvg()}${bubbleSvg('GIVE US A TREAT!', 850, 200)}`,
+  arrival: () => `${swallowKid(560, 0, { up: true })}${cyc(700, .66)}${jg(686, 62, 1.5, '<path d="M-24 10 C-28 -22 28 -22 24 10 C12 -2 -12 -2 -24 10 Z" fill="#3f5a94"/>')}${swallowKid(830, 1, { up: true })}${swallowKid(940, 2)}${bubbleSvg('GIVE US A TREAT!', 850, 200)}`,
   arrive: () => { if (!hearing()) { [67, 69, 71, 72, 74, 72, 71, 67].forEach((m, k) => tone(m, .1 + k * .2, .4, .4)); cheerSnd(1.6); } },
 });
 

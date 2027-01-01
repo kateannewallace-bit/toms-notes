@@ -141,7 +141,7 @@ lnbLabor('cheese', {
       ${foe(2, '', `${bearFig(2860, chOn(2860), .9, { mood: 'happy', sit: true, front: `<g transform="translate(-54 -92)">${cheeseSlice}</g>` })}${t(2860, 'A happy bear')}`)}<g class="ch-half">${cheeseWheel(2730, chOn(2730) - 40, 42, '', true)}</g>
       ${olive(3080, chOn(3080), 1.1)}${sheep(3170, chOn(3170), 1)}${sheep(3230, chOn(3230), .9, true)}
       ${farmhouse(3480, GROUND + 260 + 2, 1)}${farmhouse(3900, GROUND + 260 + 2, 1)}${olive(3680, GROUND + 260, 1.1)}${foe(3, '', '', POW(3240, chOn(3240) - 170, 'BOING!', '#ffd060'))}`; },
-  arrival: () => `${feastTable(700, GROUND, 190)}${cheeseWheel(700, GROUND - 92, 38, '', true)}${drumShepherd(560, GROUND, .86, {})}${greekFolk(840, GROUND, { s: 1.5, k: 2, arms: 'up', cls: 'athenian a2' })}${greekFolk(960, GROUND, { s: 1.5, k: 3, arms: 'up', cls: 'athenian a3' })}${goatPic(900, GROUND + 6, .7, true)}${petalsSvg()}${bubbleSvg('Cheese for everybody!', 740, 260)}`,
+  arrival: () => `${feastTable(700, GROUND, 190)}${cheeseWheel(700, GROUND - 92, 38, '', true)}${drumShepherd(528, GROUND, .86, {})}${greekFolk(840, GROUND, { s: 1.5, k: 2, arms: 'up', cls: 'athenian a2' })}${greekFolk(960, GROUND, { s: 1.5, k: 3, arms: 'up', cls: 'athenian a3' })}${goatPic(900, GROUND + 6, .7, true)}${bubbleSvg('Cheese for everybody!', 740, 260)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); bleat(1); } },
 });
 
@@ -203,7 +203,7 @@ lnbLabor('grapes', {
     ${foe(3, `${bushPic(2990, GROUND, 1.1, false)}${satyrAt(2960, .84, {})}${satyrJar(3070)}`, `${satyrAt(2960, .84, { armUp: true })}${satyrAt(3070, .84, { armUp: true })}`)}<g class="gr-back">${corPot(2870, GROUND, 1.2)}</g>${lnbTag(3015, GROUND, 'The juice thieves')}
     ${vines(3270, GROUND)}${vines(3480, GROUND)}${vines(3900, GROUND)}${farmhouse(4200, GROUND, 1)}`,
   arrival: () => `${vatBack(690, GROUND, 1.25)}<g class="lnb-stomp">${satyrAt(650, .8, { armUp: true })}</g><g class="lnb-stomp late">${satyrAt(735, .8, { armUp: true, cup: true })}</g>${vatFront(690, GROUND, 1.25)}${grapeSplash(690, GROUND - 80)}${dionysus(890, GROUND, .98)}${tag(872, GROUND + 26, 'Dionysus, god of grapes')}${tag(690, GROUND + 26, 'The satyrs')}${grapeBasket(975, GROUND + 4, .7)}
-    ${noteFloat(590, 90, 0)}${noteFloat(800, 80, 1)}${petalsSvg(['#8a4aa0', '#b06ad0', '#5f9a45', '#f3c94a'])}${bubbleSvg('The best grape juice ever!', 760, 300)}`,
+    ${noteFloat(590, 90, 0)}${noteFloat(800, 80, 1)}${bubbleSvg('The best grape juice ever!', 760, 300)}`,
   arrive: () => { if (!hearing()) { panTune(.2); cheerSnd(1.2); } },
 });
 
@@ -271,7 +271,7 @@ lnbLabor('olives', {
     <g class="ol-oil">${oilRiver(2800, 3620)}</g><g class="ol-fam"><g transform="translate(5560 0) scale(-1 1)">${griffinSvg(2700, GROUND, .8)}</g>${griffinChick(2690, GROUND, 1)}${lnbTag(2800, GROUND, 'The griffins')}</g>
     <g class="ol-press1">${beamPress(3110, false)}</g><g class="ol-press2">${beamPress(3110, true)}</g>${lnbTag(3040, GROUND, 'The olive press')}
     ${olivePic(3460, GROUND, 1.5)}${olivePic(4100, GROUND, 1.4)}${farmhouse(3900, GROUND + 2, 1)}`,
-  arrival: () => `${[560, 640].map(x => jg(x, GROUND, .74, pithos)).join('')}<g transform="translate(1620 0) scale(-1 1)">${griffinSvg(810, GROUND, .82)}</g>${griffinChick(715, GROUND, 1)}${worker(945, GROUND, .92, { tunic: '#d8f0c8', arms: ARMS.up })}${tag(780, GROUND + 26, 'The griffins')}${petalsSvg(['#8fa86a', '#d9b83a', '#5a6a2a', '#fff'])}${bubbleSvg('Olives for everyone! Even the thief.', 740, 360)}`,
+  arrival: () => `${[560, 640].map(x => jg(x, GROUND, .74, pithos)).join('')}<g transform="translate(1620 0) scale(-1 1)">${griffinSvg(810, GROUND, .82)}</g>${griffinChick(715, GROUND, 1)}${worker(945, GROUND, .92, { tunic: '#d8f0c8', arms: ARMS.up })}${tag(780, GROUND + 26, 'The griffins')}${bubbleSvg('Olives for everyone! Even the thief.', 740, 360)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); [0, .18, .36].forEach(t => eTone(1500, 1 + t, .1, .12, 'sine')); } },
 });
 
@@ -337,7 +337,7 @@ lnbLabor('market', {
     ${rock(2300, GROUND, 2.4)}${rock(2720, GROUND, 2)}${foe(2, `${robber(2570, 0)}${robber(2680, 1)}`, `<g class="mk-flee">${robber(2570, 0, { face: 'scared', empty: true, arms: ['M-25 -119 L-46 -146 L-40 -184', 'M25 -119 L46 -146 L40 -184'], hat: honeyHat })}${robber(2680, 1, { face: 'scared', empty: true, arms: ['M-25 -119 L-46 -146 L-40 -184', 'M25 -119 L46 -146 L40 -184'], hat: honeyHat })}${waspSwarm(2620, 90, 240, 9)}</g>`, POW(2620, 100, 'SPLAT!', '#f7c23a'))}${lnbTag(2625, GROUND, 'Two robbers')}
     ${farmhouse(2890, GROUND + 2, .95)}${foe(3, potShelf(3130, false), `${potShelf(3130, true)}${jarShards(3080, GROUND + 6)}${jarShards(3200, GROUND + 10)}`, POW(3110, 80, 'CRASH!', '#ffb060'))}${worker(3290, GROUND, .92, { tunic: '#c9b48a', arms: ARMS.up })}${lnbTag(3150, GROUND, 'The potters’ shop')}
     ${farmhouse(3500, GROUND + 2, .95)}<g transform="translate(3900 0)"><path d="M-320 ${GROUND} C-260 170 -200 120 -110 116 H130 C200 124 260 176 320 ${GROUND} Z" fill="#c8b48a" stroke="${BEAST_INK}" stroke-width="3"/>${templePic(0, 118, 1.1)}</g>`,
-  arrival: () => `${stall(600, GROUND, .92)}${stall(870, GROUND, .92)}${greekFolk(725, GROUND, { s: 1.6, k: 0, arms: 'up', cls: 'athenian a2' })}${greekFolk(960, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a4' })}${melonPic(700, GROUND - 12, 16)}${tag(740, GROUND + 26, 'The Agora, the market of Athens')}${petalsSvg()}${bubbleSvg('One melon, please! Here’s a silver owl!', 720, 390)}`,
+  arrival: () => `${stall(600, GROUND, .92)}${stall(870, GROUND, .92)}${greekFolk(725, GROUND, { s: 1.6, k: 0, arms: 'up', cls: 'athenian a2' })}${greekFolk(960, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a4' })}${melonPic(700, GROUND - 12, 16)}${tag(740, GROUND + 26, 'The Agora, the market of Athens')}${bubbleSvg('One melon, please! Here’s a silver owl!', 720, 390)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.2); [0, .1].forEach((t, k) => eTone(1900 + k * 500, .1 + t, .3, .14, 'triangle')); } },
   step: () => hooves(.2, 3),
 });
@@ -404,7 +404,7 @@ lnbLabor('wolf', {
     <g class="wo-pup">${foe(4, wolfPup(3000, GROUND + 2, 1), '')}<g class="wo-pup2">${wolfPup(3000, GROUND + 2, 1, true)}</g></g>${pine(2200, GROUND, 130)}${pine(3100, GROUND, 140)}${oak(3300, GROUND, 1.2)}
     ${stoneWall(3520, 4100)}${farmhouse(3860, GROUND + 2, 1)}`,
   front: () => `<g class="wo-fireglow"><rect width="1000" height="300" fill="#ff8a2a"/></g>${fxFront()}`,
-  arrival: () => `${sheep(560, GROUND + 6, 1.5)}${sheep(650, GROUND + 4, 1.4, true)}${wolfPup(745, GROUND + 4, 1, true)}${lamb(690, 1.1)}${drumShepherd(860, GROUND, .96, { drum: 'back' })}${tag(700, GROUND + 26, 'The new sheepdog')}${tag(890, GROUND + 26, 'The shepherd')}${petalsSvg(['#fff', '#f3c94a', '#e0517a', '#fff'])}${bubbleSvg('The bravest shepherds in all of Greece!', 730, 390)}`,
+  arrival: () => `${sheep(560, GROUND + 6, 1.5)}${sheep(650, GROUND + 4, 1.4, true)}${wolfPup(745, GROUND + 4, 1, true)}${lamb(690, 1.1)}${drumShepherd(860, GROUND, .96, { drum: 'back' })}${tag(700, GROUND + 26, 'The new sheepdog')}${tag(890, GROUND + 26, 'The shepherd')}${bubbleSvg('The bravest shepherds in all of Greece!', 730, 390)}`,
   arrive: () => { if (!hearing()) { bleat(.1); bleat(.7, 640); grunt('happy', 1.2); } },
 });
 

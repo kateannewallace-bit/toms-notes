@@ -201,18 +201,11 @@ const athensPic = () => { const ink = BEAST_INK; return `<g stroke="${ink}" stro
     ${[3360, 3600, 3660].map((x, k) => `<g transform="translate(${x} ${SEA_Y - 44 + k * 6})"><rect x="0" y="10" width="40" height="30" fill="#efe6d2"/><path d="M-4 12 L20 0 L44 12 Z" fill="#c8743c"/></g>`).join('')}
     <rect x="3640" y="${SEA_Y - 14}" width="360" height="22" fill="#a87b3a"/>${Array.from({ length: 8 }, (_, k) => `<path d="M${3650 + k * 45} ${SEA_Y + 8} V${SEA_Y + 30}" stroke="#5b3922" stroke-width="6"/>`).join('')}
     <text x="3420" y="${SEA_Y - 22}" text-anchor="middle" class="place-name">Athens</text></g>`; };
-// The Athenians on the dock: cheering, arms up, one holding out a kylix of wine.
-function athensCrowdSvg() {
-  const ink = BEAST_INK;  // the Athenians are greekFolk (endings2.js), 2026-12-20
-  // the one in front holds out a kylix: a wide, shallow two-handled cup, black with an orange band, full of red wine
-  const kylix = `<g class="kylix" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M-10 ${SEA_Y - 54} L-44 ${SEA_Y - 70}" stroke="#e8b98c" stroke-width="6" stroke-linecap="round"/>
-    <path d="M-80 ${SEA_Y - 80} L-30 ${SEA_Y - 80} C-34 ${SEA_Y - 66} -46 ${SEA_Y - 62} -55 ${SEA_Y - 62} C-64 ${SEA_Y - 62} -76 ${SEA_Y - 66} -80 ${SEA_Y - 80} Z" fill="#1d1712"/>
-    <path d="M-78 ${SEA_Y - 74} L-32 ${SEA_Y - 74}" stroke="#c8743c" stroke-width="3"/><ellipse cx="-55" cy="${SEA_Y - 80}" rx="25" ry="4" fill="#7a1f2b"/>
-    <path d="M-80 ${SEA_Y - 78} C-90 ${SEA_Y - 78} -90 ${SEA_Y - 70} -80 ${SEA_Y - 72} M-30 ${SEA_Y - 78} C-20 ${SEA_Y - 78} -20 ${SEA_Y - 70} -30 ${SEA_Y - 72}" fill="none"/>
-    <path d="M-55 ${SEA_Y - 62} L-55 ${SEA_Y - 54} M-63 ${SEA_Y - 52} L-47 ${SEA_Y - 52}" stroke-width="3"/></g>`;
-  return `<g class="crowd">${[1, 2, 3, 4, 5].map(i => greekFolk([730, 780, 830, 880, 930, 975][i], SEA_Y - 14, { s: .78, k: [0, 1, 3, 2, 5, 6][i], arms: i === 1 ? 'side' : 'up', cls: `athenian a${i}` })).join('')}<g transform="translate(780 0)">${kylix}</g></g>`;
-}
+// The Athenians on the quay, as big as Note Beast: a woman holds out a kylix of wine, and her neighbors cheer.
+const athensCrowdSvg = () => { const q = SEA_Y + 52, ink = BEAST_INK;  // the quay's top, where they stand
+  const kylix = `<g transform="translate(-26 -10)"><path d="M-30 -14 H30 C26 4 12 10 0 10 C-12 10 -26 4 -30 -14 Z" fill="#1d1712"/><path d="M-27 -6 H27" stroke="#c8743c" stroke-width="4"/><ellipse cx="0" cy="-14" rx="30" ry="5" fill="#7a1f2b"/><path d="M-30 -12 C-44 -12 -42 0 -28 -4 M30 -12 C44 -12 42 0 28 -4" fill="none"/><path d="M0 10 V18 M-11 20 H11" stroke-width="4"/></g>`;
+  return `<g stroke="${ink}" stroke-width="3" stroke-linejoin="round"><path d="M610 ${q - 8} H1040 V320 H624 Z" fill="#c9b894"/><path d="M604 ${q - 12} H1040 V${q + 4} H604 Z" fill="#e6d9b8"/><path d="M${[660, 740, 830, 920].map(a => `${a} ${q + 4} v22`).join(' M')} M620 ${q + 26} H1040 M${[700, 785, 880, 965].map(a => `${a} ${q + 26} v22`).join(' M')}" stroke-opacity=".45" stroke-width="2"/></g>
+    <g class="crowd"><g class="kylix-lady">${dame(690, q, .82, { gown: '#3f6fa8', trim: '#f3c94a', hair: '#3b2a1d', long: 46, arms: ['M-18 -128 L-42 -122 L-62 -128', 'M18 -128 L-4 -112 L-42 -118'], hold: [kylix, null] })}</g>${[[780, 0], [870, 3], [955, 2]].map(([x, k], i) => greekFolk(x, q, { s: 1.58, k, arms: 'up', cls: `athenian a${i + 2}` })).join('')}</g>`; };
 /* ---------- the journeys (Katie, 2026-11-28: Tom loves the High Seas, so there are several, taken in turn at random) ---------- */
 // Each journey: title, the sky, a world 4000 wide that slides left (and, for climbs and descents, down or up by `rise`),
 // the traveler (which may change partway, like leaving the cave for the ship), the welcome at the end, and its sounds.
@@ -220,8 +213,7 @@ function athensCrowdSvg() {
 const JOURNEYS = {
   sea: {},  // its place in the list; the voyage is in journeys11.js
 };
-const petalsSvg = (colors = ['#f3c94a', '#e0517a', '#fff', '#8fae55']) => `<g class="petals">${Array.from({ length: 24 }, (_, k) => `<circle cx="${700 + (k * 37) % 290}" cy="${20 + (k * 53) % 90}" r="5" fill="${colors[k % colors.length]}" style="animation-delay:${(k % 8) * .15}s"/>`).join('')}</g>`;
-const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - w / 2}" y="16" width="${w}" height="44" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="${x}" y="45" text-anchor="middle" class="bubble-text">${text}</text></g>`;
+const bubbleSvg = (text, x = 810, w = 240) => `<g class="bubble"><rect x="${x - w / 2}" y="6" width="${w}" height="37" rx="12" fill="#fff" stroke="#2a1a10" stroke-width="2.5"/><text x="${x}" y="31" text-anchor="middle" class="bubble-text">${text}</text></g>`;
 // Katie, 2026-12-17: "make sure the word bubbles properly surround text". A bubble's width is only a guess when it's drawn, so once it
 // is on the page, measure its words and size the bubble to them, with room on both sides, kept inside the picture.
 function fitBubbles() {
@@ -233,6 +225,17 @@ function fitBubbles() {
   });
 }
 new MutationObserver(() => { if (document.querySelector('.bubble:not([data-fit])')) fitBubbles(); }).observe(document.documentElement, { childList: true, subtree: true });
+// Once he has arrived, the world's place names bow out wherever they would touch the welcome, the traveler, each other's figures or the
+// edge of the picture (Katie, 2026-12-31: no jumbled labels at the end).
+function tidyTags() {
+  const v = document.querySelector('.scene-wrap .voyage'); if (!v) return;
+  const box = e => e.getBoundingClientRect(), V = box(v), hit = (a, b, m = 4) => a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m;
+  const solid = [...v.querySelectorAll('.arrival > *, .arrival .bubble, #traveler')].map(box).filter(b => b.width && b.width < V.width * .7);
+  v.querySelectorAll('#world text, #near text, #far text').forEach(t => {
+    const b = box(t); if (!b.width || b.right < V.left || b.left > V.right) return;
+    t.classList.toggle('tidied', b.left < V.left + 4 || b.right > V.right - 4 || b.bottom > V.bottom || solid.some(q => hit(b, q)));
+  });
+}
 // A different journey each time, never one already taken until all of them have been (state.journeyBag holds the ones left).
 function pickJourney() {
   if (testMode?.journey && JOURNEYS[testMode.journey]) return testMode.journey;
@@ -268,10 +271,11 @@ function sceneSvg() {
     ${j.back ? j.back() : ''}
     ${j.far ? `<g id="far" class="world">${j.far()}</g>` : ''}
     <g id="world" class="world">${j.world()}</g>
+    ${petalFall(false)}
     <g class="boat-wrap"><g class="boat ${j.walker ? 'walker' : ''}" id="traveler">${j.traveler(p)}</g></g>
     ${j.near ? `<g id="near" class="world">${j.near()}</g>` : ''}
     ${j.front ? j.front() : ''}
-    <g class="arrival">${j.arrival()}</g>
+    ${petalFall(true)}<g class="arrival">${j.arrival()}</g>
     <text id="caption" class="caption" x="500" y="36" text-anchor="middle"></text>
   </svg>`;
 }
@@ -489,7 +493,7 @@ function walkArrive() {
   drawWalk();
   rowStroke();
   const scene = document.getElementById('scene');
-  setTimeout(() => scene?.classList.add('arrived'), 700);
+  setTimeout(() => { scene?.classList.add('arrived'); tidyTags(); }, 700); setTimeout(tidyTags, 2400);
   J().arrive?.();
   if (w.song && !hearing()) setTimeout(() => playLaborSong(w.song), 1500);
   else if (!hearing()) setTimeout(() => playSeq([{ midi: 60, beats: .3 }, { midi: 64, beats: .3 }, { midi: 67, beats: .3 }, { midi: 72, beats: .6 }, { midi: 67, beats: .3 }, { midi: 72, beats: 1.4 }], 116), 1500);
@@ -500,7 +504,7 @@ function walkArrive() {
   state.walks.bestBy = state.walks.bestBy || (state.walks.best != null ? { 50: state.walks.best } : {});
   state.walks.bestBy[WALK_LEN] = Math.max(state.walks.bestBy[WALK_LEN] || 0, w.results.filter(r => r === 'ok').length);
   save();
-  setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight', 'finished'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translate(${-(WORLD_W - VIEW_W)}px, ${worldY(J(), 1)}px)`; placeWorld(); } } }, 6500);
+  setTimeout(() => { if (screen === 'walk' && walk === w) { w.phase = 'done'; render(); document.querySelector('.walk-done .scene-wrap')?.classList.add('arrived', 'in-sight', 'finished'); const g = document.getElementById('world'); if (g) { g.style.transition = 'none'; g.style.transform = `translate(${-(WORLD_W - VIEW_W)}px, ${worldY(J(), 1)}px)`; placeWorld(); } tidyTags(); setTimeout(tidyTags, 700); } }, 6500);
 }
 
 // the sharps-and-flats and crossing settings on the grown-ups page

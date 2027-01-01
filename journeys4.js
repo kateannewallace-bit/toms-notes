@@ -85,7 +85,7 @@ JOURNEYS.delphi = {
       ${treasury(3070, at(3070), .9, '#b8402a', `<g transform="scale(.9)">${'<path d="M-14 0 C-20 -20 -10 -34 -6 -40 V-50 H6 V-40 C10 -34 20 -20 14 0 Z" fill="#d9a43a"/><path d="M-15 -14 H15" stroke="#b8322a" stroke-width="4"/>'}</g>`)}${naxosSphinx(3190, at(3190))}${treasury(3310, at(3310), .9, '#3f6fa8', '<g transform="scale(.62)"><path d="M-14 0 L-10 -30 M14 0 L10 -30" stroke="#e0b34a" stroke-width="6"/><path d="M-22 -30 H22 C18 -14 -18 -14 -22 -30 Z" fill="#e0b34a"/></g>')}${laurelBush(3430, at(3430), 1.3)}
       ${apolloTemple(3800, at(3800, 6))}${tag(3560, at(3560, 30), 'Delphi')}`; },
   arrival: () => `${magicSteam(930, 262, 1)}${pythiaSeated(930, 262, .86)}${tag(908, 288, 'Pythia, the oracle')}<g class="athenian a2">${priest(690, 260, .8, { arms: ['M-18 -126 L-46 -140 L-50 -176', 'M18 -126 L46 -140 L50 -176'] })}</g>${tag(690, 288, 'Priest')}
-    ${petalsSvg(['#4f8a3a', '#f3c94a', '#8fae55'])}${bubbleSvg('You know your notes!', 810, 250)}`,
+    ${bubbleSvg('You know your notes!', 810, 250)}`,
   step: () => footsteps(),
 };
 
@@ -179,7 +179,7 @@ JOURNEYS.poseidon = {
   front: () => `<g class="bubbles">${[0, 1, 2, 3, 4].map(k => `<circle cx="${388 + (k % 2) * 8}" cy="${100 - k * 4}" r="${3 + k % 3}" fill="none" stroke="#e8f6fb" stroke-width="2" style="animation-delay:${k * .5}s"/>`).join('')}</g>`,
   arrival: () => `${hippocamp(170, 250, .6)}${poseidonKing(712, 252, .84)}${amphitrite(856, 254, .82)}${triton(586, 214, .7, true)}
     ${tag(586, 284, 'Triton', true)}${tag(712, 284, 'Poseidon', true)}${tag(856, 284, 'Amphitrite', true)}${fishPic(640, 60, .7, '#f7c93a', '#e0517a')}${fishPic(960, 110, .6, '#f08a3c', '#fff', true)}
-    ${petalsSvg(['#e8f6fb', '#bfe3f3', '#fff'])}${bubbleSvg('Welcome to my palace!', 800, 270)}`,
+    ${bubbleSvg('Welcome to my palace!', 800, 270)}`,
   arrive: () => { if (!hearing()) conch(.2); },
   step: () => travelerX(walkProgress()) >= RIDE ? whoosh(.35) : blub(),
 };

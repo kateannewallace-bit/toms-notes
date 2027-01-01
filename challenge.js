@@ -339,7 +339,6 @@ function beastSays(text) { const el = document.getElementById('beast-says'); if 
 // time to read a line aloud to a six-year-old: a moment to notice it, then about 65 ms a letter
 const readMs = text => text ? 1300 + text.length * 65 : 0;
 const sayLeft = () => readMs(lastSaid.text) - (performance.now() - lastSaid.at);
-// Gold and green laurel leaves (and a few bits of colored confetti) falling across the stage.
 // Party balloons drifting up past the Hydra.
 function balloons() {
   const box = document.getElementById('balloons');
@@ -350,9 +349,8 @@ function balloons() {
 function confetti() {
   const box = document.getElementById('confetti');
   if (!box) return;
-  const colors = ['#f3c94a', '#6b8e3a', '#f3c94a', '#8fae55', '#17519c', '#b3261e'];
-  box.innerHTML = Array.from({ length: 48 }, (_, i) => `<i class="${i % 6 < 4 ? 'leaf' : ''}" style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${(Math.random() * .8).toFixed(2)}s;--spin:${Math.round(Math.random() * 720 - 360)}deg;--drift:${Math.round(Math.random() * 80 - 40)}px"></i>`).join('');
-  box.classList.add('show');
+  petalShower(box);  // flower petals (scenery.js)
+  box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
 }
 function finishChallenge(result) {
   cancelAnimationFrame(game.raf);
@@ -432,7 +430,7 @@ function renderChallenge() {
     : `<div class="game-over lost">${state.loseEnding === 'theseus' ? `<div class="beast hero-pair unarmed">${theseusSvg()}${beastSvg('defeated')}</div>` : `<div class="beast">${beastSvg('sad')}</div>`}<h1>TRY AGAIN</h1><p class="meta">You caught ${game.caught} of ${challengeGoal()}.</p><div class="row-btns"><button class="start" data-act="challenge">Try again</button><button class="ghost" data-act="home">Home</button></div></div>`;
   setTimeout(updateMaze, 0);
   return `<header class="top game-top ${game.finished ? 'over' : ''}">${mazeSvg()}<div class="caught-label"><span>Level ${challengeLevel()} · Notes caught</span><strong id="caught">${tallyHtml()}</strong></div><span id="lives" class="lives ${challengeLives() > 5 ? 'many' : ''}" role="img" aria-label="${game.lives} of ${challengeLives()} lives left">${hornsHtml()}</span></header>
-  <div class="stage" id="stage"><div class="runner" id="runner"></div><div class="caught-name" id="caught-name" aria-live="polite"></div><p class="beast-says game-says" id="beast-says"></p><div class="ruins" id="ruins" aria-hidden="true">${MAZE_RUINS}</div><div class="rain-cloud" id="cloud" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M24 50 Q8 50 10 36 Q12 24 26 26 Q30 10 48 12 Q62 2 76 14 Q94 10 98 28 Q114 30 110 44 Q108 52 96 50 Z" fill="#c9ced4" stroke="#7d8790" stroke-width="3"/></svg><span></span><span></span><span></span><span></span><span></span></div><div class="blood-pool" id="blood" aria-hidden="true"></div><div class="hero" id="hero" aria-hidden="true">${theseusSvg()}</div><div class="bush" id="bush" aria-hidden="true">${bushSvg()}</div><div class="ending" id="ending" aria-hidden="true"></div><div class="party" id="party" aria-hidden="true"><span class="spotted">!</span>${hydraSvg()}</div><div class="balloons" id="balloons" aria-hidden="true"></div><div class="confetti" id="confetti" aria-hidden="true"></div>${panel}</div>
+  <div class="stage" id="stage"><div class="runner" id="runner"></div><div class="caught-name" id="caught-name" aria-live="polite"></div><p class="beast-says game-says" id="beast-says"></p><div class="ruins" id="ruins" aria-hidden="true">${MAZE_RUINS}</div><div class="rain-cloud" id="cloud" aria-hidden="true"><svg viewBox="0 0 120 70"><path d="M24 50 Q8 50 10 36 Q12 24 26 26 Q30 10 48 12 Q62 2 76 14 Q94 10 98 28 Q114 30 110 44 Q108 52 96 50 Z" fill="#c9ced4" stroke="#7d8790" stroke-width="3"/></svg><span></span><span></span><span></span><span></span><span></span></div><div class="blood-pool" id="blood" aria-hidden="true"></div><div class="hero" id="hero" aria-hidden="true">${theseusSvg()}</div><div class="bush" id="bush" aria-hidden="true">${bushSvg()}</div><div class="ending" id="ending" aria-hidden="true"></div><div class="party" id="party" aria-hidden="true"><span class="spotted">!</span>${hydraSvg()}<b class="party-name">The Hydra</b></div><div class="balloons" id="balloons" aria-hidden="true"></div><div class="confetti" id="confetti" aria-hidden="true"></div>${panel}</div>
   <div class="game-keys ${hearing() ? 'listening' : ''}">${gameKeysHtml()}</div>
   <button class="link" data-act="home" style="align-self:flex-start">Stop and go home</button>`;
 }

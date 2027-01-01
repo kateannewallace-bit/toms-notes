@@ -406,6 +406,8 @@ body.game-mode .board > * { flex: none; }
 .player.current { border-color: #111; background: var(--board-2); }
 .game-says { position: absolute; top: 4%; left: calc(50% + clamp(90px, 13vw, 150px)); transform: none; opacity: 0; font-size: clamp(1rem, 2.4vw, 1.4rem); z-index: 2; transition: opacity .2s; }
 .stage:has(.runner.saying) .game-says { opacity: 1; }
+/* the satyrs and centaurs lift Theseus up where the bubble usually goes */
+.stage:has(.ending-satyrs) .game-says, .stage:has(.ending-centaurs) .game-says { left: 20%; }
 .runner.aghast .beast-figure { animation: recoil .5s ease-out 1; }
 @keyframes recoil { 0% { transform: translateY(0); } 30% { transform: translateY(-4%) scale(1.03); } 100% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .runner.aghast .beast-figure { animation: none; } }
@@ -433,11 +435,21 @@ body.game-mode .board > * { flex: none; }
 .rain-cloud span:nth-child(6) { left: 32%; animation-delay: .7s !important; }
 @keyframes rain { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(70px); opacity: 0; } }
 .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-.confetti i { position: absolute; top: -6%; width: 10px; height: 16px; border-radius: 2px; opacity: 0; }
-.confetti i.leaf { width: 14px; height: 9px; border-radius: 0 100% 0 100%; }
-.confetti.show i { animation: confetti-fall 2.8s ease-in forwards; }
-@keyframes confetti-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--drift), 520px) rotate(var(--spin)); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .runner.cheering .beast-figure, .laurel, .rain-cloud.show span, .confetti.show i { animation: none; } }
+.confetti i { position: absolute; top: 0; opacity: 0; translate: 0 -30px; }
+.confetti i svg { display: block; overflow: visible; }
+.confetti.show i { animation: petal-drop var(--t) linear var(--d) 2 both; }
+@keyframes petal-drop { 0% { translate: 0 -30px; opacity: 1; } 92% { opacity: 1; } 100% { translate: 26px var(--fall, 460px); opacity: 0; } }
+.pt-sway { animation: pt-sway calc(var(--t) * .26) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes pt-sway { from { transform: translateX(-13px) rotate(-48deg) scaleX(1); } to { transform: translateX(15px) rotate(56deg) scaleX(.5); } }
+/* petals at the end of a Labor */
+.pt-fall { opacity: 0; translate: var(--x) -20px; }
+.arrived .voyage .pt-fall { animation: pt-fall var(--t) linear var(--d) infinite; }
+.walk-done .voyage .pt-fall { animation-delay: calc(var(--d) - 12s); }
+@keyframes pt-fall { 0% { opacity: 1; translate: var(--x) -18px; } 100% { opacity: 1; translate: calc(var(--x) + 22px) 320px; } }
+@media (prefers-reduced-motion: reduce) { .pt-sway { animation: none; } .arrived .voyage .pt-fall { animation: none; opacity: 1; translate: var(--x) var(--y); } .confetti.show i { animation: none; opacity: 1; translate: 0 var(--y); } }
+.party-name { position: absolute; left: 50%; bottom: -2%; transform: translateX(-50%); font: 800 clamp(13px, 1.6vw, 17px) Georgia, serif; color: #2a1a10; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; }
+.ending .am-shield { opacity: 0; transition: opacity .25s; } .ending-amazons.lift .am-shield { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .runner.cheering .beast-figure, .laurel, .rain-cloud.show span { animation: none; } }
 /* a Greek key border under the winning words */
 .game-over.won h1::after { content: ''; display: block; height: 14px; margin: 8px auto 0; max-width: 320px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 13 H4 V1 H16 V9 H8 V5 H12 M12 5 V5 M16 13 H28' fill='none' stroke='%23b8902a' stroke-width='2'/%3E%3C/svg%3E") repeat-x center / 28px 14px; }
 /* grown-ups: picking the Challenge notes */
@@ -482,7 +494,7 @@ body.game-mode .board > * { flex: none; }
 .blood-pool { position: absolute; bottom: 0; left: 66%; width: clamp(140px, 24vw, 280px); height: 30px; transform: translateX(-50%) scale(0); transform-origin: 30% 50%; border-radius: 50%; background: #c4161c; border: 3px solid #2a1a10; z-index: 0; transition: transform 1.6s ease-out; }
 .blood-pool.show { transform: translateX(-50%) scale(1); }
 /* Tom's win: Theseus hides in a bush, and the party Hydra gobbles him up */
-.bush { position: absolute; bottom: 0; left: 50%; height: 42%; transform: translateX(-50%); opacity: 0; transition: opacity .5s; z-index: 1; pointer-events: none; }
+.bush { position: absolute; bottom: 0; left: 50%; height: 42%; transform: translateX(-50%); opacity: 0; transition: opacity .5s; z-index: 2; pointer-events: none; }
 .bush.show { opacity: 1; }
 .bush svg { display: block; height: 100%; width: auto; }
 .bush .peeker { transition: transform .25s; }
@@ -549,6 +561,7 @@ body.game-mode .board > * { flex: none; }
 @keyframes waves { from { transform: translateX(0); } to { transform: translateX(-40px); } }
 .voyage .dolphin { animation: leap 3.2s ease-in-out infinite; transform-box: fill-box; }
 @keyframes leap { 0%, 100% { translate: 0 18px; } 50% { translate: 0 -12px; } }
+.voyage text { transition: opacity .4s; } .voyage text.tidied { opacity: 0 !important; }
 .voyage .arrival { opacity: 0; transition: opacity .6s; }
 .arrived .voyage .arrival { opacity: 1; }
 .arrived .voyage .boat-wrap { transform: translateX(120px); }
@@ -561,9 +574,6 @@ body.game-mode .board > * { flex: none; }
 @keyframes hop { from { translate: 0 0; } to { translate: 0 -6px; } }
 .voyage .kylix { animation: offer 1.4s ease-in-out infinite alternate; transform-box: fill-box; }
 @keyframes offer { from { translate: 0 0; } to { translate: -10px -4px; } }
-.voyage .petals circle { opacity: 0; }
-.arrived .voyage .petals circle { animation: petal 2.4s ease-in infinite; }
-@keyframes petal { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: -30px 120px; } }
 .voyage .bubble-text { font: 700 20px Georgia, serif; fill: #2a1a10; }
 .walk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 8px 2px 0; }
 .walk-count { font-weight: 700; }
@@ -573,7 +583,7 @@ body.game-mode .board > * { flex: none; }
 .w-letter { font-family: var(--font); font-weight: 900; }
 .w-letter.w-ok { fill: var(--green); } .w-letter.w-late { fill: #b07a00; } .w-letter.w-shown { fill: #b3261e; }
 .walk-done { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .voyage .boat, .voyage .waves, .voyage .dolphin, .voyage .cheer-arm, .voyage .athenian, .voyage .kylix, .arrived .voyage .petals circle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .voyage .boat, .voyage .waves, .voyage .dolphin, .voyage .cheer-arm, .voyage .athenian, .voyage .kylix { animation: none; } }
 #walk-keys.walk-piano { display: block; }
 #walk-keys.walk-piano .key-wrap { max-width: none; width: 100%; }
 #walk-keys.walk-piano svg { width: 100%; height: auto; display: block; }
@@ -697,12 +707,12 @@ body.flash-mode .board { padding-inline: clamp(10px, 2vw, 22px); }
 #fly-daedalus { transform: translate(760px, 140px) scale(.4); transition: transform 2.4s cubic-bezier(.3, .6, .4, 1) .3s, opacity .3s .3s; }
 #fly-icarus { transform: translate(760px, 140px) scale(.4); transition: transform 2.2s cubic-bezier(.3, .6, .4, 1) .6s, opacity .3s .6s; }
 .ending-icarus.in .flier { opacity: 1; }
-.ending-icarus.in #fly-beast { transform: translate(260px, 170px) scale(1); }
-.ending-icarus.in #fly-daedalus { transform: translate(430px, 120px) scale(.9); }
-.ending-icarus.in #fly-icarus { transform: translate(560px, 150px) scale(.9); }
-.ending-icarus.high #fly-icarus { transform: translate(650px, 70px) scale(.8); transition: transform 1.6s ease-in-out; }
+.ending-icarus.in #fly-beast { transform: translate(90px, 180px) scale(1.3); }
+.ending-icarus.in #fly-daedalus { transform: translate(430px, 90px) scale(1.15); }
+.ending-icarus.in #fly-icarus { transform: translate(680px, 210px) scale(1.1); }
+.ending-icarus.high #fly-icarus { transform: translate(690px, 130px) scale(1.1); transition: transform 1.6s ease-in-out; }
 .ending-icarus.melt #fly-icarus .wl, .ending-icarus.melt #fly-icarus .wr { opacity: .35; transition: opacity .6s; }
-.ending-icarus.fall #fly-icarus { transform: translate(690px, 380px) rotate(200deg) scale(.7); transition: transform 1.8s cubic-bezier(.5, 0, 1, .6); }
+.ending-icarus.fall #fly-icarus { transform: translate(680px, 440px) rotate(200deg) scale(1.1); transition: transform 1.8s cubic-bezier(.5, 0, 1, .6); }
 .ending-icarus.splash #fly-icarus { opacity: 0; }
 .ending-icarus .feather { opacity: 0; }
 .ending-icarus.melt .feather { animation: feather-fall 2.2s ease-in forwards; }
@@ -919,7 +929,7 @@ details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6p
 @keyframes own-hop { from { translate: 0 0; } to { translate: 0 -14px; } }
 .ending .party-oak { transform-box: fill-box; opacity: 0; transition: opacity .8s; } .ending-dryads.in .party-oak { opacity: 1; }
 .ending .dryad { transition: opacity .9s; opacity: 0; } .ending-dryads.out .dryad { opacity: 1; } .ending-dryads.out .d2 { transition-delay: .5s; } .ending-dryads.out .d3 { transition-delay: 1s; }
-.ending-dryads.out .party-oak { opacity: .55; }
+.ending-dryads.out .party-oak { opacity: 1; }
 .ending-dryads.dance .dryad { animation: dryad-dance .55s ease-in-out infinite alternate; } .ending-dryads.dance .d2 { animation-delay: .2s; } .ending-dryads.dance .d3 { animation-delay: .4s; }
 @keyframes dryad-dance { from { translate: -12px 0; } to { translate: 12px -16px; } }
 .ending .leaf-rain > g { opacity: 0; } .ending-dryads.out .leaf-rain > g { animation: leaf-rain 4s linear infinite; }
@@ -931,8 +941,8 @@ details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6p
 .ending-griffin.away .gr-fly { transform: translate(900px, -460px) rotate(-14deg); transition: transform 3.4s ease-in; }
 .ending .gr-ridden, .ending .ch-ridden { opacity: 0; } .ending.mount .gr-ridden, .ending.mount .ch-ridden { opacity: 1; transition: opacity .15s .5s; } .ending.mount .gr-alone, .ending.mount .ch-alone { opacity: 0; transition: opacity .15s .6s; }
 .ending-griffin.mount .own-beast { animation: hop-on .7s ease-in 1 forwards; } .ending-hector.mount .own-beast { animation: hop-on-2 .7s ease-in 1 forwards; }
-@keyframes hop-on { 0% { translate: 0 0; opacity: 1; } 50% { translate: 230px -170px; opacity: 1; } 90% { translate: 390px -90px; opacity: 1; } 100% { translate: 400px -80px; opacity: 0; } }
-@keyframes hop-on-2 { 0% { translate: 0 0; opacity: 1; } 50% { translate: 110px -120px; opacity: 1; } 90% { translate: 190px -50px; opacity: 1; } 100% { translate: 190px -50px; opacity: 0; } }
+@keyframes hop-on { 0% { translate: 0 0; opacity: 1; } 50% { translate: 230px -170px; opacity: 1; } 90% { translate: 425px -210px; opacity: 1; } 100% { translate: 434px -200px; opacity: 0; } }
+@keyframes hop-on-2 { 0% { translate: 0 0; opacity: 1; } 50% { translate: 170px -150px; opacity: 1; } 90% { translate: 318px -60px; opacity: 1; } 100% { translate: 322px -56px; opacity: 0; } }
 .ending .ch-ride { transform: translateX(-1300px); transition: transform 2s cubic-bezier(.2, .6, .4, 1); } .ending-hector.in .ch-ride { transform: none; }
 .ending-hector.away .ch-ride { transform: translateX(1200px); transition: transform 3s ease-in; }
 .ending .gallop { transform-box: fill-box; transform-origin: 50% 0%; } .ending-hector.in:not(.away) .gallop { animation: gallop .3s ease-in-out 7 alternate; } .ending-hector.away .gallop { animation: gallop .26s ease-in-out infinite alternate; }
@@ -953,7 +963,7 @@ details.group[open] > summary { border-bottom: 1px solid #ddd; margin-bottom: 6p
 @keyframes slap { 50% { translate: 0 -18px; } }
 .ending .am-side, .ending .am-mid { transition: transform 1.7s cubic-bezier(.25, .6, .4, 1); } .ending .am-side.left, .ending .am-mid.left { transform: translateX(-760px); } .ending .am-side.right, .ending .am-mid.right { transform: translateX(760px); }
 .ending-amazons.in .am-side, .ending-amazons.in .am-mid { transform: none; }
-.ending .am-lift { transition: transform 1s cubic-bezier(.3, 1.4, .5, 1); } .ending .am-lift { transform-box: view-box; transform-origin: 500px 392px; } .ending-amazons.lift .am-lift { transform: translate(0, -146px) scale(.7); }
+.ending .am-lift { transition: transform 1s cubic-bezier(.3, 1.4, .5, 1); } .ending .am-lift { transform-box: view-box; transform-origin: 500px 392px; } .ending-amazons.lift .am-lift { transform: translate(0, -168px); }
 .ending-amazons.lift .own-beast { animation-duration: .35s; } .ending-amazons.cheer .amazon { animation: amazon-cheer .4s ease-in-out infinite alternate; } .ending-amazons.cheer .am-lift { animation: own-hop .4s ease-in-out infinite alternate; }
 @keyframes amazon-cheer { from { translate: 0 0; } to { translate: 0 -12px; } }
 .ending .hurrah text { font: 900 46px Georgia, serif; fill: #b3261e; stroke: #fff; stroke-width: 7px; paint-order: stroke; opacity: 0; } .ending-amazons.cheer .hurrah text { animation: five 1.5s ease-out infinite both; transform-box: fill-box; transform-origin: 50% 50%; }
@@ -1386,6 +1396,7 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .voyage .wj-light { transition: opacity 1.2s ease, transform 1.2s ease; }
 .voyage.journey-wine .arrival { filter: brightness(.9) sepia(.1); }
 .walk-done .voyage.journey-wine { --wjd: 1; }
+.voyage .wj-tint { transition: opacity 1s; } .arrived .voyage .wj-tint { opacity: 0; }
 .voyage .wj-mtn { opacity: 0; transition: opacity .6s; } .voyage.wj7 .wj-mtn, .walk-done .voyage .wj-mtn { opacity: 1; }
 /* the colony Labors (journeys9.js) */
 .voyage .moored-start { transition: opacity .3s; } .voyage.go-sail .moored-start { opacity: 0; }
@@ -1420,7 +1431,7 @@ g.hs-dusk { animation-name: hs-dusk-g; } @keyframes hs-dusk-g { 0% { opacity: 0;
 .voyage .cb-hera { opacity: 0; transition: opacity .6s; } .voyage.cb11 .cb-hera { opacity: 1; }
 .voyage .cb-fierce, .voyage .cb-kind { opacity: 0; transition: opacity .3s; } .voyage.hit1:not(.hit2) .cb-fierce { opacity: 1; } .voyage.hit2 .cb-kind { opacity: 1; }
 .arrived .voyage .cb-hera, .arrived .voyage .cb-kind, .arrived .voyage .cb-bulltag { opacity: 0; }
-.voyage .arrival .cb-carry { opacity: 0; }
+.voyage .arrival .cb-carry { opacity: 0; } .voyage .cb-sea { opacity: 0; } .arrived .voyage .cb-sea { opacity: 1; transition: opacity .8s 3.2s; } .walk-done .voyage .cb-sea { transition: none; }
 .arrived .voyage .arrival .cb-wrestle { animation: cb-wrestle 3.4s .6s ease-in-out forwards; } @keyframes cb-wrestle { 0%, 80% { opacity: 1; translate: 0 0; } 20%, 60% { translate: 8px 0; } 40% { translate: -8px 0; } 100% { opacity: 0; } }
 .arrived .voyage .arrival .cb-carry { animation: cb-carry 5s 3.8s ease-in-out forwards; } @keyframes cb-carry { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 1; translate: 150px 0; } }
 .walk-done .voyage .arrival .cb-wrestle { animation: none; opacity: 0; } .walk-done .voyage .arrival .cb-carry { animation: none; opacity: 1; translate: 150px 0; }

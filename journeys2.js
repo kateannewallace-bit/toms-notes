@@ -149,8 +149,8 @@ JOURNEYS.egypt = {
     ${pylonTemple(3840, 214, 1.15)}${obelisk(3660, 216, 120)}${obelisk(4010, 216, 120)}${palm(3580, 218, 96)}
     <g stroke="${BEAST_INK}" stroke-width="2.5"><path d="M3470 252 H4300 V330 H3470 Z" fill="#dcb878"/><path d="M3470 252 H4300 V262 H3470 Z" fill="#efd6a0"/>${Array.from({ length: 12 }, (_, k) => `<path d="M${3520 + k * 60} 262 V282 M${3490 + k * 60} 282 V310" stroke-opacity=".4"/>`).join('')}<path d="M3470 282 H4300" stroke-opacity=".4"/></g>`,
   near: () => `${wavesRun(-300, 3460, 266, '#cdeaf0')}${hippo(1040, 292, .9)}${crocodile(1560, 296, .95)}${papyrus(1200, 310, 62)}${papyrus(1990, 312, 58)}${crocodile(2420, 298, .85)}${papyrus(2640, 312, 60)}${hippo(2960, 294, .8)}${papyrus(3260, 312, 56)}`,
-  arrival: () => `${apisBull(704, 252, .9)}${tag(720, 276, 'The Apis Bull')}${egyptian(888, 252, { arms: 'up', bald: true, hat: '' })}${egyptian(944, 252, { arms: 'up', cls: 'athenian a3', robe: '#cfe6f5', longHair: true })}${catPic(852, 252, .62, '#d9a15a')}${catPic(980, 252, .6, '#3a3230', 'sit', true)}
-    ${petalsSvg(['#f3c94a', '#3f8fa8', '#e0517a', '#fff'])}${bubbleSvg('Welcome to Egypt!', 800, 230)}`,
+  arrival: () => `${apisBull(704, 252, .9)}${tag(720, 276, 'The Apis Bull')}${egyptian(860, 252, { arms: 'up', bald: true, hat: '' })}${egyptian(955, 252, { arms: 'up', cls: 'athenian a3', robe: '#cfe6f5', longHair: true })}${catPic(806, 252, .62, '#d9a15a')}${catPic(980, 252, .6, '#3a3230', 'sit', true)}
+    ${bubbleSvg('Welcome to Egypt!', 800, 230)}`,
   step: () => splash(.35),
 };
 
@@ -290,7 +290,7 @@ JOURNEYS.fleece = {
     ${oak(3360, 252, 1.1, '#375f35')}${oak(3450, 252, .8, '#375f35')}${colchisDragon(3690, 252)}${tag(3660, 276, 'The dragon who never sleeps')}${oak(3900, 252, 1, '#375f35')}${oak(4010, 252, 1.2, '#375f35')}`,
   near: () => `${wavesRun(-300, 2060, 268)}<g class="sym-low">${[[1360, 1.5], [1640, 1.6]].map(([a, q]) => `${rock(a, 312, q, '#6a7184')}<path d="M${a - 60} 296 q10 -10 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#fff" stroke-width="5"/>`).join('')}</g>`,
   front: () => `<g class="song-notes">${['♪', '♫', '♩', '♬', '♪'].map((n, k) => `<text x="${420 + k * 46}" y="${120 - (k % 2) * 26}" style="animation-delay:${k * .4}s">${n}</text>`).join('')}</g>`,
-  arrival: () => `${argonautStanding(880, 'M')}${argonautStanding(950, 'B')}${petalsSvg(['#f3c94a', '#f7e7a8', '#e0a82a', '#fff'])}${bubbleSvg('The Golden Fleece!', 250, 250)}`,
+  arrival: () => `${argonautStanding(880, 'M')}${argonautStanding(950, 'B')}${bubbleSvg('The Golden Fleece!', 250, 250)}`,
   step: () => { const x = travelerX(walkProgress()); if (x < COLCHIS) splash(.35); else if (x < 3065) footsteps(); },
 };
 function argonautStanding(x, k) {
@@ -355,9 +355,9 @@ JOURNEYS.road = {
       <g transform="translate(0 ${JOG(3800)})"><path d="M3500 0 C3560 -50 3600 -78 3680 -82 H3900 C3980 -78 4020 -44 4080 0 Z" fill="#d9c79a" stroke="${BEAST_INK}" stroke-width="2.5"/><path d="M3640 -80 L3650 -44 M3760 -82 L3750 -48 M3860 -82 L3870 -42" stroke="#b8a67a" stroke-width="3"/>${templePic(3810, -80, 1.15)}${jg(3690, -80, .86, `<path d="M-14 0 L-12 -52 H12 L14 0 Z" fill="#e0b34a"/><circle cx="0" cy="-62" r="10" fill="#e8c88a"/><path d="M-11 -60 C-12 -82 14 -82 12 -60 Z M-4 -78 C0 -94 18 -90 18 -80 C10 -84 4 -82 -4 -78 Z" fill="#c9a14a"/><path d="M12 -44 L28 -50 M28 10 V-92" stroke-width="4"/><circle cx="-18" cy="-24" r="14" fill="#c9a14a"/>`)}</g>${tag(3800, JOG(3800, -190), 'Athens')}
       <g transform="translate(3520 ${JOG(3520)})" stroke="${BEAST_INK}" stroke-width="2.5" stroke-linejoin="round">${[0, 118].map(k => `<path d="M${k} 0 V-128 H${k + 44} V0 Z" fill="#e3d5b4"/><path d="M${k - 5} -128 v-14 h12 v8 h10 v-8 h12 v8 h10 v-8 h12 v14 Z" fill="#efe2c4"/><path d="M${k} -30 H${k + 44} M${k} -62 H${k + 44} M${k} -94 H${k + 44} M${k + 16} -30 V0 M${k + 28} -62 V-30 M${k + 14} -94 V-62" stroke-opacity=".35"/>`).join('')}<path d="M44 -84 H118 V-108 H44 Z" fill="#e3d5b4"/><path d="M44 -84 C52 -70 110 -70 118 -84" fill="none" stroke="#4f8a3a" stroke-width="8"/>${[52, 66, 81, 96, 110].map((k, i) => `<circle cx="${k}" cy="${-76 + Math.abs(i - 2) * -2}" r="5" fill="${['#e0517a', '#f3c94a', '#fff', '#f3c94a', '#e0517a'][i]}"/>`).join('')}</g>`;
   },
-  arrival: () => { const g = GROUND; return `${kingElder(716, g, .52, { cloak: '#8a4a9a', trim: '#f3c94a', hair: '#8a8a8a', beard: '#8a8a8a', arms: GF_ARMS.offer, hold: [null, '<g transform="translate(10 -6) scale(2.2)"><path d="M-12 0 C-12 -16 12 -16 12 0" fill="none" stroke="#4f8a3a" stroke-width="5"/></g>'] })}
-    ${[[772, '#cfe6f5', 1], [822, '#f3ecd9', 0], [872, '#e7c3c3', 1], [922, '#d6e5c4', 0], [970, '#efe0b8', 1]].map(([x, c, l], k) => greekFolk(x, g, { k: [0, 1, 3, 2, 4][k] + 5, arms: 'up', cls: `athenian a${k + 1 > 1 ? k + 1 : 2}`, hold: [null, '<g transform="scale(2.4)"><path d="M0 0 L8 -24" stroke="#4f8a3a" stroke-width="3"/><path d="M4 -10 l8 -2 M2 -14 l-6 -4 M6 -18 l7 -3" stroke="#4f8a3a" stroke-width="3"/></g>'] })).join('')}
-    ${tag(716, g + 26, 'King Aegeus')}${petalsSvg()}${bubbleSvg('Hail, hero of the road!', 800, 280)}`; },
+  arrival: () => { const g = GROUND; return `${kingElder(690, g, .84, { cloak: '#8a4a9a', trim: '#f3c94a', hair: '#8a8a8a', beard: '#8a8a8a', arms: GF_ARMS.offer, hold: [null, '<g transform="translate(10 -6) scale(2.2)"><path d="M-12 0 C-12 -16 12 -16 12 0" fill="none" stroke="#4f8a3a" stroke-width="5"/></g>'] })}
+    ${[[790, 1], [880, 3], [965, 2]].map(([x, k], i) => greekFolk(x, g, { s: 1.6, k: k + 5, arms: 'up', cls: `athenian a${i + 2}` })).join('')}
+    ${tag(690, g + 26, 'King Aegeus')}${bubbleSvg('Hail, hero of the road!', 800, 280)}`; },
   step: () => footsteps(),
 };
 
@@ -429,7 +429,7 @@ JOURNEYS.geryon = {
   near: () => wavesRun(-300, 1310, 270, '#f0b8b0'),
   front: () => `<path class="arrow1" d="M0 0 H88 M88 0 l-12 -7 M88 0 l-12 7 M0 0 l-10 -6 M0 0 l-10 6" stroke="${BEAST_INK}" stroke-width="4"/><path class="arrow2" d="M0 0 H88 M88 0 l-12 -7 M88 0 l-12 7 M0 0 l-10 -6 M0 0 l-10 6" stroke="${BEAST_INK}" stroke-width="5"/>`,
   arrival: () => `${cowPic(640, 252, 1.08, { coat: '#b8402a', dark: '#8a2c1c', patch: '#fff', plain: true, flower: true, cls: 'herd' })}${cowPic(800, 254, .98, { coat: '#c8502f', dark: '#8a2c1c', patch: '#fff', plain: true, flower: true, bell: true, cls: 'herd h2' })}${heartPic(560, 80, 1.6)}${heartPic(610, 56, 1.1)}${heartPic(700, 78, 1.3)}${heartPic(860, 96, 1.2)}
-    ${petalsSvg(['#f3c94a', '#e0517a', '#fff', '#f7a08a'])}${bubbleSvg('Moo-ray for Note Beast!', 830, 290)}`,
+    ${bubbleSvg('Moo-ray for Note Beast!', 830, 290)}`,
   arrive: () => grunt('happy', 1),
   step: () => travelerX(walkProgress()) < ERY ? splash(.35) : footsteps(),
 };

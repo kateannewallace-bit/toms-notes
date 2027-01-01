@@ -80,7 +80,7 @@ lnbLabor('goblins', {
     <g class="kg-creep">${foe(2, goblinGang(2860, { arms: 'grab' }), `<g class="run-off">${goblinGang(2900, { mood: 'scared' })}</g>`)}</g><g class="kg-bell">${jg(3130, GROUND - 8, 1.2, calfBell)}</g>${foe(2, '', '', POW(2790, 70, 'EEEEK!', '#f3e08a'))}
     ${cypress(3240, GROUND, 120)}${cypress(3310, GROUND, 96)}`,
   front: () => fxFront(),
-  arrival: () => `${kilnPic(580, GROUND, 1, { cold: true, open: true, on: jg(2, -88, .46, uglyMask) })}${potterMan(720)}${potShelf(840, false)}${petalsSvg()}${bubbleSvg('Not one crack! But who made THIS lovely one?', 740, 400)}`,
+  arrival: () => `${kilnPic(580, GROUND, 1, { cold: true, open: true, on: jg(2, -88, .46, uglyMask) })}${potterMan(720)}${potShelf(840, false)}${bubbleSvg('Not one crack! But who made THIS lovely one?', 740, 400)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); tingSound(.8, 6); } },
 });
 
@@ -141,7 +141,7 @@ lnbLabor('pancave', {
     ${stalagmite(2560, GROUND, 40)}${foe(2, '', '')}<g class="pc-bed">${panBed(2860, true)}${panAt(3080, .84)}${lnbTag(3080, GROUND, 'Pan', true)}</g><g class="pc-asleep">${panBed(3110, false)}<g transform="translate(3010 ${GROUND - 44}) rotate(90) translate(0 ${-GROUND})">${panAt(0, .8)}</g>${zzz(3200, 130)}</g>
     <path d="M3300 -60 C3240 20 3290 60 3250 120 C3270 170 3230 210 3240 ${GROUND} H3360 C3380 160 3450 60 3540 -60 Z" fill="#8a7a6a" stroke="${BEAST_INK}" stroke-width="3"/>${olive(3560, GROUND, 1.1)}${farmhouse(3900, GROUND + 2, 1)}`; },
   front: () => '<rect class="pc-dim" x="-20" y="-20" width="1040" height="340" fill="#0a0818"/>',
-  arrival: () => `${stoneWall(520, 700)}${goatPic(600, GROUND, .9, true)}${goatPic(690, GROUND, .8)}${goatPic(770, GROUND, .7, true)}${greekFolk(880, GROUND, { s: 1.6, k: 4, arms: 'up', cls: 'athenian a2' })}${petalsSvg()}${bubbleSvg('You went in THERE? And came OUT?', 730, 340)}`,
+  arrival: () => `${stoneWall(520, 700)}${goatPic(600, GROUND, .9, true)}${goatPic(690, GROUND, .8)}${goatPic(770, GROUND, .7, true)}${greekFolk(880, GROUND, { s: 1.6, k: 4, arms: 'up', cls: 'athenian a2' })}${bubbleSvg('You went in THERE? And came OUT?', 730, 340)}`,
   arrive: () => { if (!hearing()) { bleat(.1); bleat(.6, 520); panTune(1.1); } },
 });
 
@@ -205,7 +205,7 @@ lnbLabor('nightfish', {
     ${wavesRun(200, 3500, 220)}<g class="tw-monster"><g transform="translate(2960 246)">${foe(1, '', `<g class="tw-ketos">${ketos(0, 0, .95)}</g>`)}</g></g><g class="tw-bye"><g transform="translate(3560 246)"><g class="tw-ketos">${ketos(0, 0, .95)}</g></g></g>
     <path d="M3560 ${GROUND + 60} L3600 ${GROUND} H4400 V${GROUND + 60} Z" fill="#d8c48a" stroke="${BEAST_INK}" stroke-width="3"/>`,
   front: () => `<g class="tw-fog"><rect x="-20" y="-20" width="1040" height="340" fill="#c9d6e4" opacity=".34"/>${[[200, 96, 300], [720, 130, 340], [420, 176, 420], [900, 210, 260]].map(([x, y, r]) => `<ellipse class="tw-wisp" cx="${x}" cy="${y}" rx="${r}" ry="14" fill="#eef3f8" opacity=".38"/>`).join('')}</g>${fxFront()}`,
-  arrival: () => `<path d="M-20 ${GROUND} H1020 V320 H-20 Z" fill="#d8c48a" stroke="${BEAST_INK}" stroke-width="3"/>${fishHeap(560, GROUND - 6)}${feastTable(740, GROUND, 170)}${fishPic(720, GROUND - 74, .8, '#6fb0d8', '#3f7aa8')}${greekFolk(870, GROUND, { s: 1.6, k: 3, arms: 'up', cls: 'athenian a2' })}${greekFolk(960, GROUND, { s: 1.6, k: 2, arms: 'up', cls: 'athenian a3' })}${petalsSvg()}${bubbleSvg('Fish for the whole village! What bait did you use?', 700, 420)}`,
+  arrival: () => `<path d="M-20 ${GROUND} H1020 V320 H-20 Z" fill="#d8c48a" stroke="${BEAST_INK}" stroke-width="3"/>${fishHeap(560, GROUND - 6)}${feastTable(740, GROUND, 170)}${fishPic(720, GROUND - 74, .8, '#6fb0d8', '#3f7aa8')}${greekFolk(870, GROUND, { s: 1.6, k: 3, arms: 'up', cls: 'athenian a2' })}${greekFolk(960, GROUND, { s: 1.6, k: 2, arms: 'up', cls: 'athenian a3' })}${bubbleSvg('Fish for the whole village! What bait did you use?', 700, 420)}`,
   arrive: () => { if (!hearing()) { cheerSnd(.1); splash(.6); } },
 });
 
@@ -272,7 +272,7 @@ lnbLabor('cranes', {
     <g class="cn-sky">${craneV(1120, 90, .5)}</g><g class="cn-flock">${[[1370, 1, 'down'], [1480, .95, ''], [1590, 1.05, 'down'], [1700, .9, 'down'], [1790, 1.05, '']].map(([x, s, h], k) => crane(x, GROUND + 4, k % 2 ? [-s, s] : s, { head: h, mean: true })).join('')}${lnbTag(1590, GROUND + 6, 'The cranes')}</g>
     <path d="M2200 ${GROUND + 2} H2960 V330 H2200 Z" fill="#d8c48a" stroke="none"/><g class="cn-army">${[2380, 2490, 2600, 2710].map((x, k) => goatRider(x, GROUND + (k % 2) * 6, 1.05, k)).join('')}${lnbTag(2540, GROUND + 6, 'The Little People')}</g><g class="cn-king">${crane(2850, GROUND, [-1.08, 1.08], { mean: true, open: true, crown: kingCrown, dance: true })}${lnbTag(2830, GROUND, 'The crane king')}<g class="cn-egg">${POW(2800, 60, 'SPLAT!', '#fff3a0')}</g></g>
     ${oak(3120, GROUND, 1.2)}<g class="cn-deal">${crane(3390, GROUND, [-1.08, 1.08], { crown: kingCrown })}</g>`,
-  arrival: () => `${furrows(-20, 1020)}<g class="lnb-stomp">${crane(545, GROUND, .95, { dance: true, open: true })}</g><g class="lnb-stomp late">${crane(700, GROUND, [-.92, .92], { dance: true, crown: kingCrown })}</g>${greekFolk(800, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}<g class="lnb-stomp">${crane(955, GROUND, [-.92, .92], { dance: true, open: true })}</g>${petalsSvg()}${bubbleSvg('Everybody do the crane dance!', 830, 320)}`,
+  arrival: () => `${furrows(-20, 1020)}<g class="lnb-stomp">${crane(580, GROUND, .95, { dance: true, open: true })}</g><g class="lnb-stomp late">${crane(715, GROUND, [-.92, .92], { dance: true, crown: kingCrown })}</g>${greekFolk(842, GROUND, { s: 1.6, k: 1, arms: 'up', cls: 'athenian a2' })}<g class="lnb-stomp">${crane(962, GROUND, [-.92, .92], { dance: true, open: true })}</g>${bubbleSvg('Everybody do the crane dance!', 830, 320)}`,
   arrive: () => { if (!hearing()) { panTune(.1); [1.2, 1.6, 2].forEach(t => eTone(700, t, .2, .13, 'sawtooth')); } },
 });
 

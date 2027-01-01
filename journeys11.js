@@ -109,6 +109,6 @@ JOURNEYS.sea = {
       ${foe(3, '', `<g class="ss-foam">${tyFoam(3080, 222)}</g>`, POW(2840, 90, 'MOOOO!', '#f7d14a'))}
       <g class="hs-dolphins">${[[3130, 214, .5, 0], [3260, 224, .58, .5], [3400, 214, .46, 1]].map(([a, b, s, d]) => `<g class="pg-leap" style="animation-delay:-${d}s">${SEA_DOLPHIN(a, b, s)}</g>`).join('')}</g>`; },
   front: () => `<path class="waves" d="${Array.from({ length: 30 }, (_, k) => `M${k * 40 - 40} 214 q10 -8 20 0 t20 0`).join(' ')}" fill="none" stroke="#cfe6f5" stroke-width="3"/>${fxFront()}`,
-  arrival: () => `${athensCrowdSvg()}${petalsSvg()}${bubbleSvg('Welcome to Athens!')}`,
+  arrival: () => `${athensCrowdSvg()}${bubbleSvg('Welcome to Athens!')}`,
   step: () => splash(.35),
 };

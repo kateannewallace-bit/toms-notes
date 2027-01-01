@@ -16,24 +16,24 @@ const olive = (x, y, s = 1) => jg(x, y, s, `<path d="M0 0 C2 -14 -4 -22 2 -34" f
 const laurelBush = (x, y, s = 1) => jg(x, y, s, `<path d="M-26 0 C-34 -20 -16 -40 0 -34 C14 -44 34 -26 26 0 Z" fill="#4f8a3a"/><path d="M-12 -14 l6 -6 M6 -22 l6 -6 M14 -8 l6 -6 M-18 -26 l6 -6" stroke="#2f5d34" stroke-width="3"/>`);
 const rock = (x, y, s = 1, fill = '#a99f8f') => jg(x, y, s, `<path d="M-30 0 L-24 -20 L-6 -30 L14 -24 L28 -8 L30 0 Z" fill="${fill}"/><path d="M-6 -30 L0 -12 L14 -24" fill="none" stroke-width="1.5"/>`);
 const columnPic = (x, y, h = 70, broken = false) => jg(x, y, 1, `<rect x="-12" y="-6" width="24" height="6" fill="#efe6d2"/><path d="M-8 -6 L-8 -${h} ${broken ? `L-2 -${h + 8} L4 -${h - 2} L8 -${h + 4}` : 'L8 -' + h} L8 -6 Z" fill="#f3ecd9"/>${broken ? '' : `<rect x="-12" y="-${h + 6}" width="24" height="6" fill="#efe6d2"/>`}<path d="M-3 -10 V-${h - 6} M3 -10 V-${h - 6}" stroke="#c9bda4" stroke-width="1.5"/>`);
-const templePic = (x, y, s = 1, roof = '#f3ecd9') => jg(x, y, s, `<rect x="-60" y="-8" width="120" height="8" fill="#efe6d2"/>${Array.from({ length: 6 }, (_, k) => `<path d="M${-48 + k * 19} -8 V-52" stroke-width="5"/>`).join('')}<rect x="-60" y="-60" width="120" height="8" fill="#efe6d2"/><path d="M-64 -60 L0 -86 L64 -60 Z" fill="${roof}"/>`);
+const templePic = (x, y, s = 1, roof = '#f3ecd9') => jg(x, y, s, `<path d="M-66 0 V-4 H-62 V-8 H-58 V-12 H58 V-8 H62 V-4 H66 V0 Z" fill="#efe6d2"/><path d="M-62 -4 H62 M-58 -8 H58" stroke-width="1.2" stroke-opacity=".5"/><path d="M-50 -12 V-51 H50 V-12 Z" fill="#8a7a66"/><path d="M-9 -12 V-40 H9 V-12 Z" fill="#5b3922"/>${Array.from({ length: 6 }, (_, k) => `<path d="M${-55 + k * 20} -12 L${-54 + k * 20} -47 H${-46 + k * 20} L${-45 + k * 20} -12 Z" fill="#f6efe0" stroke-width="1.8"/><path d="M${-51.5 + k * 20} -14 V-45 M${-48.5 + k * 20} -14 V-45" stroke="#b8a888" stroke-width="1.2"/><path d="M${-56 + k * 20} -51 H${-44 + k * 20} L${-46 + k * 20} -47 H${-54 + k * 20} Z" fill="#f6efe0" stroke-width="1.6"/>`).join('')}<path d="M-60 -62 H60 V-51 H-60 Z" fill="#f6efe0"/><path d="M${[-57, -37, -17, 3, 23, 43].map(a => `${a} -60 h5 v7 h-5 Z`).join(' M')}" fill="#3f6fa8" stroke="none"/><path d="M-66 -62 L0 -88 L66 -62 Z" fill="${roof}"/><path d="M-44 -65 L0 -82 L44 -65 Z" fill="#b8453a" stroke-width="1.5"/><path d="M-4 -88 C-5 -95 5 -95 4 -88 Z M-68 -62 C-70 -69 -61 -69 -62 -62 Z M62 -62 C61 -69 70 -69 68 -62 Z" fill="#d9a43a" stroke-width="1.5"/>`);
 const sheep = (x, y, s = 1, flip = false) => jg(x, y, flip ? [-s, s] : s, `<path d="M-14 0 V-8 M10 0 V-8" stroke-width="3"/><path d="M-20 -10 C-24 -22 -10 -30 0 -26 C10 -32 24 -22 20 -10 C22 -2 -18 -2 -20 -10 Z" fill="#fbf8f0"/><ellipse cx="22" cy="-20" rx="7" ry="6" fill="#3b2a1d"/>`);
 const goat = (x, y, s = 1) => jg(x, y, s, `<path d="M-14 0 V-12 M12 0 V-12" stroke-width="3"/><path d="M-20 -12 C-20 -24 14 -26 18 -14 C18 -8 -18 -6 -20 -12 Z" fill="#d8cbb4"/><path d="M16 -18 L26 -30 L32 -22 L24 -14 Z" fill="#d8cbb4"/><path d="M26 -30 C22 -40 30 -44 34 -36" fill="none" stroke-width="2.5"/>`);
 const tripod = (x, y, s = 1) => jg(x, y, s, `<path d="M-14 0 L-4 -40 M14 0 L4 -40 M0 0 L0 -40" stroke="#b8902a" stroke-width="4"/><path d="M-20 -40 L20 -40 C18 -54 -18 -54 -20 -40 Z" fill="#d9b44a"/>`);
 const lyre = (x, y, s = 1) => jg(x, y, s, `<path d="M-14 0 C-24 -16 -20 -36 -12 -44 M14 0 C24 -16 20 -36 12 -44" fill="none" stroke="#b8902a" stroke-width="4"/><path d="M-18 -36 L18 -36 M-14 0 L14 0" stroke="#b8902a" stroke-width="4"/><path d="M-6 -36 V0 M0 -36 V0 M6 -36 V0" stroke-width="1.2"/>`);
 // steam rising from a crack in the rock
 const vapor = (x, y, s = 1) => jg(x, y, s, `<path d="M-26 0 L-10 -4 L0 2 L12 -3 L26 1" fill="none" stroke-width="3"/><g class="vapor"><path d="M-6 -6 C-16 -20 4 -28 -6 -44 C-14 -56 2 -62 -4 -74" fill="none" stroke="#e7e2f0" stroke-width="6"/><path d="M8 -6 C0 -22 18 -28 8 -46" fill="none" stroke="#e7e2f0" stroke-width="5"/></g>`);
-// a person, feet at (0, 0), about 75 tall: robe, head, hair; o.arms 'up' | 'side' | 'offer'; o.hat draws on the head; o.hold in the right hand
+// A person, feet at (0, 0), at Note Beast's size: the detailed figures of the endings in whatever clothes o says (Katie, 2026-12-31: the old
+// ones were simple dolls, and too small). Beards get a cloak over a long robe, long hair a gown, everyone else a short belted tunic.
+// o.arms 'up' | 'side' | 'offer'; o.hold in the hand on the right; hats are drawn for a head at (0, -64) of radius 11, so they are refitted here.
+const fitHat = (h, c = -64) => h ? `<g transform="translate(0 -166) scale(1.5) translate(0 ${-c})">${h}</g>` : '';
 function person(x, y, o = {}) {
-  const robe = o.robe || '#f3ecd9', skin = o.skin || SKIN, hair = o.hair || '#3b2a1d', s = (o.s || 1) * 1.3;  // a little under Note Beast's height
-  const arm = { up: [[-10, -46, -22, -76], [10, -46, 22, -76]], side: [[-10, -46, -16, -22], [10, -46, 18, -24]], offer: [[-10, -46, -16, -22], [10, -46, 30, -50]] }[o.arms || 'side'];
-  const hand = arm[1].slice(2);
-  return jg(x, y, s, `${o.back || ''}<path d="M-16 -3 L-12 -52 L12 -52 L16 -3 Z" fill="${robe}"/><path d="M-13 1 C-13 -7 -2 -7 -2 1 Z M2 1 C2 -7 13 -7 13 1 Z" fill="${skin}" stroke-width="1.8"/>${o.sash ? `<path d="M-12 -52 L14 -20" stroke="${o.sash}" stroke-width="5"/>` : ''}
-    ${arm.map(([a, b, c, d], k) => `<path class="${o.arms === 'up' ? `cheer-arm ${k ? 'r' : ''}` : ''}" d="M${a} ${b} L${c} ${d}" stroke="${skin}" stroke-width="6"/>`).join('')}
-    <circle cx="0" cy="-64" r="11" fill="${skin}"/>${o.beard ? `<path d="M-9 -60 C-8 -46 8 -46 9 -60 C4 -56 -4 -56 -9 -60 Z" fill="${o.beard}"/>` : ''}
-    <path d="M-11 -66 C-10 -80 10 -80 11 -66 C6 -72 -6 -72 -11 -66 Z" fill="${hair}"/>${o.longHair ? `<path d="M-11 -66 C-14 -56 -12 -48 -8 -46 M11 -66 C14 -56 12 -48 8 -46" stroke="${hair}" stroke-width="5" fill="none"/>` : ''}
-    <circle cx="-4" cy="-65" r="1.7" fill="${BEAST_INK}" stroke="none"/><circle cx="4" cy="-65" r="1.7" fill="${BEAST_INK}" stroke="none"/><path d="M-4 -58 Q0 -55 4 -58" fill="none" stroke-width="1.8"/>
-    ${o.hat || ''}<g transform="translate(${hand[0]} ${hand[1]})">${o.hold || ''}</g>`, o.cls || 'athenian');
+  const arms = { up: ['M-18 -126 L-36 -152 L-38 -186', 'M18 -126 L36 -152 L38 -186'], side: ['M-18 -126 L-34 -104 L-32 -78', 'M18 -126 L38 -108 L44 -88'], offer: ['M-18 -126 L-34 -104 L-32 -78', 'M18 -126 L42 -126 L62 -142'] }[o.arms || 'side'];
+  const robe = o.robe || '#f3ecd9', hair = o.hair || '#3b2a1d', skin = o.skin || SKIN, s = (o.s || 1) * .82, hat = fitHat(o.hat), cls = o.cls || 'athenian';
+  const hold = [null, o.hold ? `<g transform="scale(2.1)">${o.hold}</g>` : null], back = o.back ? `<g transform="scale(2.2)">${o.back}</g>` : '';
+  if (o.longHair) return dame(x, y, s, { gown: robe, trim: o.sash || o.trim || '#c9a14a', hair, skin, long: 50, hat, arms, hold, back, cls });
+  if (o.beard) return elder(x, y, s, { robe: o.sash ? robe : '#fbf5e6', cloak: o.sash || robe, trim: o.trim || (o.sash ? '#b8322a' : '#c9a14a'), hair, beard: o.beard, skin, hat, arms, hold, back, cls });
+  return worker(x, y, s, { tunic: robe, trim: o.trim || '#c9a14a', hair, skin, bald: o.bald, hat, arms, hold, back, cls });
 }
 const wreath = (c = '#4f8a3a') => `<path d="M-12 -70 C-6 -78 6 -78 12 -70" fill="none" stroke="${c}" stroke-width="4"/><path d="M-12 -70 l-4 -4 M-6 -75 l-3 -5 M6 -75 l3 -5 M12 -70 l4 -4" stroke="${c}" stroke-width="3"/>`;
 const crown = c => `<path d="M-10 -73 L-10 -84 L-5 -78 L0 -86 L5 -78 L10 -84 L10 -73 Z" fill="${c || '#f3c94a'}"/>`;
@@ -216,7 +216,7 @@ JOURNEYS.olympus = {
     ${seated(790, GROUND - 14, { s: 1.3, robe: '#fff', trim: '#c9a14a', hair: '#e6e6e6', beard: '#e6e6e6', hat: wreath('#c9a14a'), hold: bolt })}
     ${seated(910, GROUND - 14, { s: 1.2, robe: '#ead6f2', trim: '#c9a14a', hair: '#3b2a1d', longHair: true, hat: crown('#f3c94a'), hold: staffOf('<circle r="6" fill="#3fa38f"/><circle r="3" fill="#2f5d9a"/>', 50, '#c9a14a') })}
     <text x="790" y="${GROUND + 18}" text-anchor="middle" class="place-name small">Zeus</text><text x="910" y="${GROUND + 18}" text-anchor="middle" class="place-name small">Hera</text>
-    ${petalsSvg(['#f3c94a', '#fff', '#cfe6f5'])}${bubbleSvg('Welcome to Olympus!', 810, 250)}`,
+    ${bubbleSvg('Welcome to Olympus!', 810, 250)}`,
   step: () => footsteps(),
 };
 
@@ -303,8 +303,7 @@ JOURNEYS.polyphemus = {
     else if (walk.i % 4 === 0) { sayIn('giant-roar', 'ROAR!'); giantRoar(.5); }
   },
   wrong: () => { sayIn('giant-roar', 'ROAR!'); giantRoar(.2); },
-  arrival: () => `<g transform="translate(720 182) scale(.8)" stroke="${BEAST_INK}" stroke-width="3"><path d="M0 40 L240 40 C230 60 210 70 180 70 L40 70 C18 68 6 56 0 40 Z" fill="#5b3922"/><path d="M120 40 L120 -60" stroke-width="5"/><path d="M76 -56 L170 -56 L164 20 L82 20 Z" fill="#f3ecd9"/><path d="M82 -14 L164 -14" stroke="#b8322a" stroke-width="6"/></g>
-    ${greekFolk(750, 216, { s: .6, k: 0, arms: 'up', cls: 'athenian a2' })}${greekFolk(890, 216, { s: .6, k: 3, arms: 'up', cls: 'athenian a3' })}
+  arrival: () => `<g transform="translate(810 268) scale(.86) translate(-300 -252)">${deckShip({ emblem: owlSail, aboard: `${sailorMan(190, 203, .8, { arms: ARMS_SHOUT, tunic: '#8fb3cf' })}${sailorMan(400, 203, .8, { arms: ARMS_SHOUT, tunic: '#e0b07a' })}` })}</g>
     ${bubbleSvg('We escaped!', 820, 200)}`,
   arrive: () => { sayIn('giant-roar', 'Come back!', 4000); giantRoar(1); },
   step: () => {},
@@ -349,11 +348,11 @@ const shepherd = (x, y) => person(x, y, { robe: '#c9b48a', hair: '#5b3922', bear
 function chimeraSvg(x, y) {
   const ink = BEAST_INK, coat = '#d99a4a', belly = '#ecc184', mane = '#a85a22', maneLt = '#c97a32', goat = '#ece4d0', snake = '#5f9a4a', snakeLt = '#a8d08a';
   const hat = (hx, hy, c, tilt = 0) => `<g transform="rotate(${tilt} ${hx} ${hy})"><path d="M${hx - 10} ${hy} L${hx} ${hy - 28} L${hx + 10} ${hy} Z" fill="${c}"/><path d="M${hx - 5} ${hy - 9} L${hx + 6} ${hy - 13}" stroke="#fff" stroke-width="3"/><circle cx="${hx}" cy="${hy - 29}" r="4.5" fill="#fff"/></g>`;
-  const leg = (lx, back) => `<path d="M${lx - 11} -40 C${lx - 14} ${back ? -24 : -20} ${lx - 10} -12 ${lx - 10} -6 L${lx + 10} -6 C${lx + 10} -16 ${lx + 12} -28 ${lx + 11} -40 Z" fill="${coat}"/>
-    <path d="M${lx - 13} 0 C${lx - 14} -8 ${lx + 12} -10 ${lx + 14} 0 Z" fill="${belly}"/><path d="M${lx - 4} -3 v3 M${lx + 3} -3 v3" stroke-width="2"/>`;
+  const leg = (lx, back) => `<path d="${back ? `M${lx - 22} -84 C${lx - 30} -62 ${lx - 22} -50 ${lx - 12} -44 L${lx - 17} -24 L${lx - 10} -6 H${lx + 8} L${lx - 1} -24 L${lx + 6} -42 C${lx + 22} -50 ${lx + 26} -66 ${lx + 18} -84 Z` : `M${lx - 15} -84 C${lx - 17} -60 ${lx - 9} -46 ${lx - 9} -34 L${lx - 8} -6 H${lx + 9} L${lx + 9} -34 C${lx + 12} -48 ${lx + 17} -62 ${lx + 15} -84 Z`}" fill="${coat}"/>${back ? '' : `<path d="M${lx - 9} -38 q9 5 18 0" fill="none" stroke="#b9792f" stroke-width="2.5"/>`}
+    <path d="M${lx - 11} 1 C${lx - 15} -12 ${lx + 14} -14 ${lx + 19} 1 Z" fill="${belly}"/><path d="M${lx + 2} -5 v5 M${lx + 9} -5 v5" stroke-width="2"/>`;
   // a spiky ring of mane around the lion's face, centered on (cx, cy)
   const maneRing = (cx, cy, r, n, fill) => { let d = ''; for (let k = 0; k < n; k++) { const a0 = k / n * 2 * Math.PI, a1 = (k + .5) / n * 2 * Math.PI; d += `${k ? 'L' : 'M'}${(cx + Math.cos(a0) * r * .72).toFixed(1)} ${(cy + Math.sin(a0) * r * .72).toFixed(1)} L${(cx + Math.cos(a1) * r).toFixed(1)} ${(cy + Math.sin(a1) * r).toFixed(1)} `; } return `<path d="${d}Z" fill="${fill}"/>`; };
-  return jg(x, y, 1, `
+  return jg(x, y, 1, `<g transform="translate(0 -26)">
     <g transform="translate(-74 -58) scale(1.3) translate(74 58)">
     <!-- the snake tail, with its own head -->
     <path d="M-74 -58 C-104 -52 -118 -78 -100 -96 C-86 -110 -96 -130 -116 -126" fill="none" stroke="${ink}" stroke-width="17"/>
@@ -365,11 +364,11 @@ function chimeraSvg(x, y) {
     ${hat(-134, -138, '#f3c94a', -15)}
     </g>
     <!-- back legs, the body, front legs -->
-    ${leg(-50, true)}${leg(-30, true)}
+    </g>${leg(-26, true)}${leg(40, false)}<g transform="translate(0 -26)">
     <path d="M-76 -56 C-84 -86 -52 -98 -14 -96 C24 -100 56 -94 66 -76 C72 -58 62 -40 42 -38 L-54 -38 C-72 -40 -80 -46 -76 -56 Z" fill="${coat}"/>
     <path d="M-40 -46 C-20 -38 20 -38 40 -46" fill="none" stroke="${belly}" stroke-width="8"/>
     <path d="M-66 -70 C-58 -60 -48 -56 -40 -58 M-20 -88 C-16 -80 -8 -78 0 -80" fill="none" stroke="#b9792f" stroke-width="2.5"/>
-    ${leg(34, false)}${leg(54, false)}
+</g>${leg(-52, true)}${leg(64, false)}<g transform="translate(0 -26)">
     <g transform="translate(-4 -96) scale(1.35) translate(4 96)">
     <!-- the goat's head, on a neck rising from the middle of the back -->
     <path d="M-16 -90 C-20 -112 -14 -128 -2 -140 L12 -134 C6 -122 4 -106 8 -92 Z" fill="${goat}"/>
@@ -392,7 +391,7 @@ function chimeraSvg(x, y) {
     <circle cx="74" cy="-98" r="4.5" fill="#fff"/><circle cx="96" cy="-98" r="4.5" fill="#fff"/><circle cx="75" cy="-98" r="2.4" fill="${ink}" stroke="none"/><circle cx="97" cy="-98" r="2.4" fill="${ink}" stroke="none"/>
     <path d="M68 -106 Q74 -110 80 -106 M90 -106 Q96 -110 102 -106" fill="none" stroke-width="2.5"/>
     <path d="M100 -82 L118 -86 M100 -78 L118 -76 M76 -82 L60 -86 M76 -78 L60 -76" stroke-width="1.5"/>
-    ${hat(84, -132, '#e0517a', 6)}`, 'chimera');
+    ${hat(84, -132, '#e0517a', 6)}</g>`, 'chimera');
 }
 JOURNEYS.pegasus = {
   intro: 'Note Beast rides Pegasus, the flying horse, over Greece to a party with the Chimera.',
@@ -413,9 +412,9 @@ JOURNEYS.pegasus = {
   },
   traveler: () => `<g transform="translate(-10 -20)">${pegasusSvg()}</g>${tag(170, 196, 'Pegasus')}`,
   arrival: () => `<path d="M600 300 C680 240 880 236 1000 280 L1000 300 Z" fill="#a8c47a" stroke="#6f8f4a" stroke-width="2.5"/><g class="balloons-up">${['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'].map((c, k) => `<g transform="translate(${700 + k * 70} ${150 - (k % 2) * 30})"><path d="M0 14 C-2 30 4 40 0 60" fill="none" stroke="${BEAST_INK}" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="13" ry="16" fill="${c}" stroke="${BEAST_INK}" stroke-width="2"/></g>`).join('')}</g>
-    <g transform="translate(810 288) scale(1.2) translate(-810 -288)">${chimeraSvg(810, 288)}</g>${tag(830, 296, 'The Chimera')}
+    <g transform="translate(810 282)">${chimeraSvg(0, 0)}</g>${tag(830, 296, 'The Chimera')}
     
-    ${petalsSvg(['#e0517a', '#f3c94a', '#5aa0e0', '#9b6bd1'])}${bubbleSvg('Party time!', 640, 180)}`,
+    ${bubbleSvg('Party time!', 640, 180)}`,
   step: () => whoosh(),
 };
 
@@ -524,17 +523,12 @@ const ironThrone = (x, y, s = 1) => jg(x, y, s, `<path d="M-34 0 V-48 M34 0 V-48
   <path d="M-22 -60 V-116 M-8 -60 V-124 M8 -60 V-124 M22 -60 V-116" stroke="#6a6a74" stroke-width="3"/>
   <rect x="-38" y="-52" width="76" height="10" rx="2" fill="#3a3a42"/><path d="M-40 -52 V-74 H-30 M40 -52 V-74 H30" fill="none" stroke="#2c2c32" stroke-width="6"/>
   ${[-24, -8, 8, 24].map(rx => `<circle cx="${rx}" cy="-47" r="2" fill="#9a9aa4" stroke="none"/>`).join('')}`);
-// a person sitting on a throne, facing out: same face as person(), with a lap and knees; o.hold in the right hand on the armrest
+// A person sitting on a throne, facing out, detailed like person(): a lap with two knees over the robe; o.hold in the hand on the right
 function seated(x, y, o = {}) {
-  const robe = o.robe || '#f3ecd9', skin = o.skin || SKIN, hair = o.hair || '#3b2a1d', s = o.s || 1;
-  return jg(x, y, s, `<path d="M-14 -8 V-44 M14 -8 V-44" stroke="${robe}" stroke-width="12"/><path d="M-20 -6 h12 v6 h-12 Z M8 -6 h12 v6 h-12 Z" fill="#2a1a10"/>
-    <path d="M-20 -44 L20 -44 L18 -56 L-18 -56 Z" fill="${robe}"/>
-    <path d="M-16 -56 L-12 -100 L12 -100 L16 -56 Z" fill="${robe}"/>${o.trim ? `<path d="M-12 -100 L0 -80 L12 -100" fill="none" stroke="${o.trim}" stroke-width="3"/>` : ''}
-    <path d="M-10 -96 L-30 -70" stroke="${skin}" stroke-width="6"/><path d="M10 -96 L30 -72" stroke="${skin}" stroke-width="6"/>
-    <circle cx="0" cy="-112" r="12" fill="${skin}"/>${o.beard ? `<path d="M-10 -108 C-9 -92 9 -92 10 -108 C4 -103 -4 -103 -10 -108 Z" fill="${o.beard}"/>` : ''}
-    <path d="M-12 -114 C-11 -129 11 -129 12 -114 C6 -120 -6 -120 -12 -114 Z" fill="${hair}"/>${o.longHair ? `<path d="M-12 -114 C-15 -104 -13 -94 -9 -92 M12 -114 C15 -104 13 -94 9 -92" stroke="${hair}" stroke-width="5" fill="none"/>` : ''}
-    <circle cx="-4.5" cy="-113" r="1.9" fill="${BEAST_INK}" stroke="none"/><circle cx="4.5" cy="-113" r="1.9" fill="${BEAST_INK}" stroke="none"/><path d="M-4 -106 Q0 -103 4 -106" fill="none" stroke-width="1.8"/>
-    <g transform="translate(0 -48)">${o.hat || ''}</g><g transform="translate(32 -72)">${o.hold || ''}</g>`, 'seated');
+  const robe = o.robe || '#f3ecd9', trim = o.trim || '#c9a14a', skin = o.skin || SKIN, hair = o.hair || '#3b2a1d', s = (o.s || 1) * .64, hat = fitHat(o.hat);
+  const arms = ['M-18 -126 L-42 -110 L-52 -88', 'M18 -126 L44 -112 L58 -94'], hold = [null, o.hold ? `<g transform="scale(1.9)">${o.hold}</g>` : null];
+  if (o.longHair) return dame(x, y, s, { gown: robe, trim, hair, skin, long: 50, over: lap(robe, trim), hat, arms, hold, cls: 'seated' });
+  return elder(x, y, s, { robe, cloak: robe, trim, hair, beard: o.beard, skin, hat: lap(robe, trim) + hat, arms, hold, cls: 'seated' });
 }
 JOURNEYS.underworld = {
   intro: 'Note Beast must go down to the Underworld, ride Charon’s ferry and meet Cerberus, to free Pirithous from Hades.',

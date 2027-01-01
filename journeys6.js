@@ -107,7 +107,7 @@ JOURNEYS.copper = {
       ${olive(3160, GROUND, 1.1)}${cypress(3260, GROUND, 110)}${knossosPal(3700, GROUND)}${tag(3700, GROUND + 28, 'The palace of Knossos')}${olive(4050, GROUND, 1.2)}`; },
   near: () => wavesRun(CU.sail - 100, CU.land - 120, 268),
   front: () => fxFront(),
-  arrival: () => `${cauldron(580, GROUND, 1)}${minoanMan(660, GROUND, .84, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], [labrys, null])}${tag(640, 280, 'A bronze smith')}${minoanLady(830, GROUND, .82, ['M-18 -128 L-42 -156 L-40 -196', 'M18 -128 L42 -156 L40 -196'])}${minoanMan(930, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'])}${tag(890, 296, 'The people of Crete')}${petalsSvg()}${bubbleSvg('Copper! Now we can make bronze!', 640, 330)}`,
+  arrival: () => `${cauldron(580, GROUND, 1)}${minoanMan(660, GROUND, .84, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], [labrys, null])}${tag(640, 280, 'A bronze smith')}${minoanLady(830, GROUND, .82, ['M-18 -128 L-42 -156 L-40 -196', 'M18 -128 L42 -156 L40 -196'])}${minoanMan(930, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'])}${tag(890, 296, 'The people of Crete')}${bubbleSvg('Copper! Now we can make bronze!', 640, 330)}`,
   arrive: () => { if (!hearing()) { [0, .4, .8].forEach(t => eTone(1600, t, .08, .25, 'square')); grunt('happy', 1); } },
   step: () => { const x = travelerX(walkProgress()); return x >= CU.sail && x < CU.land ? splash(.35) : footsteps(); },
 };
@@ -160,7 +160,7 @@ JOURNEYS.blacksea = {
   near: () => `${wavesRun(BS.sail - 100, BS.land - 120, 268)}<path d="M1240 330 C1300 276 1400 262 1500 262 C1600 262 1660 290 1700 330 Z" fill="#b8c48a" stroke="${BEAST_INK}" stroke-width="3"/>${tag(1460, 296, 'The Hellespont')}`,
   front: () => fxFront(),
   arrival: () => `${horseOf(720, GROUND, .62, '#9a6a3a', '#6a4424', '#2a1a10', '')}${scythian(840, GROUND, .82, { arms: ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'] })}${scythLegs(840, GROUND, .82)}${tag(760, 280, 'A Scythian horseman')}
-    ${tinRow(3, 560, GROUND, (a, b) => sack(a, b, 1))}${tag(594, 296, 'Sacks of wheat')}${petalsSvg(['#f3c94a', '#e0b030', '#fff', '#8fae55'])}${bubbleSvg('Oil for wheat! A fair trade!', 650, 300)}`,
+    ${tinRow(3, 560, GROUND, (a, b) => sack(a, b, 1))}${tag(594, 296, 'Sacks of wheat')}${bubbleSvg('Oil for wheat! A fair trade!', 650, 300)}`,
   arrive: () => { if (!hearing()) { footsteps(.2); grunt('happy', 1); } },
   step: () => { const x = travelerX(walkProgress()); return x >= BS.sail && x < BS.land ? splash(.35) : footsteps(); },
 };
@@ -226,7 +226,7 @@ JOURNEYS.purple = {
       ${[2760, 2850].map(x => cypress(x, at2(x), 90)).join('')}
       ${persepolis(3620, at2(3620))}${lamassu(3020, at2(3020), 1)}${tag(3030, at2(3030, 28), 'A lamassu')}${tag(3620, at2(3620, 28), 'Persepolis')}`; },
   front: () => fxFront(),
-  arrival: () => `${immortal(640, GROUND, .84)}${tag(610, 296, 'A Persian guard')}<g transform="translate(0 ${-40})">${xerxes(830, GROUND + 40, .82, false)}</g>${tag(870, 296, 'Darius, the King of Kings')}${immortal(960, GROUND, .84)}${petalsSvg(['#7a2a8a', '#f3c94a', '#fff', '#a84ab8'])}${bubbleSvg('Purple! Fit for a king!', 640, 270)}`,
+  arrival: () => `${immortal(640, GROUND, .84)}${tag(610, 296, 'A Persian guard')}<g transform="translate(0 ${-40})">${xerxes(830, GROUND + 40, .82, false)}</g>${tag(870, 296, 'Darius, the King of Kings')}${immortal(960, GROUND, .84)}${bubbleSvg('Purple! Fit for a king!', 640, 270)}`,
   arrive: () => { if (!hearing()) { trumpet([[60, .2], [64, .2], [67, .2], [72, .8]], .2); grunt('happy', 1); } },
   step: () => footsteps(),
 };
@@ -277,7 +277,7 @@ JOURNEYS.tin = {
       <path d="M3150 ${GROUND} C3170 ${GROUND - 8} 3200 ${GROUND - 4} 3220 ${GROUND}" fill="none" stroke="#6fc0f0" stroke-width="8"/>${briton(3150, GROUND, .8, ['M-18 -126 L-36 -104 L-20 -70', 'M18 -126 L36 -104 L20 -70'], [null, '<path d="M-20 0 C-20 12 20 12 20 0 Z" fill="#a87b4a"/>'], 0)}${tinRow(3, 3470, GROUND, (a, b) => tinIngot(a, b))}${t(3500, 'Tin ingots')}<g class="ti-name">${tag(3700, 200, 'The tin island')}</g>`; },
   near: () => `${wavesRun(TI.sail - 100, TI.land - 120, 268)}<g class="ti-big-waves">${wavesRun(1450, 2100, 250, '#fff')}</g>`,
   front: () => fxFront(),
-  arrival: () => `${briton(660, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], null, 1)}${briton(760, GROUND, .82, ['M-18 -126 L-40 -110 L-50 -96', 'M18 -126 L40 -110 L50 -96'], [`<g transform="translate(46 -6)">${tinIngot(0, 0, 1.1)}</g>`, null], 2)}${tag(710, 280, 'Britons')}${tinRow(4, 860, GROUND, (a, b) => tinIngot(a, b))}${tag(910, 296, 'Tin for bronze')}${petalsSvg()}${bubbleSvg('We made it to Britain!', 650, 270)}`,
+  arrival: () => `${briton(660, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], null, 1)}${briton(760, GROUND, .82, ['M-18 -126 L-40 -110 L-50 -96', 'M18 -126 L40 -110 L50 -96'], [`<g transform="translate(46 -6)">${tinIngot(0, 0, 1.1)}</g>`, null], 2)}${tag(710, 280, 'Britons')}${tinRow(4, 860, GROUND, (a, b) => tinIngot(a, b))}${tag(910, 296, 'Tin for bronze')}${bubbleSvg('We made it to Britain!', 650, 270)}`,
   arrive: () => { if (!hearing()) { footsteps(.2); grunt('happy', 1); } },
   step: () => { const x = travelerX(walkProgress()); return x >= TI.sail && x < TI.land ? splash(.35) : footsteps(); },
 };
@@ -325,7 +325,7 @@ JOURNEYS.grain = {
       <path d="M3400 ${GROUND} C3460 160 3560 150 3640 170 C3700 120 3800 110 3880 150 C3940 140 4020 170 4100 ${GROUND} Z" fill="#a9c48a" stroke="${BEAST_INK}" stroke-width="3"/>${templePic(3640, 172, 1)}${templePic(3880, 152, .8)}${cypress(3540, 180, 80)}${cypress(3760, 160, 70)}${tag(3760, 104, 'Rome')}${bakery(3720)}${t(3720, 'A bakery')}`; },
   near: () => wavesRun(GR.sail - 100, GR.land - 120, 268),
   front: () => fxFront(),
-  arrival: () => `${romanFig(640, GROUND, .82, ['M-18 -126 L-36 -104 L-30 -84', 'M18 -126 L40 -136 L64 -150'], 0, [null, `<g transform="translate(0 -4)">${loaf}</g>`])}${tag(640, 280, 'The baker')}${romanFig(760, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], 1)}${romanFig(880, GROUND, .8, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L40 -136 L60 -150'], 2, [null, loaf])}${tag(820, 296, 'The people of Rome')}${petalsSvg(['#c9883a', '#f3c94a', '#fff', '#e0a050'])}${bubbleSvg('Bread for Rome! Thank you!', 650, 300)}`,
+  arrival: () => `${romanFig(640, GROUND, .82, ['M-18 -126 L-36 -104 L-30 -84', 'M18 -126 L40 -136 L64 -150'], 0, [null, `<g transform="translate(0 -4)">${loaf}</g>`])}${tag(640, 280, 'The baker')}${romanFig(760, GROUND, .82, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L36 -150 L34 -182'], 1)}${romanFig(880, GROUND, .8, ['M-18 -126 L-36 -150 L-34 -182', 'M18 -126 L40 -136 L60 -150'], 2, [null, loaf])}${tag(820, 296, 'The people of Rome')}${bubbleSvg('Bread for Rome! Thank you!', 650, 300)}`,
   arrive: () => { if (!hearing()) { const a = audioReady(); if (a) noiseBurst(a.currentTime + .3, 2, 700, 1500, .3, .5); grunt('happy', 1); } },
   step: () => { const x = travelerX(walkProgress()); return x >= GR.sail && x < GR.land ? splash(.35) : footsteps(); },
 };
